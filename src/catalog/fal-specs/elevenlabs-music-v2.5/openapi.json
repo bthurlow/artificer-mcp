@@ -71,19 +71,43 @@
         ]
       },
       "MusicV25Input": {
-        "description": "Request format for the ElevenLabs Music v2 / v2.5 API.",
         "title": "MusicV2Request",
+        "description": "Request format for the ElevenLabs Music v2 / v2.5 API.",
+        "x-fal-order-properties": [
+          "prompt",
+          "enable_safety_checker",
+          "composition_plan",
+          "music_length_ms",
+          "force_instrumental",
+          "seed",
+          "output_format"
+        ],
+        "type": "object",
         "properties": {
           "enable_safety_checker": {
             "description": "Check input content for safety. Disabling requires account authorization.",
-            "title": "Enable Safety Checker",
             "default": true,
-            "type": "boolean"
+            "type": "boolean",
+            "title": "Enable Safety Checker"
+          },
+          "prompt": {
+            "examples": [
+              "Mysterious original soundtrack, themes of jungle, rainforest, nature, woodwinds, busy rhythmic tribal percussion."
+            ],
+            "anyOf": [
+              {
+                "maxLength": 4100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The text prompt describing the music to generate",
+            "title": "Prompt"
           },
           "output_format": {
             "description": "Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs.",
-            "title": "Output Format",
-            "default": "mp3_48000_192",
             "enum": [
               "mp3_22050_32",
               "mp3_24000_48",
@@ -111,29 +135,9 @@
               "opus_48000_128",
               "opus_48000_192"
             ],
-            "type": "string"
-          },
-          "prompt": {
-            "description": "The text prompt describing the music to generate",
-            "title": "Prompt",
-            "examples": [
-              "Mysterious original soundtrack, themes of jungle, rainforest, nature, woodwinds, busy rhythmic tribal percussion."
-            ],
-            "anyOf": [
-              {
-                "maxLength": 4100,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "force_instrumental": {
-            "description": "If true, guarantees that the generated song will be instrumental. If false, the song may or may not be instrumental depending on the prompt. Can only be used with prompt.",
-            "title": "Force Instrumental",
-            "default": false,
-            "type": "boolean"
+            "default": "mp3_48000_192",
+            "type": "string",
+            "title": "Output Format"
           },
           "composition_plan": {
             "description": "The chunk-based composition plan for the music",
@@ -148,7 +152,6 @@
           },
           "seed": {
             "description": "Random seed to initialize the music generation process. Can only be used with composition_plan. The same seed with the same parameters gives more consistent results, but exact reproducibility is not guaranteed.",
-            "title": "Seed",
             "anyOf": [
               {
                 "type": "integer"
@@ -156,11 +159,17 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "Seed"
+          },
+          "force_instrumental": {
+            "description": "If true, guarantees that the generated song will be instrumental. If false, the song may or may not be instrumental depending on the prompt. Can only be used with prompt.",
+            "default": false,
+            "type": "boolean",
+            "title": "Force Instrumental"
           },
           "music_length_ms": {
             "description": "The length of the song to generate in milliseconds. Used only in conjunction with prompt. Must be between 3000ms and 600000ms. Optional - if not provided, the model will choose a length based on the prompt.",
-            "title": "Music Length Ms",
             "anyOf": [
               {
                 "maximum": 600000,
@@ -170,106 +179,71 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "Music Length Ms"
           }
-        },
-        "x-fal-order-properties": [
-          "prompt",
-          "enable_safety_checker",
-          "composition_plan",
-          "music_length_ms",
-          "force_instrumental",
-          "seed",
-          "output_format"
-        ],
-        "type": "object"
+        }
       },
       "MusicV25Output": {
-        "title": "MusicOutput",
-        "properties": {
-          "audio": {
-            "description": "The generated music audio file in MP3 format",
-            "examples": [
-              {
-                "content_type": "audio/mpeg",
-                "file_name": "music_generated.mp3",
-                "url": "https://storage.googleapis.com/falserverless/example_outputs/elevenlabs/music_generated.mp3"
-              }
-            ],
-            "$ref": "#/components/schemas/File"
-          }
-        },
         "required": [
           "audio"
         ],
+        "title": "MusicOutput",
         "x-fal-order-properties": [
           "audio"
         ],
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "audio": {
+            "$ref": "#/components/schemas/File",
+            "description": "The generated music audio file in MP3 format",
+            "examples": [
+              {
+                "file_name": "music_generated.mp3",
+                "content_type": "audio/mpeg",
+                "url": "https://storage.googleapis.com/falserverless/example_outputs/elevenlabs/music_generated.mp3"
+              }
+            ]
+          }
+        }
       },
       "MusicV2CompositionPlan": {
+        "required": [
+          "chunks"
+        ],
         "title": "MusicV2CompositionPlan",
+        "x-fal-order-properties": [
+          "chunks"
+        ],
+        "type": "object",
         "properties": {
           "chunks": {
-            "items": {
-              "$ref": "#/components/schemas/MusicGenerationChunk"
-            },
             "title": "Chunks",
             "description": "The chunks that make up the generation, in order. At most 30 chunks, totalling between 3000ms and 600000ms.",
             "maxItems": 30,
             "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/MusicGenerationChunk"
+            },
             "type": "array"
           }
-        },
-        "required": [
-          "chunks"
-        ],
-        "x-fal-order-properties": [
-          "chunks"
-        ],
-        "type": "object"
+        }
       },
       "File": {
+        "required": [
+          "url"
+        ],
         "title": "File",
+        "x-fal-order-properties": [
+          "url",
+          "content_type",
+          "file_name",
+          "file_size"
+        ],
+        "type": "object",
         "properties": {
-          "content_type": {
-            "description": "The mime type of the file.",
-            "title": "Content Type",
-            "examples": [
-              "image/png"
-            ],
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "file_name": {
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "title": "File Name",
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "url": {
-            "description": "The URL where the file can be downloaded from.",
-            "title": "Url",
-            "type": "string"
-          },
           "file_size": {
             "description": "The size of the file in bytes.",
-            "title": "File Size",
             "examples": [
               4404019
             ],
@@ -280,29 +254,67 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "File Size"
+          },
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
+          },
+          "content_type": {
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
+            ],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          },
+          "url": {
+            "description": "The URL where the file can be downloaded from.",
+            "type": "string",
+            "title": "Url"
           }
-        },
-        "required": [
-          "url"
-        ],
-        "x-fal-order-properties": [
-          "url",
-          "content_type",
-          "file_name",
-          "file_size"
-        ],
-        "type": "object"
+        }
       },
       "MusicGenerationChunk": {
-        "description": "One generation chunk of a ``music_v2`` / ``music_v2.5`` composition plan.\n\nThe v2 models replaced v1's ``sections`` (``MusicPrompt``) with ``chunks``\n(``CompositionPlan``); the two shapes are not interchangeable -- sending a\nv1 section plan to a v2 model (or vice versa) is rejected by ElevenLabs.",
+        "required": [
+          "text",
+          "duration_ms",
+          "positive_styles"
+        ],
         "title": "MusicGenerationChunk",
+        "description": "One generation chunk of a ``music_v2`` / ``music_v2.5`` composition plan.\n\nThe v2 models replaced v1's ``sections`` (``MusicPrompt``) with ``chunks``\n(``CompositionPlan``); the two shapes are not interchangeable -- sending a\nv1 section plan to a v2 model (or vice versa) is rejected by ElevenLabs.",
+        "x-fal-order-properties": [
+          "text",
+          "duration_ms",
+          "positive_styles",
+          "negative_styles",
+          "context_adherence",
+          "audio_reference"
+        ],
+        "type": "object",
         "properties": {
           "positive_styles": {
-            "items": {
-              "type": "string"
-            },
             "title": "Positive Styles",
+            "description": "The styles and musical directions that should be present in this chunk. Use English for best results. The styles of the first chunk matter most as they set the overall tone and genre; later chunks can add nuance, progression or change direction.",
             "examples": [
               [
                 "synthwave",
@@ -310,35 +322,13 @@
                 "great production quality"
               ]
             ],
-            "description": "The styles and musical directions that should be present in this chunk. Use English for best results. The styles of the first chunk matter most as they set the overall tone and genre; later chunks can add nuance, progression or change direction.",
+            "items": {
+              "type": "string"
+            },
             "type": "array"
-          },
-          "negative_styles": {
-            "description": "The styles and musical directions that should not be present in this chunk. Leaving this empty is a good default; only set it to explicitly avoid a particular style or direction.",
-            "title": "Negative Styles",
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "text": {
-            "description": "The text to generate for this chunk. Can start with an optional section name in square brackets, e.g. [Verse 1], followed by lyric lines, plus inline directions in curly braces, e.g. {scratching}. Section names must be between 1 and 100 characters. At most 30 lines are allowed, each at most 200 characters.",
-            "title": "Text",
-            "examples": [
-              "[Verse 1]\nNeon rain on empty streets\nI keep walking to the beat"
-            ],
-            "type": "string"
           },
           "context_adherence": {
             "description": "How closely this chunk follows the context of its surrounding chunks. Low adherence lets the model deviate and be more creative, high adherence keeps it consistent with the surrounding context.",
-            "title": "Context Adherence",
             "anyOf": [
               {
                 "enum": [
@@ -351,14 +341,23 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "Context Adherence"
           },
-          "duration_ms": {
-            "description": "The duration of the chunk in milliseconds. Must be between 3000ms and 120000ms.",
-            "title": "Duration Ms",
-            "maximum": 120000,
-            "minimum": 3000,
-            "type": "integer"
+          "negative_styles": {
+            "description": "The styles and musical directions that should not be present in this chunk. Leaving this empty is a good default; only set it to explicitly avoid a particular style or direction.",
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Negative Styles"
           },
           "audio_reference": {
             "description": "An audio clip whose style conditions this chunk. The reference on the first chunk matters most: it influences every later chunk, so condition from the first chunk to style the whole song.",
@@ -370,37 +369,68 @@
                 "type": "null"
               }
             ]
+          },
+          "duration_ms": {
+            "maximum": 120000,
+            "description": "The duration of the chunk in milliseconds. Must be between 3000ms and 120000ms.",
+            "minimum": 3000,
+            "type": "integer",
+            "title": "Duration Ms"
+          },
+          "text": {
+            "description": "The text to generate for this chunk. Can start with an optional section name in square brackets, e.g. [Verse 1], followed by lyric lines, plus inline directions in curly braces, e.g. {scratching}. Section names must be between 1 and 100 characters. At most 30 lines are allowed, each at most 200 characters.",
+            "examples": [
+              "[Verse 1]\nNeon rain on empty streets\nI keep walking to the beat"
+            ],
+            "type": "string",
+            "title": "Text"
           }
-        },
-        "required": [
-          "text",
-          "duration_ms",
-          "positive_styles"
-        ],
-        "x-fal-order-properties": [
-          "text",
-          "duration_ms",
-          "positive_styles",
-          "negative_styles",
-          "context_adherence",
-          "audio_reference"
-        ],
-        "type": "object"
+        }
       },
       "MusicAudioReference": {
-        "description": "An audio clip whose style conditions a ``music_v2`` / ``music_v2.5`` chunk.\n\nElevenLabs conditions on a *song id*, which only exists after the clip has\nbeen uploaded to them, so the app uploads on the caller's behalf and caches\nthe resulting id (see ``ElevenLabsTTS._resolve_audio_reference``).",
+        "required": [
+          "audio_url"
+        ],
         "title": "MusicAudioReference",
+        "description": "An audio clip whose style conditions a ``music_v2`` / ``music_v2.5`` chunk.\n\nElevenLabs conditions on a *song id*, which only exists after the clip has\nbeen uploaded to them, so the app uploads on the caller's behalf and caches\nthe resulting id (see ``ElevenLabsTTS._resolve_audio_reference``).",
+        "x-fal-order-properties": [
+          "audio_url",
+          "start_ms",
+          "end_ms",
+          "strength"
+        ],
+        "type": "object",
         "properties": {
+          "end_ms": {
+            "description": "Offset into the clip where the referenced window ends, in milliseconds. Defaults to 30000ms after start_ms, or the end of the clip if it is shorter. The window must be at most 30000ms long.",
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Ms"
+          },
+          "audio_url": {
+            "description": "URL of the audio clip to use as the style reference.",
+            "examples": [
+              "https://storage.googleapis.com/falserverless/example_outputs/elevenlabs/music_generated.mp3"
+            ],
+            "type": "string",
+            "title": "Audio Url"
+          },
           "start_ms": {
             "description": "Offset into the clip where the referenced window starts, in milliseconds.",
-            "title": "Start Ms",
-            "default": 0,
             "minimum": 0,
-            "type": "integer"
+            "default": 0,
+            "type": "integer",
+            "title": "Start Ms"
           },
           "strength": {
             "description": "How strongly the model follows the reference. Low lets it deviate and be more creative, high keeps it close to the reference.",
-            "title": "Strength",
             "anyOf": [
               {
                 "enum": [
@@ -414,40 +444,10 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "end_ms": {
-            "description": "Offset into the clip where the referenced window ends, in milliseconds. Defaults to 30000ms after start_ms, or the end of the clip if it is shorter. The window must be at most 30000ms long.",
-            "title": "End Ms",
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "audio_url": {
-            "description": "URL of the audio clip to use as the style reference.",
-            "title": "Audio Url",
-            "examples": [
-              "https://storage.googleapis.com/falserverless/example_outputs/elevenlabs/music_generated.mp3"
             ],
-            "type": "string"
+            "title": "Strength"
           }
-        },
-        "required": [
-          "audio_url"
-        ],
-        "x-fal-order-properties": [
-          "audio_url",
-          "start_ms",
-          "end_ms",
-          "strength"
-        ],
-        "type": "object"
+        }
       }
     }
   },

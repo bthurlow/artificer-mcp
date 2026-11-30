@@ -15,7 +15,7 @@
 
 ## Pricing
 
-For 480p, your request will cost roughly **$0.2205** per second of generated video, for 720p, you will be charged roughly **$0.4730** per second of generated video, and for 1080p, roughly **$1.164** per second of generated video. Your request will cost **$0.0214** per 1,000 tokens for 480p and 720p video and roughly **$0.0234** per 1,000 tokens for 1080p video. The number of tokens is roughly given by (height of output video * width of output video * (input video duration + output video duration) * 24) / 1024. If video inputs are provided the price is multiplied by 0.6. With video inputs and 720p resolution, the price is roughly **$0.2838** per second of generated video. With video references, you will be charged for both input and output videos.
+For 480p, your request will cost roughly **$0.2205** per second of generated video, for 720p roughly **$0.4730**, for 1080p roughly **$1.164**, and for 4K roughly **$1.840** per second of generated video. Your request will cost **$0.0214** per 1,000 tokens for 480p and 720p video, roughly **$0.0234** per 1,000 tokens for 1080p and **$0.0094** per 1,000 tokens for 4K. The number of tokens is roughly given by (height of output video * width of output video * (input video duration + output video duration) * 24) / 1024. If any video reference is provided, the whole request is billed at **$0.0128** per 1,000 tokens for 480p and 720p, **$0.0140** for 1080p and **$0.0058** for 4K, and you are charged for both input and output video duration.
 
 For more details, see [fal.ai pricing](https://fal.ai/pricing).
 
@@ -45,7 +45,7 @@ The API accepts the following input parameters:
   - Examples: ["https://v3b.fal.media/files/b/0a8eba37/Cqg-4Uwzyz4DELfceT1CF_a17e588773ec45b1a9e6f100a787b80b.jpg"]
 
 - **`video_urls`** (`list<string>`, _optional_):
-  Reference videos to guide video generation. Refer to them in the prompt as @Video1, @Video2, etc. Supported formats: MP4, MOV. Up to 10 videos. Each video must be 1.8 to 30.2 seconds and no larger than 200 MB; combined duration must not exceed 30.2 seconds. Dimensions must be 300 to 6,000 pixels per side, aspect ratio 0.4 to 2.5, and frame rate 24 to 60 FPS.
+  Reference videos to guide video generation. Refer to them in the prompt as @Video1, @Video2, etc. Supported formats: MP4, MOV. Up to 10 videos. Each video must be 1.8 to 30.2 seconds and no larger than 200 MB; combined duration must not exceed 30.2 seconds. An extension with a single video accepts up to 120 seconds; only its last 30.2 seconds are sent to the model. Dimensions must be 300 to 6,000 pixels per side, aspect ratio 0.4 to 2.5, and frame rate 24 to 60 FPS.
   - Array of string
 
 - **`audio_urls`** (`list<string>`, _optional_):
@@ -53,12 +53,12 @@ The API accepts the following input parameters:
   - Array of string
 
 - **`resolution`** (`ResolutionEnum`, _optional_):
-  Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality. Default value: `"720p"`
+  Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality. Default value: `"720p"`
   - Default: `"720p"`
-  - Options: `"480p"`, `"720p"`, `"1080p"`
+  - Options: `"480p"`, `"720p"`, `"1080p"`, `"4k"`
 
 - **`draft`** (`boolean`, _optional_):
-  Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p within 14 days.
+  Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p or 4k within 14 days.
   - Default: `false`
 
 - **`duration`** (`DurationEnum`, _optional_):
@@ -82,10 +82,20 @@ The API accepts the following input parameters:
   - Examples: "standard"
 
 - **`codec`** (`CodecEnum`, _optional_):
-  'auto' retains default video codec behaviour; 'H264' uses H.264; 'H265' uses H.265. Default value: `"auto"`
+  'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively. Default value: `"auto"`
   - Default: `"auto"`
   - Options: `"auto"`, `"H264"`, `"H265"`
   - Examples: "auto", "H264", "H265"
+
+- **`output_format`** (`OutputFormatEnum`, _optional_):
+  Output video format. 'mp4' is broadly compatible with browsers, mobile devices and media players. 'mov' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players. Default value: `"mp4"`
+  - Default: `"mp4"`
+  - Options: `"mp4"`, `"mov"`
+  - Examples: "mp4", "mov"
+
+- **`return_last_frame`** (`boolean`, _optional_):
+  If true, also return the last frame of the generated video as an image.
+  - Default: `false`
 
 - **`seed`** (`integer`, _optional_):
   Random seed for reproducibility. Note that results may still vary slightly even with the same seed.
@@ -115,7 +125,8 @@ The API accepts the following input parameters:
   "aspect_ratio": "auto",
   "generate_audio": true,
   "bitrate_mode": "standard",
-  "codec": "auto"
+  "codec": "auto",
+  "output_format": "mp4"
 }
 ```
 
@@ -133,7 +144,10 @@ The API returns the following output format:
   - Examples: 42
 
 - **`draft_id`** (`string`, _optional_):
-  The draft ID, or null when draft mode is disabled. Complete this draft within 14 days (7 days for US drafts) using the same account.
+  The draft ID, or null when draft mode is disabled. Complete this draft within 14 days using the same account.
+
+- **`last_frame`** (`File`, _optional_):
+  The last frame of the generated video, when return_last_frame is true.
 
 
 

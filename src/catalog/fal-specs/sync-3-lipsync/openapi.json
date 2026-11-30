@@ -71,8 +71,31 @@
         ]
       },
       "SyncLipsyncV3Input": {
+        "title": "Sync3Input",
+        "type": "object",
+        "required": [
+          "video_url",
+          "audio_url"
+        ],
         "properties": {
+          "options": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sync3GenerationOptions"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Additional Sync.so generation options. If options.sync_mode is set, it overrides the top-level sync_mode field."
+          },
+          "enable_safety_checker": {
+            "title": "Enable Safety Checker",
+            "type": "boolean",
+            "default": true
+          },
           "sync_mode": {
+            "title": "Sync Mode",
             "enum": [
               "cut_off",
               "loop",
@@ -81,101 +104,60 @@
               "remap"
             ],
             "description": "Lipsync mode when audio and video durations are out of sync.",
-            "title": "Sync Mode",
-            "type": "string",
-            "default": "cut_off"
-          },
-          "video_url": {
-            "title": "Video Url",
-            "type": "string",
-            "examples": [
-              "https://v3.fal.media/files/tiger/IugLCDJRIoGqvqTa-EJTr_3wg74vCqyNuQ-IiBd77MM_output.mp4"
-            ],
-            "description": "URL of the input video"
+            "default": "cut_off",
+            "type": "string"
           },
           "audio_url": {
             "title": "Audio Url",
             "type": "string",
+            "description": "URL of the input audio",
             "examples": [
               "https://fal.media/files/lion/vyFWygmZsIZlUO4s0nr2n.wav"
-            ],
-            "description": "URL of the input audio"
+            ]
           },
-          "enable_safety_checker": {
-            "title": "Enable Safety Checker",
-            "type": "boolean",
-            "default": true
-          },
-          "options": {
-            "description": "Additional Sync.so generation options. If options.sync_mode is set, it overrides the top-level sync_mode field.",
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Sync3GenerationOptions"
-              },
-              {
-                "type": "null"
-              }
+          "video_url": {
+            "title": "Video Url",
+            "type": "string",
+            "description": "URL of the input video",
+            "examples": [
+              "https://v3.fal.media/files/tiger/IugLCDJRIoGqvqTa-EJTr_3wg74vCqyNuQ-IiBd77MM_output.mp4"
             ]
           }
         },
-        "title": "Sync3Input",
         "x-fal-order-properties": [
           "enable_safety_checker",
           "video_url",
           "audio_url",
           "sync_mode",
           "options"
-        ],
-        "type": "object",
-        "required": [
-          "video_url",
-          "audio_url"
         ]
       },
       "SyncLipsyncV3Output": {
+        "title": "Sync3Output",
+        "type": "object",
+        "required": [
+          "video"
+        ],
         "properties": {
           "video": {
             "$ref": "#/components/schemas/File",
+            "description": "The generated video",
             "examples": [
               {
                 "url": "https://v3b.fal.media/files/b/0a93c312/TqKMiLtCcTKWSeAWXJRD0_output.mp4"
               }
-            ],
-            "description": "The generated video"
+            ]
           }
         },
-        "title": "Sync3Output",
         "x-fal-order-properties": [
-          "video"
-        ],
-        "type": "object",
-        "required": [
           "video"
         ]
       },
       "Sync3GenerationOptions": {
+        "title": "Sync3GenerationOptions",
+        "type": "object",
         "properties": {
-          "sync_mode": {
-            "description": "Defines how to handle duration mismatches between video and audio inputs. Overrides the top-level sync_mode when provided.",
-            "title": "Sync Mode",
-            "anyOf": [
-              {
-                "enum": [
-                  "cut_off",
-                  "loop",
-                  "bounce",
-                  "silence",
-                  "remap"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "prompt": {
-            "description": "Emotion prompt for generation. This is a Sync.so option primarily used by react-1.",
             "title": "Prompt",
             "anyOf": [
               {
@@ -192,10 +174,55 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Emotion prompt for generation. This is a Sync.so option primarily used by react-1."
+          },
+          "temperature": {
+            "title": "Temperature",
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1,
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Controls how expressive lipsync can be; 0 is least expressive, 1 is most expressive. Sync.so handles this natively for sync-3, so this option is ignored by sync-3."
+          },
+          "sync_mode": {
+            "title": "Sync Mode",
+            "anyOf": [
+              {
+                "enum": [
+                  "cut_off",
+                  "loop",
+                  "bounce",
+                  "silence",
+                  "remap"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defines how to handle duration mismatches between video and audio inputs. Overrides the top-level sync_mode when provided."
+          },
+          "occlusion_detection_enabled": {
+            "title": "Occlusion Detection Enabled",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether to detect occlusion during generation. Sync.so handles this automatically for sync-3, so this option is ignored by sync-3."
           },
           "model_mode": {
-            "description": "Edit region for the model. This is a Sync.so option primarily used by react-1.",
             "title": "Model Mode",
             "anyOf": [
               {
@@ -212,24 +239,10 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "temperature": {
-            "description": "Controls how expressive lipsync can be; 0 is least expressive, 1 is most expressive. Sync.so handles this natively for sync-3, so this option is ignored by sync-3.",
-            "title": "Temperature",
-            "anyOf": [
-              {
-                "minimum": 0,
-                "type": "number",
-                "maximum": 1
-              },
-              {
-                "type": "null"
-              }
-            ]
+            ],
+            "description": "Edit region for the model. This is a Sync.so option primarily used by react-1."
           },
           "active_speaker_detection": {
-            "description": "Active speaker detection configuration for videos with multiple people.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Sync3ActiveSpeakerDetection"
@@ -237,22 +250,10 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "occlusion_detection_enabled": {
-            "description": "Whether to detect occlusion during generation. Sync.so handles this automatically for sync-3, so this option is ignored by sync-3.",
-            "title": "Occlusion Detection Enabled",
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            ],
+            "description": "Active speaker detection configuration for videos with multiple people."
           }
         },
-        "title": "Sync3GenerationOptions",
         "x-fal-order-properties": [
           "sync_mode",
           "model_mode",
@@ -260,17 +261,17 @@
           "temperature",
           "active_speaker_detection",
           "occlusion_detection_enabled"
-        ],
-        "type": "object"
+        ]
       },
       "File": {
+        "title": "File",
+        "type": "object",
+        "required": [
+          "url"
+        ],
         "properties": {
-          "file_name": {
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "title": "File Name",
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
+          "content_type": {
+            "title": "Content Type",
             "anyOf": [
               {
                 "type": "string"
@@ -278,6 +279,25 @@
               {
                 "type": "null"
               }
+            ],
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
+            ]
+          },
+          "file_name": {
+            "title": "File Name",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
             ]
           },
           "url": {
@@ -285,27 +305,8 @@
             "type": "string",
             "description": "The URL where the file can be downloaded from."
           },
-          "content_type": {
-            "description": "The mime type of the file.",
-            "title": "Content Type",
-            "examples": [
-              "image/png"
-            ],
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "file_size": {
-            "description": "The size of the file in bytes.",
             "title": "File Size",
-            "examples": [
-              4404019
-            ],
             "anyOf": [
               {
                 "type": "integer"
@@ -313,37 +314,25 @@
               {
                 "type": "null"
               }
+            ],
+            "description": "The size of the file in bytes.",
+            "examples": [
+              4404019
             ]
           }
         },
-        "title": "File",
         "x-fal-order-properties": [
           "url",
           "content_type",
           "file_name",
           "file_size"
-        ],
-        "type": "object",
-        "required": [
-          "url"
         ]
       },
       "Sync3ActiveSpeakerDetection": {
+        "title": "Sync3ActiveSpeakerDetection",
+        "type": "object",
         "properties": {
-          "v3": {
-            "description": "Whether to use Sync.so's active speaker detection v3.",
-            "title": "V3",
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "face_image": {
-            "description": "Base64 encoded face image for manual speaker selection.",
             "title": "Face Image",
             "anyOf": [
               {
@@ -352,52 +341,15 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "auto_detect": {
-            "description": "Whether to automatically detect and apply generation to the active speaker.",
-            "title": "Auto Detect",
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "frame_number": {
-            "description": "Frame index for manual speaker selection coordinates.",
-            "title": "Frame Number",
-            "anyOf": [
-              {
-                "minimum": 0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "bounding_boxes_url": {
-            "description": "URL to a JSON file containing per-frame bounding boxes.",
-            "title": "Bounding Boxes Url",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            ],
+            "description": "Base64 encoded face image for manual speaker selection."
           },
           "coordinates": {
-            "description": "Reference point [x, y] on the speaker's face in frame_number.",
             "title": "Coordinates",
             "anyOf": [
               {
-                "maxItems": 2,
                 "type": "array",
+                "maxItems": 2,
                 "items": {
                   "type": "integer"
                 },
@@ -406,10 +358,22 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Reference point [x, y] on the speaker's face in frame_number."
+          },
+          "bounding_boxes_url": {
+            "title": "Bounding Boxes Url",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "URL to a JSON file containing per-frame bounding boxes."
           },
           "bounding_boxes": {
-            "description": "Per-frame bounding boxes [x1, y1, x2, y2] for the detected face.",
             "title": "Bounding Boxes",
             "anyOf": [
               {
@@ -431,10 +395,22 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Per-frame bounding boxes [x1, y1, x2, y2] for the detected face."
+          },
+          "v3": {
+            "title": "V3",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether to use Sync.so's active speaker detection v3."
           },
           "use_v2": {
-            "description": "Deprecated Sync.so option for active speaker detection v2.",
             "title": "Use V2",
             "anyOf": [
               {
@@ -443,10 +419,35 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Deprecated Sync.so option for active speaker detection v2."
+          },
+          "frame_number": {
+            "title": "Frame Number",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Frame index for manual speaker selection coordinates."
+          },
+          "auto_detect": {
+            "title": "Auto Detect",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether to automatically detect and apply generation to the active speaker."
           }
         },
-        "title": "Sync3ActiveSpeakerDetection",
         "x-fal-order-properties": [
           "auto_detect",
           "v3",
@@ -456,8 +457,7 @@
           "bounding_boxes",
           "bounding_boxes_url",
           "face_image"
-        ],
-        "type": "object"
+        ]
       }
     }
   },

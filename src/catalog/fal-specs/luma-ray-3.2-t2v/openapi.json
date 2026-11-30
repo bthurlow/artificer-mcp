@@ -81,32 +81,30 @@
           "exr_export",
           "enable_safety_checker"
         ],
-        "title": "RayTextToVideoRequest",
-        "type": "object",
-        "required": [
-          "prompt"
-        ],
         "properties": {
-          "prompt": {
-            "examples": [
-              "A herd of wild horses galloping across a dusty desert plain under a blazing midday sun, their manes flying in the wind; wide tracking shot."
-            ],
-            "title": "Prompt",
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 6000,
-            "description": "Text prompt describing the video to generate."
+          "hdr": {
+            "description": "Generate an HDR-encoded MP4. Requires HDR access on the account and a resolution of 720p or 1080p; not supported with 10s or loop.",
+            "default": false,
+            "type": "boolean",
+            "title": "Hdr"
           },
-          "resolution": {
-            "description": "Resolution of the generated video. Higher resolutions cost more.",
-            "enum": [
-              "540p",
-              "720p",
-              "1080p"
-            ],
-            "type": "string",
-            "title": "Resolution",
-            "default": "540p"
+          "loop": {
+            "description": "Generate a seamless loop. Only valid for 5s, standard-dynamic-range generations without an end frame.",
+            "default": false,
+            "type": "boolean",
+            "title": "Loop"
+          },
+          "exr_export": {
+            "description": "Also export an EXR file alongside the MP4. Requires hdr=true and HDR access.",
+            "default": false,
+            "type": "boolean",
+            "title": "Exr Export"
+          },
+          "enable_safety_checker": {
+            "description": "Authorized callers may set false to request relaxed screening.",
+            "default": true,
+            "type": "boolean",
+            "title": "Enable Safety Checker"
           },
           "duration": {
             "description": "Duration of the generated video.",
@@ -114,15 +112,12 @@
               "5s",
               "10s"
             ],
+            "default": "5s",
             "type": "string",
-            "title": "Duration",
-            "default": "5s"
+            "title": "Duration"
           },
           "aspect_ratio": {
             "description": "Aspect ratio of the generated video.",
-            "examples": [
-              "16:9"
-            ],
             "enum": [
               "3:4",
               "4:3",
@@ -131,52 +126,53 @@
               "16:9",
               "21:9"
             ],
+            "default": "16:9",
             "type": "string",
-            "title": "Aspect Ratio",
-            "default": "16:9"
+            "examples": [
+              "16:9"
+            ],
+            "title": "Aspect Ratio"
           },
-          "loop": {
-            "description": "Generate a seamless loop. Only valid for 5s, standard-dynamic-range generations without an end frame.",
-            "title": "Loop",
-            "type": "boolean",
-            "default": false
+          "resolution": {
+            "description": "Resolution of the generated video. Higher resolutions cost more.",
+            "enum": [
+              "540p",
+              "720p",
+              "1080p"
+            ],
+            "default": "540p",
+            "type": "string",
+            "title": "Resolution"
           },
-          "exr_export": {
-            "description": "Also export an EXR file alongside the MP4. Requires hdr=true and HDR access.",
-            "title": "Exr Export",
-            "type": "boolean",
-            "default": false
-          },
-          "enable_safety_checker": {
-            "description": "Authorized callers may set false to request relaxed screening.",
-            "title": "Enable Safety Checker",
-            "type": "boolean",
-            "default": true
-          },
-          "hdr": {
-            "description": "Generate an HDR-encoded MP4. Requires HDR access on the account and a resolution of 720p or 1080p; not supported with 10s or loop.",
-            "title": "Hdr",
-            "type": "boolean",
-            "default": false
+          "prompt": {
+            "minLength": 1,
+            "description": "Text prompt describing the video to generate.",
+            "type": "string",
+            "maxLength": 6000,
+            "examples": [
+              "A herd of wild horses galloping across a dusty desert plain under a blazing midday sun, their manes flying in the wind; wide tracking shot."
+            ],
+            "title": "Prompt"
           }
-        }
+        },
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "title": "RayTextToVideoRequest"
       },
       "AgentRayV32TextToVideoOutput": {
         "x-fal-order-properties": [
           "video",
           "exr_file"
         ],
-        "title": "VideoOutput",
-        "type": "object",
-        "required": [
-          "video"
-        ],
         "properties": {
           "video": {
-            "$ref": "#/components/schemas/File",
-            "description": "The generated video."
+            "description": "The generated video.",
+            "$ref": "#/components/schemas/File"
           },
           "exr_file": {
+            "description": "The generated EXR sidecar when exr_export is true. This may be a single EXR file or a ZIP package depending on Luma's export shape.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/File"
@@ -184,10 +180,14 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "The generated EXR sidecar when exr_export is true. This may be a single EXR file or a ZIP package depending on Luma's export shape."
+            ]
           }
-        }
+        },
+        "type": "object",
+        "required": [
+          "video"
+        ],
+        "title": "VideoOutput"
       },
       "File": {
         "x-fal-order-properties": [
@@ -196,13 +196,44 @@
           "file_name",
           "file_size"
         ],
-        "title": "File",
-        "type": "object",
-        "required": [
-          "url"
-        ],
         "properties": {
+          "content_type": {
+            "description": "The mime type of the file.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "image/png"
+            ],
+            "title": "Content Type"
+          },
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "z9RV14K95DvU.png"
+            ],
+            "title": "File Name"
+          },
+          "url": {
+            "description": "The URL where the file can be downloaded from.",
+            "type": "string",
+            "title": "Url"
+          },
           "file_size": {
+            "description": "The size of the file in bytes.",
             "anyOf": [
               {
                 "type": "integer"
@@ -211,48 +242,17 @@
                 "type": "null"
               }
             ],
-            "title": "File Size",
             "examples": [
               4404019
             ],
-            "description": "The size of the file in bytes."
-          },
-          "file_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "File Name",
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "description": "The name of the file. It will be auto-generated if not provided."
-          },
-          "content_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Content Type",
-            "examples": [
-              "image/png"
-            ],
-            "description": "The mime type of the file."
-          },
-          "url": {
-            "title": "Url",
-            "type": "string",
-            "description": "The URL where the file can be downloaded from."
+            "title": "File Size"
           }
-        }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "File"
       }
     }
   },

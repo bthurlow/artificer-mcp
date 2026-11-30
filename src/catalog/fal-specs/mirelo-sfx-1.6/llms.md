@@ -37,7 +37,7 @@ The API accepts the following input parameters:
   - Examples: "city ambience"
 
 - **`duration`** (`float`, _optional_):
-  Duration of the generated audio in seconds. The minimum is 0.1s for ordinary sound effects and 1s when ambience=true. Default value: `10`
+  Duration of the generated audio in seconds. The minimum is 0.1s for ordinary sound effects and 1s when ambience=true. A sound effect shorter than 10s starts at its sound. Default value: `10`
   - Default: `10`
   - Range: `0.1` to `60`
 
@@ -94,7 +94,7 @@ The API returns the following output format:
 - **`audio`** (`list<Audio>`, _required_):
   Generated SFX audio from a text prompt.
   - Array of Audio
-  - Examples: [{"content_type":"audio/wav","file_name":"text_to_audio_1.wav","url":"https://v3b.fal.media/files/b/kangaroo/text_to_audio_example.wav"}]
+  - Examples: [{"url":"https://v3b.fal.media/files/b/kangaroo/text_to_audio_example.wav","content_type":"audio/wav","file_name":"text_to_audio_1.wav"}]
 
 
 
@@ -105,9 +105,9 @@ The API returns the following output format:
   "model": "",
   "audio": [
     {
+      "url": "https://v3b.fal.media/files/b/kangaroo/text_to_audio_example.wav",
       "content_type": "audio/wav",
-      "file_name": "text_to_audio_1.wav",
-      "url": "https://v3b.fal.media/files/b/kangaroo/text_to_audio_example.wav"
+      "file_name": "text_to_audio_1.wav"
     }
   ]
 }

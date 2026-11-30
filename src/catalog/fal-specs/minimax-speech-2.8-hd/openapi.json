@@ -71,47 +71,39 @@
         ]
       },
       "MinimaxSpeech28HdInput": {
-        "x-fal-order-properties": [
-          "enable_safety_checker",
-          "prompt",
-          "voice_setting",
-          "audio_setting",
-          "language_boost",
-          "output_format",
-          "pronunciation_dict",
-          "normalization_setting",
-          "voice_modify"
-        ],
         "title": "TextToSpeechHD28Request",
+        "type": "object",
+        "description": "Request model for Speech 2.8 HD - highest quality speech synthesis.",
         "required": [
           "prompt"
         ],
-        "type": "object",
         "properties": {
-          "pronunciation_dict": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PronunciationDict"
-              },
-              {
-                "type": "null"
-              }
+          "output_format": {
+            "title": "Output Format",
+            "enum": [
+              "url",
+              "hex"
             ],
-            "description": "Custom pronunciation dictionary for text replacement"
-          },
-          "prompt": {
-            "examples": [
-              "Hello world! Welcome to MiniMax's new text to speech model <#0.1#> Speech 2.8 HD (laughs) now available on Fal!"
-            ],
-            "title": "Prompt",
+            "description": "Format of the output content (non-streaming only)",
             "type": "string",
-            "minLength": 1,
-            "maxLength": 10000,
-            "description": "Text to convert to speech. Use `<#x#>` for pauses (x = 0.01-99.99 seconds). Supports interjection tags: `(laughs)`, `(sighs)`, `(coughs)`, `(clears throat)`, `(gasps)`, `(sniffs)`, `(groans)`, `(yawns)`."
+            "default": "hex"
           },
-          "audio_setting": {
-            "$ref": "#/components/schemas/AudioSetting",
-            "description": "Audio configuration settings"
+          "enable_safety_checker": {
+            "title": "Enable Safety Checker",
+            "type": "boolean",
+            "description": "Authorized callers may set false to request relaxed screening.",
+            "default": true
+          },
+          "voice_setting": {
+            "$ref": "#/components/schemas/VoiceSetting",
+            "description": "Voice configuration settings",
+            "default": {
+              "vol": 1,
+              "english_normalization": false,
+              "pitch": 0,
+              "speed": 1,
+              "voice_id": "Wise_Woman"
+            }
           },
           "voice_modify": {
             "anyOf": [
@@ -124,7 +116,12 @@
             ],
             "description": "Voice modification settings to adjust pitch, intensity, and timbre."
           },
+          "normalization_setting": {
+            "$ref": "#/components/schemas/LoudnessNormalizationSetting",
+            "description": "Loudness normalization settings for the audio"
+          },
           "language_boost": {
+            "title": "Language Boost",
             "anyOf": [
               {
                 "enum": [
@@ -173,220 +170,134 @@
                 "type": "null"
               }
             ],
-            "title": "Language Boost",
             "description": "Enhance recognition of specified languages and dialects"
           },
-          "output_format": {
-            "default": "hex",
-            "title": "Output Format",
+          "prompt": {
+            "title": "Prompt",
             "type": "string",
-            "enum": [
-              "url",
-              "hex"
+            "description": "Text to convert to speech. Use `<#x#>` for pauses (x = 0.01-99.99 seconds). Supports interjection tags: `(laughs)`, `(sighs)`, `(coughs)`, `(clears throat)`, `(gasps)`, `(sniffs)`, `(groans)`, `(yawns)`.",
+            "examples": [
+              "Hello world! Welcome to MiniMax's new text to speech model <#0.1#> Speech 2.8 HD (laughs) now available on Fal!"
             ],
-            "description": "Format of the output content (non-streaming only)"
+            "minLength": 1,
+            "maxLength": 10000
           },
-          "voice_setting": {
-            "default": {
-              "vol": 1,
-              "pitch": 0,
-              "voice_id": "Wise_Woman",
-              "speed": 1,
-              "english_normalization": false
-            },
-            "$ref": "#/components/schemas/VoiceSetting",
-            "description": "Voice configuration settings"
+          "audio_setting": {
+            "$ref": "#/components/schemas/AudioSetting",
+            "description": "Audio configuration settings"
           },
-          "normalization_setting": {
-            "$ref": "#/components/schemas/LoudnessNormalizationSetting",
-            "description": "Loudness normalization settings for the audio"
-          },
-          "enable_safety_checker": {
-            "default": true,
-            "title": "Enable Safety Checker",
-            "type": "boolean",
-            "description": "Authorized callers may set false to request relaxed screening."
+          "pronunciation_dict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PronunciationDict"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Custom pronunciation dictionary for text replacement"
           }
         },
-        "description": "Request model for Speech 2.8 HD - highest quality speech synthesis."
+        "x-fal-order-properties": [
+          "enable_safety_checker",
+          "prompt",
+          "voice_setting",
+          "audio_setting",
+          "language_boost",
+          "output_format",
+          "pronunciation_dict",
+          "normalization_setting",
+          "voice_modify"
+        ]
       },
       "MinimaxSpeech28HdOutput": {
-        "x-fal-order-properties": [
-          "audio",
-          "duration_ms"
-        ],
         "title": "TextToSpeechHD28Output",
+        "type": "object",
+        "description": "Output model for Speech 2.8 HD.",
         "required": [
           "audio",
           "duration_ms"
         ],
-        "type": "object",
         "properties": {
-          "audio": {
-            "examples": [
-              {
-                "url": "https://v3b.fal.media/files/b/0a8d0bda/pF8woD8Iafl8vL6BMk4k4_speech.mp3"
-              }
-            ],
-            "$ref": "#/components/schemas/File",
-            "description": "The generated audio file"
-          },
           "duration_ms": {
             "title": "Duration Ms",
             "type": "integer",
             "description": "Duration of the audio in milliseconds"
+          },
+          "audio": {
+            "$ref": "#/components/schemas/File",
+            "description": "The generated audio file",
+            "examples": [
+              {
+                "url": "https://v3b.fal.media/files/b/0a8d0bda/pF8woD8Iafl8vL6BMk4k4_speech.mp3"
+              }
+            ]
           }
         },
-        "description": "Output model for Speech 2.8 HD."
-      },
-      "PronunciationDict": {
         "x-fal-order-properties": [
-          "tone_list"
-        ],
-        "title": "PronunciationDict",
-        "type": "object",
-        "properties": {
-          "tone_list": {
-            "title": "Tone List",
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "List of pronunciation replacements in format ['text/(pronunciation)', ...]. For Chinese, tones are 1-5. Example: ['燕少飞/(yan4)(shao3)(fei1)']"
-          }
-        }
-      },
-      "AudioSetting": {
-        "x-fal-order-properties": [
-          "sample_rate",
-          "bitrate",
-          "format",
-          "channel"
-        ],
-        "title": "AudioSetting",
-        "type": "object",
-        "properties": {
-          "bitrate": {
-            "default": 128000,
-            "title": "Bitrate",
-            "type": "integer",
-            "enum": [
-              32000,
-              64000,
-              128000,
-              256000
-            ],
-            "description": "Bitrate of generated audio"
-          },
-          "format": {
-            "default": "mp3",
-            "title": "Format",
-            "type": "string",
-            "enum": [
-              "mp3",
-              "pcm",
-              "flac"
-            ],
-            "description": "Audio format"
-          },
-          "channel": {
-            "default": 1,
-            "title": "Channel",
-            "type": "integer",
-            "enum": [
-              1,
-              2
-            ],
-            "description": "Number of audio channels (1=mono, 2=stereo)"
-          },
-          "sample_rate": {
-            "default": 32000,
-            "title": "Sample Rate",
-            "type": "integer",
-            "enum": [
-              8000,
-              16000,
-              22050,
-              24000,
-              32000,
-              44100
-            ],
-            "description": "Sample rate of generated audio"
-          }
-        }
-      },
-      "VoiceModify": {
-        "x-fal-order-properties": [
-          "pitch",
-          "intensity",
-          "timbre"
-        ],
-        "title": "VoiceModify",
-        "type": "object",
-        "properties": {
-          "intensity": {
-            "minimum": -100,
-            "default": 0,
-            "title": "Intensity",
-            "maximum": 100,
-            "type": "integer",
-            "description": "Intensity/energy of the voice. Range: -100 to 100. Higher values create more energetic speech."
-          },
-          "timbre": {
-            "minimum": -100,
-            "default": 0,
-            "title": "Timbre",
-            "maximum": 100,
-            "type": "integer",
-            "description": "Timbre adjustment. Range: -100 to 100. Affects the tonal quality of the voice."
-          },
-          "pitch": {
-            "minimum": -100,
-            "default": 0,
-            "title": "Pitch",
-            "maximum": 100,
-            "type": "integer",
-            "description": "Pitch adjustment in semitones. Range: -100 to 100. Positive values raise pitch, negative values lower it."
-          }
-        },
-        "description": "Voice modification settings for Speech 2.8 models."
+          "audio",
+          "duration_ms"
+        ]
       },
       "VoiceSetting": {
-        "x-fal-order-properties": [
-          "voice_id",
-          "speed",
-          "vol",
-          "pitch",
-          "emotion",
-          "english_normalization"
-        ],
         "title": "VoiceSetting",
         "type": "object",
         "properties": {
+          "speed": {
+            "title": "Speed",
+            "type": "number",
+            "description": "Speech speed (0.5-2.0)",
+            "default": 1,
+            "maximum": 2,
+            "minimum": 0.5
+          },
           "english_normalization": {
-            "default": false,
             "title": "English Normalization",
             "type": "boolean",
-            "description": "Enables English text normalization to improve number reading performance, with a slight increase in latency"
-          },
-          "vol": {
-            "minimum": 0.01,
-            "default": 1,
-            "title": "Vol",
-            "maximum": 10,
-            "type": "number",
-            "description": "Volume (0-10)"
+            "description": "Enables English text normalization to improve number reading performance, with a slight increase in latency",
+            "default": false
           },
           "pitch": {
-            "minimum": -12,
-            "default": 0,
             "title": "Pitch",
-            "maximum": 12,
             "type": "integer",
-            "description": "Voice pitch (-12 to 12)"
+            "description": "Voice pitch (-12 to 12)",
+            "default": 0,
+            "maximum": 12,
+            "minimum": -12
+          },
+          "emotion": {
+            "title": "Emotion",
+            "anyOf": [
+              {
+                "enum": [
+                  "happy",
+                  "sad",
+                  "angry",
+                  "fearful",
+                  "disgusted",
+                  "surprised",
+                  "neutral"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Emotion of the generated speech"
+          },
+          "vol": {
+            "title": "Vol",
+            "type": "number",
+            "description": "Volume (0-10)",
+            "default": 1,
+            "maximum": 10,
+            "minimum": 0.01
           },
           "voice_id": {
-            "default": "Wise_Woman",
+            "title": "Voice Id",
+            "type": "string",
+            "description": "Predefined voice ID to use for synthesis",
             "examples": [
               "Wise_Woman",
               "Friendly_Person",
@@ -406,116 +317,181 @@
               "Sweet_Girl_2",
               "Exuberant_Girl"
             ],
-            "title": "Voice Id",
-            "type": "string",
             "minLength": 1,
-            "description": "Predefined voice ID to use for synthesis"
-          },
-          "speed": {
-            "minimum": 0.5,
-            "default": 1,
-            "title": "Speed",
-            "maximum": 2,
-            "type": "number",
-            "description": "Speech speed (0.5-2.0)"
-          },
-          "emotion": {
-            "anyOf": [
-              {
-                "enum": [
-                  "happy",
-                  "sad",
-                  "angry",
-                  "fearful",
-                  "disgusted",
-                  "surprised",
-                  "neutral"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Emotion",
-            "description": "Emotion of the generated speech"
+            "default": "Wise_Woman"
           }
-        }
+        },
+        "x-fal-order-properties": [
+          "voice_id",
+          "speed",
+          "vol",
+          "pitch",
+          "emotion",
+          "english_normalization"
+        ]
+      },
+      "VoiceModify": {
+        "title": "VoiceModify",
+        "type": "object",
+        "description": "Voice modification settings for Speech 2.8 models.",
+        "properties": {
+          "timbre": {
+            "title": "Timbre",
+            "type": "integer",
+            "description": "Timbre adjustment. Range: -100 to 100. Affects the tonal quality of the voice.",
+            "default": 0,
+            "maximum": 100,
+            "minimum": -100
+          },
+          "pitch": {
+            "title": "Pitch",
+            "type": "integer",
+            "description": "Pitch adjustment in semitones. Range: -100 to 100. Positive values raise pitch, negative values lower it.",
+            "default": 0,
+            "maximum": 100,
+            "minimum": -100
+          },
+          "intensity": {
+            "title": "Intensity",
+            "type": "integer",
+            "description": "Intensity/energy of the voice. Range: -100 to 100. Higher values create more energetic speech.",
+            "default": 0,
+            "maximum": 100,
+            "minimum": -100
+          }
+        },
+        "x-fal-order-properties": [
+          "pitch",
+          "intensity",
+          "timbre"
+        ]
       },
       "LoudnessNormalizationSetting": {
+        "title": "LoudnessNormalizationSetting",
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean",
+            "description": "Enable loudness normalization for the audio",
+            "default": true
+          },
+          "target_range": {
+            "title": "Target Range",
+            "type": "number",
+            "description": "Target loudness range in LU (default 8.0)",
+            "default": 8,
+            "maximum": 20,
+            "minimum": 0
+          },
+          "target_peak": {
+            "title": "Target Peak",
+            "type": "number",
+            "description": "Target peak level in dBTP (default -0.5).",
+            "default": -0.5,
+            "maximum": 0,
+            "minimum": -3
+          },
+          "target_loudness": {
+            "title": "Target Loudness",
+            "type": "number",
+            "description": "Target loudness in LUFS (default -18.0)",
+            "default": -18,
+            "maximum": -10,
+            "minimum": -70
+          }
+        },
         "x-fal-order-properties": [
           "enabled",
           "target_loudness",
           "target_range",
           "target_peak"
-        ],
-        "title": "LoudnessNormalizationSetting",
+        ]
+      },
+      "AudioSetting": {
+        "title": "AudioSetting",
         "type": "object",
         "properties": {
-          "enabled": {
-            "default": true,
-            "title": "Enabled",
-            "type": "boolean",
-            "description": "Enable loudness normalization for the audio"
+          "channel": {
+            "title": "Channel",
+            "enum": [
+              1,
+              2
+            ],
+            "description": "Number of audio channels (1=mono, 2=stereo)",
+            "type": "integer",
+            "default": 1
           },
-          "target_loudness": {
-            "minimum": -70,
-            "default": -18,
-            "title": "Target Loudness",
-            "maximum": -10,
-            "type": "number",
-            "description": "Target loudness in LUFS (default -18.0)"
+          "bitrate": {
+            "title": "Bitrate",
+            "enum": [
+              32000,
+              64000,
+              128000,
+              256000
+            ],
+            "description": "Bitrate of generated audio",
+            "type": "integer",
+            "default": 128000
           },
-          "target_range": {
-            "minimum": 0,
-            "default": 8,
-            "title": "Target Range",
-            "maximum": 20,
-            "type": "number",
-            "description": "Target loudness range in LU (default 8.0)"
+          "sample_rate": {
+            "title": "Sample Rate",
+            "enum": [
+              8000,
+              16000,
+              22050,
+              24000,
+              32000,
+              44100
+            ],
+            "description": "Sample rate of generated audio",
+            "type": "integer",
+            "default": 32000
           },
-          "target_peak": {
-            "minimum": -3,
-            "default": -0.5,
-            "title": "Target Peak",
-            "maximum": 0,
-            "type": "number",
-            "description": "Target peak level in dBTP (default -0.5)."
+          "format": {
+            "title": "Format",
+            "enum": [
+              "mp3",
+              "pcm",
+              "flac"
+            ],
+            "description": "Audio format",
+            "type": "string",
+            "default": "mp3"
           }
-        }
+        },
+        "x-fal-order-properties": [
+          "sample_rate",
+          "bitrate",
+          "format",
+          "channel"
+        ]
+      },
+      "PronunciationDict": {
+        "title": "PronunciationDict",
+        "type": "object",
+        "properties": {
+          "tone_list": {
+            "title": "Tone List",
+            "type": "array",
+            "description": "List of pronunciation replacements in format ['text/(pronunciation)', ...]. For Chinese, tones are 1-5. Example: ['燕少飞/(yan4)(shao3)(fei1)']",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "x-fal-order-properties": [
+          "tone_list"
+        ]
       },
       "File": {
-        "x-fal-order-properties": [
-          "url",
-          "content_type",
-          "file_name",
-          "file_size"
-        ],
         "title": "File",
+        "type": "object",
         "required": [
           "url"
         ],
-        "type": "object",
         "properties": {
-          "file_size": {
-            "examples": [
-              4404019
-            ],
-            "title": "File Size",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The size of the file in bytes."
-          },
           "content_type": {
-            "examples": [
-              "image/png"
-            ],
             "title": "Content Type",
             "anyOf": [
               {
@@ -525,12 +501,12 @@
                 "type": "null"
               }
             ],
-            "description": "The mime type of the file."
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
+            ]
           },
           "file_name": {
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
             "title": "File Name",
             "anyOf": [
               {
@@ -540,14 +516,38 @@
                 "type": "null"
               }
             ],
-            "description": "The name of the file. It will be auto-generated if not provided."
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ]
           },
           "url": {
             "title": "Url",
             "type": "string",
             "description": "The URL where the file can be downloaded from."
+          },
+          "file_size": {
+            "title": "File Size",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The size of the file in bytes.",
+            "examples": [
+              4404019
+            ]
           }
-        }
+        },
+        "x-fal-order-properties": [
+          "url",
+          "content_type",
+          "file_name",
+          "file_size"
+        ]
       }
     }
   },

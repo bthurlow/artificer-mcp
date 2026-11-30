@@ -71,7 +71,10 @@
         ]
       },
       "UpscaleVideoPrecisionInput": {
-        "title": "VideoPrecisionUpscaleRequest",
+        "required": [
+          "video_url"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "enable_safety_checker",
           "video_url",
@@ -85,14 +88,21 @@
           "recover_detail",
           "H264_output"
         ],
-        "required": [
-          "video_url"
-        ],
+        "title": "VideoPrecisionUpscaleRequest",
         "properties": {
-          "enable_safety_checker": {
-            "title": "Enable Safety Checker",
-            "default": true,
-            "type": "boolean"
+          "recover_detail": {
+            "description": "Recover original detail level (0.0-1.0). Higher values preserve more original detail.",
+            "anyOf": [
+              {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recover Detail"
           },
           "noise": {
             "description": "Noise reduction level (0.0-1.0). Default varies by model.",
@@ -108,32 +118,32 @@
             ],
             "title": "Noise"
           },
-          "target_fps": {
-            "description": "Target FPS for the output. Frame interpolation is enabled only when this differs from the source FPS.",
+          "compression": {
+            "description": "Compression artifact removal level (0.0-1.0). Default varies by model.",
             "anyOf": [
               {
-                "maximum": 60,
-                "minimum": 16,
-                "type": "integer"
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Target Fps"
+            "title": "Compression"
           },
-          "video_url": {
-            "description": "URL of the video to upscale",
-            "title": "Video Url",
-            "examples": [
-              "https://v3.fal.media/files/kangaroo/y5-1YTGpun17eSeggZMzX_video-1733468228.mp4"
-            ],
-            "type": "string"
+          "upscale_factor": {
+            "maximum": 4,
+            "minimum": 1,
+            "description": "Factor to upscale the video by (e.g. 2.0 doubles width and height)",
+            "default": 2,
+            "title": "Upscale Factor",
+            "type": "number"
           },
           "H264_output": {
             "description": "Whether to use H264 codec for output video. Default is H265.",
-            "title": "H264 Output",
             "default": false,
+            "title": "H264 Output",
             "type": "boolean"
           },
           "halo": {
@@ -150,24 +160,8 @@
             ],
             "title": "Halo"
           },
-          "grain": {
-            "description": "Film grain amount (0.0-0.1). Default varies by model.",
-            "anyOf": [
-              {
-                "maximum": 0.1,
-                "minimum": 0,
-                "multipleOf": 0.01,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Grain"
-          },
           "model": {
             "description": "Precision (non-generative) enhancement model. Proteus fits most real-world footage; Proteus Natural is a softer variant; Iris recovers faces; Dione deinterlaces legacy/interlaced sources; Artemis denoises and sharpens degraded footage; Gaia refines high-quality footage and CG (Gaia 2 upscales animation at 2x); Rhea maximizes fine detail via an internal 4x pass; Theia gives manual detail/fidelity control.",
-            "title": "Model",
             "default": "Proteus",
             "enum": [
               "Proteus",
@@ -192,118 +186,92 @@
               "Theia Fine Tune Detail",
               "Theia Fine Tune Fidelity"
             ],
+            "title": "Model",
             "type": "string"
           },
-          "compression": {
-            "description": "Compression artifact removal level (0.0-1.0). Default varies by model.",
+          "enable_safety_checker": {
+            "default": true,
+            "title": "Enable Safety Checker",
+            "type": "boolean"
+          },
+          "video_url": {
+            "description": "URL of the video to upscale",
+            "examples": [
+              "https://v3.fal.media/files/kangaroo/y5-1YTGpun17eSeggZMzX_video-1733468228.mp4"
+            ],
+            "title": "Video Url",
+            "type": "string"
+          },
+          "target_fps": {
+            "description": "Target FPS for the output. Frame interpolation is enabled only when this differs from the source FPS.",
             "anyOf": [
               {
-                "maximum": 1,
+                "maximum": 60,
+                "minimum": 16,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Fps"
+          },
+          "grain": {
+            "description": "Film grain amount (0.0-0.1). Default varies by model.",
+            "anyOf": [
+              {
+                "maximum": 0.1,
                 "minimum": 0,
+                "multipleOf": 0.01,
                 "type": "number"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Compression"
-          },
-          "recover_detail": {
-            "description": "Recover original detail level (0.0-1.0). Higher values preserve more original detail.",
-            "anyOf": [
-              {
-                "maximum": 1,
-                "minimum": 0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Recover Detail"
-          },
-          "upscale_factor": {
-            "description": "Factor to upscale the video by (e.g. 2.0 doubles width and height)",
-            "title": "Upscale Factor",
-            "maximum": 4,
-            "minimum": 1,
-            "default": 2,
-            "type": "number"
+            "title": "Grain"
           }
-        },
-        "type": "object"
+        }
       },
       "UpscaleVideoPrecisionOutput": {
-        "title": "VideoUpscaleOutput",
-        "x-fal-order-properties": [
-          "video"
-        ],
         "required": [
           "video"
         ],
+        "type": "object",
+        "x-fal-order-properties": [
+          "video"
+        ],
+        "title": "VideoUpscaleOutput",
         "properties": {
           "video": {
+            "$ref": "#/components/schemas/File",
             "description": "The upscaled video file",
             "examples": [
               {
                 "url": "https://v3.fal.media/files/penguin/ztj_LB4gQlW6HIfVs8zX4_upscaled.mp4"
               }
-            ],
-            "$ref": "#/components/schemas/File"
+            ]
           }
-        },
-        "type": "object"
+        }
       },
       "File": {
-        "title": "File",
+        "required": [
+          "url"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "url",
           "content_type",
           "file_name",
           "file_size"
         ],
-        "required": [
-          "url"
-        ],
+        "title": "File",
         "properties": {
-          "content_type": {
-            "description": "The mime type of the file.",
-            "title": "Content Type",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "image/png"
-            ]
-          },
-          "file_name": {
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "title": "File Name",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "z9RV14K95DvU.png"
-            ]
-          },
-          "url": {
-            "description": "The URL where the file can be downloaded from.",
-            "title": "Url",
-            "type": "string"
-          },
           "file_size": {
             "description": "The size of the file in bytes.",
-            "title": "File Size",
+            "examples": [
+              4404019
+            ],
             "anyOf": [
               {
                 "type": "integer"
@@ -312,12 +280,44 @@
                 "type": "null"
               }
             ],
+            "title": "File Size"
+          },
+          "content_type": {
+            "description": "The mime type of the file.",
             "examples": [
-              4404019
-            ]
+              "image/png"
+            ],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          },
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
+          },
+          "url": {
+            "description": "The URL where the file can be downloaded from.",
+            "title": "Url",
+            "type": "string"
           }
-        },
-        "type": "object"
+        }
       }
     }
   },

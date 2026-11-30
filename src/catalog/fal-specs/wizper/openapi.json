@@ -71,6 +71,9 @@
         ]
       },
       "WizperInput": {
+        "required": [
+          "audio_url"
+        ],
         "title": "WhisperInput",
         "x-fal-order-properties": [
           "audio_url",
@@ -81,62 +84,13 @@
           "merge_chunks",
           "version"
         ],
-        "required": [
-          "audio_url"
-        ],
+        "type": "object",
         "properties": {
-          "merge_chunks": {
-            "description": "Whether to merge consecutive chunks. When enabled, chunks are merged if their combined duration does not exceed max_segment_len.",
-            "title": "Merge Chunks",
-            "default": true,
-            "type": "boolean"
-          },
-          "chunk_level": {
-            "description": "Level of the chunks to return.",
-            "title": "Chunk Level",
-            "default": "segment",
-            "const": "segment",
-            "type": "string"
-          },
-          "task": {
-            "description": "Task to perform on the audio file. Either transcribe or translate.",
-            "title": "Task",
-            "default": "transcribe",
-            "enum": [
-              "transcribe",
-              "translate"
-            ],
-            "type": "string"
-          },
-          "audio_url": {
-            "description": "URL of the audio file to transcribe. Supported formats: mp3, mp4, mpeg, mpga, m4a, wav or webm.",
-            "examples": [
-              "https://ihlhivqvotguuqycfcvj.supabase.co/storage/v1/object/public/public-text-to-speech/scratch-testing/earth-history-19mins.mp3"
-            ],
-            "title": "Audio Url",
-            "type": "string"
-          },
-          "max_segment_len": {
-            "description": "Maximum speech segment duration in seconds before splitting.",
-            "title": "Max Segment Len",
-            "default": 29,
-            "minimum": 10,
-            "maximum": 29,
-            "type": "integer"
-          },
-          "version": {
-            "description": "Version of the model to use. All of the models are the Whisper large variant.",
-            "title": "Version",
-            "default": "3",
-            "const": "3",
-            "type": "string"
-          },
           "language": {
             "description": "\n        Language of the audio file.\n        If translate is selected as the task, the audio will be translated to\n        English, regardless of the language selected. If `None` is passed,\n        the language will be automatically detected. This will also increase\n        the inference time.\n        ",
             "examples": [
               null
             ],
-            "default": "en",
             "anyOf": [
               {
                 "enum": [
@@ -246,38 +200,75 @@
                 "type": "null"
               }
             ],
+            "default": "en",
             "title": "Language"
+          },
+          "audio_url": {
+            "description": "URL of the audio file to transcribe. Supported formats: mp3, mp4, mpeg, mpga, m4a, wav or webm.",
+            "examples": [
+              "https://ihlhivqvotguuqycfcvj.supabase.co/storage/v1/object/public/public-text-to-speech/scratch-testing/earth-history-19mins.mp3"
+            ],
+            "type": "string",
+            "title": "Audio Url"
+          },
+          "merge_chunks": {
+            "description": "Whether to merge consecutive chunks. When enabled, chunks are merged if their combined duration does not exceed max_segment_len.",
+            "default": true,
+            "type": "boolean",
+            "title": "Merge Chunks"
+          },
+          "version": {
+            "const": "3",
+            "description": "Version of the model to use. All of the models are the Whisper large variant.",
+            "default": "3",
+            "type": "string",
+            "title": "Version"
+          },
+          "chunk_level": {
+            "const": "segment",
+            "description": "Level of the chunks to return.",
+            "default": "segment",
+            "type": "string",
+            "title": "Chunk Level"
+          },
+          "task": {
+            "description": "Task to perform on the audio file. Either transcribe or translate.",
+            "default": "transcribe",
+            "enum": [
+              "transcribe",
+              "translate"
+            ],
+            "type": "string",
+            "title": "Task"
+          },
+          "max_segment_len": {
+            "maximum": 29,
+            "description": "Maximum speech segment duration in seconds before splitting.",
+            "minimum": 10,
+            "default": 29,
+            "type": "integer",
+            "title": "Max Segment Len"
           }
-        },
-        "type": "object"
+        }
       },
       "WizperOutput": {
+        "required": [
+          "text",
+          "chunks",
+          "languages"
+        ],
         "title": "WhisperOutput",
         "x-fal-order-properties": [
           "text",
           "chunks",
           "languages"
         ],
-        "required": [
-          "text",
-          "chunks",
-          "languages"
-        ],
+        "type": "object",
         "properties": {
-          "text": {
-            "description": "Transcription of the audio file",
-            "title": "Text",
-            "type": "string"
-          },
-          "chunks": {
-            "items": {
-              "$ref": "#/components/schemas/WhisperChunk"
-            },
-            "title": "Chunks",
-            "description": "Timestamp chunks of the audio file",
-            "type": "array"
-          },
           "languages": {
+            "title": "Languages",
+            "description": "List of languages that the audio file is inferred to be. Defaults to null.",
+            "type": "array",
             "items": {
               "enum": [
                 "af",
@@ -381,28 +372,36 @@
                 "zh"
               ],
               "type": "string"
-            },
-            "title": "Languages",
-            "description": "List of languages that the audio file is inferred to be. Defaults to null.",
-            "type": "array"
+            }
+          },
+          "chunks": {
+            "title": "Chunks",
+            "description": "Timestamp chunks of the audio file",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhisperChunk"
+            }
+          },
+          "text": {
+            "description": "Transcription of the audio file",
+            "type": "string",
+            "title": "Text"
           }
-        },
-        "type": "object"
+        }
       },
       "WhisperChunk": {
+        "required": [
+          "timestamp",
+          "text"
+        ],
         "title": "WhisperChunk",
         "x-fal-order-properties": [
           "timestamp",
           "text"
         ],
-        "required": [
-          "timestamp",
-          "text"
-        ],
+        "type": "object",
         "properties": {
           "timestamp": {
-            "description": "Start and end timestamp of the chunk",
-            "title": "Timestamp",
             "prefixItems": [
               {
                 "anyOf": [
@@ -425,17 +424,18 @@
                 ]
               }
             ],
+            "description": "Start and end timestamp of the chunk",
             "maxItems": 2,
             "minItems": 2,
-            "type": "array"
+            "type": "array",
+            "title": "Timestamp"
           },
           "text": {
             "description": "Transcription of the chunk",
-            "title": "Text",
-            "type": "string"
+            "type": "string",
+            "title": "Text"
           }
-        },
-        "type": "object"
+        }
       }
     }
   },

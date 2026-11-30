@@ -67,10 +67,14 @@ The API accepts the following input parameters:
   - Examples: "standard"
 
 - **`codec`** (`CodecEnum`, _optional_):
-  'auto' retains default video codec behaviour; 'H264' uses H.264; 'H265' uses H.265. Default value: `"auto"`
+  'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively. Default value: `"auto"`
   - Default: `"auto"`
   - Options: `"auto"`, `"H264"`, `"H265"`
   - Examples: "auto", "H264", "H265"
+
+- **`return_last_frame`** (`boolean`, _optional_):
+  If true, also return the last frame of the generated video as an image.
+  - Default: `false`
 
 - **`end_user_id`** (`string`, _optional_):
   The unique user ID of the end user.
@@ -113,6 +117,9 @@ The API returns the following output format:
 - **`seed`** (`integer`, _required_):
   The seed used for generation.
   - Examples: 42
+
+- **`last_frame`** (`File`, _optional_):
+  The last frame of the generated video, when return_last_frame is true.
 
 
 

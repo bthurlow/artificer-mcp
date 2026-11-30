@@ -71,6 +71,13 @@
         ]
       },
       "GenfillV2Input": {
+        "required": [
+          "image_url",
+          "mask_url",
+          "instruction"
+        ],
+        "type": "object",
+        "title": "GenFillInput",
         "x-fal-order-properties": [
           "image_url",
           "mask_url",
@@ -79,111 +86,108 @@
           "steps_num",
           "sync_mode"
         ],
-        "required": [
-          "image_url",
-          "mask_url",
-          "instruction"
-        ],
         "properties": {
-          "mask_url": {
-            "title": "Mask Url",
-            "examples": [
-              "https://bria-datasets.s3.us-east-1.amazonaws.com/Fibo_edit/flower_input_mask.png"
-            ],
-            "type": "string",
-            "description": "The mask image."
-          },
-          "steps_num": {
-            "title": "Steps Num",
-            "default": 30,
-            "maximum": 50,
-            "type": "integer",
-            "minimum": 20,
-            "description": "Number of inference steps."
-          },
           "sync_mode": {
-            "title": "Sync Mode",
+            "description": "If true, returns the image directly in the response (increases latency).",
             "type": "boolean",
-            "default": false,
-            "description": "If true, returns the image directly in the response (increases latency)."
-          },
-          "seed": {
-            "title": "Seed",
-            "type": "integer",
-            "default": 5555,
-            "description": "Random seed for reproducibility."
+            "title": "Sync Mode",
+            "default": false
           },
           "instruction": {
+            "description": "Instruct what elements you would like to fill in your image based on the mask.",
+            "type": "string",
             "title": "Instruction",
             "examples": [
               "A beautiful colorful butterfly"
-            ],
+            ]
+          },
+          "seed": {
+            "description": "Random seed for reproducibility.",
+            "type": "integer",
+            "title": "Seed",
+            "default": 5555
+          },
+          "mask_url": {
+            "description": "The mask image.",
             "type": "string",
-            "description": "Instruct what elements you would like to fill in your image based on the mask."
+            "title": "Mask Url",
+            "examples": [
+              "https://bria-datasets.s3.us-east-1.amazonaws.com/Fibo_edit/flower_input_mask.png"
+            ]
+          },
+          "steps_num": {
+            "maximum": 50,
+            "description": "Number of inference steps.",
+            "default": 30,
+            "type": "integer",
+            "title": "Steps Num",
+            "minimum": 20
           },
           "image_url": {
+            "description": "The source image.",
+            "type": "string",
             "title": "Image Url",
             "examples": [
               "https://bria-datasets.s3.us-east-1.amazonaws.com/Fibo_edit/flower.png"
-            ],
-            "type": "string",
-            "description": "The source image."
+            ]
           }
-        },
-        "title": "GenFillInput",
-        "type": "object"
+        }
       },
       "GenfillV2Output": {
+        "required": [
+          "image",
+          "vgl",
+          "structured_instruction"
+        ],
+        "type": "object",
+        "title": "GenFillOutputModel",
         "x-fal-order-properties": [
           "image",
           "images",
           "vgl",
           "structured_instruction"
         ],
-        "required": [
-          "image",
-          "vgl",
-          "structured_instruction"
-        ],
         "properties": {
-          "vgl": {
-            "title": "Vgl",
-            "type": "object",
-            "additionalProperties": true,
-            "description": "The VGL document the image was generated from."
+          "image": {
+            "description": "Generated image.",
+            "$ref": "#/components/schemas/Image"
           },
-          "structured_instruction": {
-            "title": "Structured Instruction",
-            "additionalProperties": true,
+          "vgl": {
+            "description": "The VGL document the image was generated from.",
             "type": "object",
-            "deprecated": true,
-            "description": "Deprecated, use `vgl`. The same document under the old name."
+            "title": "Vgl",
+            "additionalProperties": true
           },
           "images": {
-            "title": "Images",
             "items": {
               "$ref": "#/components/schemas/Image"
             },
+            "description": "Generated images.",
+            "type": "array",
+            "title": "Images",
+            "default": [],
             "examples": [
               [
                 {
                   "url": "https://bria-datasets.s3.us-east-1.amazonaws.com/Fibo_edit/flower_with_butterfly.jpg"
                 }
               ]
-            ],
-            "type": "array",
-            "default": [],
-            "description": "Generated images."
+            ]
           },
-          "image": {
-            "$ref": "#/components/schemas/Image",
-            "description": "Generated image."
+          "structured_instruction": {
+            "description": "Deprecated, use `vgl`. The same document under the old name.",
+            "type": "object",
+            "title": "Structured Instruction",
+            "deprecated": true,
+            "additionalProperties": true
           }
-        },
-        "title": "GenFillOutputModel",
-        "type": "object"
+        }
       },
       "Image": {
+        "description": "Represents an image file.",
+        "required": [
+          "url"
+        ],
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -192,26 +196,11 @@
           "width",
           "height"
         ],
-        "required": [
-          "url"
-        ],
+        "type": "object",
+        "title": "Image",
         "properties": {
-          "file_size": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "File Size",
-            "examples": [
-              4404019
-            ],
-            "description": "The size of the file in bytes."
-          },
           "height": {
+            "description": "The height of the image in pixels.",
             "anyOf": [
               {
                 "type": "integer"
@@ -223,25 +212,25 @@
             "title": "Height",
             "examples": [
               1024
-            ],
-            "description": "The height of the image in pixels."
+            ]
           },
-          "file_name": {
+          "file_size": {
+            "description": "The size of the file in bytes.",
             "anyOf": [
               {
-                "type": "string"
+                "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "File Name",
+            "title": "File Size",
             "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "description": "The name of the file. It will be auto-generated if not provided."
+              4404019
+            ]
           },
           "width": {
+            "description": "The width of the image in pixels.",
             "anyOf": [
               {
                 "type": "integer"
@@ -253,10 +242,30 @@
             "title": "Width",
             "examples": [
               1024
+            ]
+          },
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "description": "The width of the image in pixels."
+            "title": "File Name",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ]
+          },
+          "url": {
+            "description": "The URL where the file can be downloaded from.",
+            "type": "string",
+            "title": "Url"
           },
           "content_type": {
+            "description": "The mime type of the file.",
             "anyOf": [
               {
                 "type": "string"
@@ -268,18 +277,9 @@
             "title": "Content Type",
             "examples": [
               "image/png"
-            ],
-            "description": "The mime type of the file."
-          },
-          "url": {
-            "title": "Url",
-            "type": "string",
-            "description": "The URL where the file can be downloaded from."
+            ]
           }
-        },
-        "title": "Image",
-        "type": "object",
-        "description": "Represents an image file."
+        }
       }
     }
   },

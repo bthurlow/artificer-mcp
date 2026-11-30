@@ -71,17 +71,34 @@
         ]
       },
       "DemucsInput": {
-        "title": "DemucsInput",
-        "x-fal-order-properties": [
-          "audio_url",
-          "model",
-          "stems",
-          "segment_length",
-          "shifts",
-          "overlap",
-          "output_format"
-        ],
         "properties": {
+          "model": {
+            "description": "Demucs model to use for separation",
+            "type": "string",
+            "default": "htdemucs_6s",
+            "examples": [
+              "htdemucs_6s"
+            ],
+            "title": "Model",
+            "enum": [
+              "htdemucs",
+              "htdemucs_ft",
+              "htdemucs_6s",
+              "hdemucs_mmi",
+              "mdx",
+              "mdx_extra",
+              "mdx_q",
+              "mdx_extra_q"
+            ]
+          },
+          "shifts": {
+            "maximum": 10,
+            "description": "Number of random shifts for equivariant stabilization. Higher values improve quality but increase processing time.",
+            "default": 1,
+            "minimum": 1,
+            "title": "Shifts",
+            "type": "integer"
+          },
           "segment_length": {
             "description": "Length in seconds of each segment for processing (minimum 1). Smaller values use less memory but may reduce quality. Default is model-specific.",
             "title": "Segment Length",
@@ -95,7 +112,65 @@
               }
             ]
           },
+          "output_format": {
+            "description": "Output audio format for the separated stems",
+            "type": "string",
+            "default": "mp3",
+            "examples": [
+              "mp3"
+            ],
+            "title": "Output Format",
+            "enum": [
+              "wav",
+              "mp3"
+            ]
+          },
+          "audio_url": {
+            "description": "URL of the audio file to separate into stems",
+            "type": "string",
+            "title": "Audio Url",
+            "examples": [
+              "https://storage.googleapis.com/falserverless/model_tests/audio-understanding/Title_%20Running%20on%20Fal.mp3"
+            ]
+          },
+          "overlap": {
+            "maximum": 1,
+            "description": "Overlap between segments (0.0 to 1.0). Higher values may improve quality but increase processing time.",
+            "default": 0.25,
+            "minimum": 0,
+            "title": "Overlap",
+            "type": "number"
+          },
           "stems": {
+            "description": "Specific stems to extract. If None, extracts all available stems. Available stems depend on model: vocals, drums, bass, other, guitar, piano (for 6s model)",
+            "default": [
+              "vocals",
+              "drums",
+              "bass",
+              "other",
+              "guitar",
+              "piano"
+            ],
+            "title": "Stems",
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "vocals",
+                    "drums",
+                    "bass",
+                    "other",
+                    "guitar",
+                    "piano"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "examples": [
               [
                 "vocals",
@@ -105,133 +180,28 @@
                 "guitar",
                 "piano"
               ]
-            ],
-            "description": "Specific stems to extract. If None, extracts all available stems. Available stems depend on model: vocals, drums, bass, other, guitar, piano (for 6s model)",
-            "title": "Stems",
-            "anyOf": [
-              {
-                "items": {
-                  "enum": [
-                    "vocals",
-                    "drums",
-                    "bass",
-                    "other",
-                    "guitar",
-                    "piano"
-                  ],
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": [
-              "vocals",
-              "drums",
-              "bass",
-              "other",
-              "guitar",
-              "piano"
             ]
-          },
-          "audio_url": {
-            "examples": [
-              "https://storage.googleapis.com/falserverless/model_tests/audio-understanding/Title_%20Running%20on%20Fal.mp3"
-            ],
-            "description": "URL of the audio file to separate into stems",
-            "title": "Audio Url",
-            "type": "string"
-          },
-          "model": {
-            "examples": [
-              "htdemucs_6s"
-            ],
-            "description": "Demucs model to use for separation",
-            "default": "htdemucs_6s",
-            "title": "Model",
-            "enum": [
-              "htdemucs",
-              "htdemucs_ft",
-              "htdemucs_6s",
-              "hdemucs_mmi",
-              "mdx",
-              "mdx_extra",
-              "mdx_q",
-              "mdx_extra_q"
-            ],
-            "type": "string"
-          },
-          "overlap": {
-            "default": 0.25,
-            "description": "Overlap between segments (0.0 to 1.0). Higher values may improve quality but increase processing time.",
-            "maximum": 1,
-            "title": "Overlap",
-            "minimum": 0,
-            "type": "number"
-          },
-          "shifts": {
-            "default": 1,
-            "description": "Number of random shifts for equivariant stabilization. Higher values improve quality but increase processing time.",
-            "maximum": 10,
-            "title": "Shifts",
-            "minimum": 1,
-            "type": "integer"
-          },
-          "output_format": {
-            "examples": [
-              "mp3"
-            ],
-            "description": "Output audio format for the separated stems",
-            "default": "mp3",
-            "title": "Output Format",
-            "enum": [
-              "wav",
-              "mp3"
-            ],
-            "type": "string"
           }
         },
         "required": [
           "audio_url"
         ],
+        "title": "DemucsInput",
+        "x-fal-order-properties": [
+          "audio_url",
+          "model",
+          "stems",
+          "segment_length",
+          "shifts",
+          "overlap",
+          "output_format"
+        ],
         "type": "object"
       },
       "DemucsOutput": {
-        "x-fal-order-properties": [
-          "vocals",
-          "drums",
-          "bass",
-          "other",
-          "guitar",
-          "piano"
-        ],
         "properties": {
-          "vocals": {
-            "description": "Separated vocals audio file",
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/File"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "drums": {
-            "description": "Separated drums audio file",
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/File"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "piano": {
-            "description": "Separated piano audio file (only available for 6s models)",
+          "other": {
+            "description": "Separated other instruments audio file",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/File"
@@ -252,6 +222,17 @@
               }
             ]
           },
+          "piano": {
+            "description": "Separated piano audio file (only available for 6s models)",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/File"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "bass": {
             "description": "Separated bass audio file",
             "anyOf": [
@@ -263,8 +244,19 @@
               }
             ]
           },
-          "other": {
-            "description": "Separated other instruments audio file",
+          "drums": {
+            "description": "Separated drums audio file",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/File"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vocals": {
+            "description": "Separated vocals audio file",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/File"
@@ -276,41 +268,24 @@
           }
         },
         "title": "DemucsOutput",
+        "x-fal-order-properties": [
+          "vocals",
+          "drums",
+          "bass",
+          "other",
+          "guitar",
+          "piano"
+        ],
         "type": "object"
       },
       "File": {
-        "title": "File",
-        "x-fal-order-properties": [
-          "url",
-          "content_type",
-          "file_name",
-          "file_size"
-        ],
         "properties": {
-          "content_type": {
-            "examples": [
-              "image/png"
-            ],
-            "description": "The mime type of the file.",
-            "title": "Content Type",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "url": {
             "description": "The URL where the file can be downloaded from.",
             "title": "Url",
             "type": "string"
           },
           "file_size": {
-            "examples": [
-              4404019
-            ],
             "description": "The size of the file in bytes.",
             "title": "File Size",
             "anyOf": [
@@ -320,12 +295,12 @@
               {
                 "type": "null"
               }
+            ],
+            "examples": [
+              4404019
             ]
           },
           "file_name": {
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
             "description": "The name of the file. It will be auto-generated if not provided.",
             "title": "File Name",
             "anyOf": [
@@ -335,11 +310,36 @@
               {
                 "type": "null"
               }
+            ],
+            "examples": [
+              "z9RV14K95DvU.png"
+            ]
+          },
+          "content_type": {
+            "description": "The mime type of the file.",
+            "title": "Content Type",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "image/png"
             ]
           }
         },
         "required": [
           "url"
+        ],
+        "title": "File",
+        "x-fal-order-properties": [
+          "url",
+          "content_type",
+          "file_name",
+          "file_size"
         ],
         "type": "object"
       }

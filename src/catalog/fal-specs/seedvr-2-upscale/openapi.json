@@ -82,9 +82,55 @@
           "output_format",
           "sync_mode"
         ],
+        "title": "SeedVRImageInput",
+        "type": "object",
         "properties": {
+          "enable_safety_checker": {
+            "type": "boolean",
+            "title": "Enable Safety Checker",
+            "default": true,
+            "description": "If set to true, the safety checker will be enabled."
+          },
+          "upscale_mode": {
+            "type": "string",
+            "title": "Upscale Mode",
+            "enum": [
+              "target",
+              "factor"
+            ],
+            "default": "factor",
+            "description": "The mode to use for the upscale. If 'target', the upscale factor will be calculated based on the target resolution. If 'factor', the upscale factor will be used directly."
+          },
+          "sync_mode": {
+            "type": "boolean",
+            "title": "Sync Mode",
+            "default": false,
+            "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history."
+          },
+          "target_resolution": {
+            "type": "string",
+            "title": "Target Resolution",
+            "enum": [
+              "720p",
+              "1080p",
+              "1440p",
+              "2160p"
+            ],
+            "default": "1080p",
+            "description": "The target resolution to upscale to when `upscale_mode` is `target`."
+          },
+          "output_format": {
+            "type": "string",
+            "title": "Output Format",
+            "enum": [
+              "png",
+              "jpg",
+              "webp"
+            ],
+            "default": "jpg",
+            "description": "The format of the output image."
+          },
           "seed": {
-            "description": "The random seed used for the generation process.",
             "anyOf": [
               {
                 "type": "integer"
@@ -93,113 +139,67 @@
                 "type": "null"
               }
             ],
-            "title": "Seed"
-          },
-          "upscale_factor": {
-            "description": "Upscaling factor to be used. Will multiply the dimensions with this factor when `upscale_mode` is `factor`.",
-            "maximum": 10,
-            "default": 2,
-            "minimum": 1,
-            "type": "number",
-            "title": "Upscale Factor"
-          },
-          "image_url": {
-            "description": "The input image to be processed",
-            "examples": [
-              "https://storage.googleapis.com/falserverless/example_inputs/seedvr2/image_in.png"
-            ],
-            "type": "string",
-            "title": "Image Url"
-          },
-          "sync_mode": {
-            "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history.",
-            "default": false,
-            "type": "boolean",
-            "title": "Sync Mode"
-          },
-          "output_format": {
-            "enum": [
-              "png",
-              "jpg",
-              "webp"
-            ],
-            "description": "The format of the output image.",
-            "default": "jpg",
-            "type": "string",
-            "title": "Output Format"
-          },
-          "upscale_mode": {
-            "enum": [
-              "target",
-              "factor"
-            ],
-            "description": "The mode to use for the upscale. If 'target', the upscale factor will be calculated based on the target resolution. If 'factor', the upscale factor will be used directly.",
-            "default": "factor",
-            "type": "string",
-            "title": "Upscale Mode"
-          },
-          "target_resolution": {
-            "enum": [
-              "720p",
-              "1080p",
-              "1440p",
-              "2160p"
-            ],
-            "description": "The target resolution to upscale to when `upscale_mode` is `target`.",
-            "default": "1080p",
-            "type": "string",
-            "title": "Target Resolution"
+            "title": "Seed",
+            "description": "The random seed used for the generation process."
           },
           "noise_scale": {
             "multipleOf": 0.001,
+            "title": "Noise Scale",
             "maximum": 1,
+            "type": "number",
             "default": 0.1,
             "description": "The noise scale to use for the generation process.",
-            "minimum": 0,
-            "type": "number",
-            "title": "Noise Scale"
+            "minimum": 0
           },
-          "enable_safety_checker": {
-            "description": "If set to true, the safety checker will be enabled.",
-            "default": true,
-            "type": "boolean",
-            "title": "Enable Safety Checker"
+          "image_url": {
+            "type": "string",
+            "examples": [
+              "https://storage.googleapis.com/falserverless/example_inputs/seedvr2/image_in.png"
+            ],
+            "title": "Image Url",
+            "description": "The input image to be processed"
+          },
+          "upscale_factor": {
+            "title": "Upscale Factor",
+            "maximum": 10,
+            "type": "number",
+            "default": 2,
+            "description": "Upscaling factor to be used. Will multiply the dimensions with this factor when `upscale_mode` is `factor`.",
+            "minimum": 1
           }
         },
         "required": [
           "image_url"
-        ],
-        "type": "object",
-        "title": "SeedVRImageInput"
+        ]
       },
       "SeedvrUpscaleImageOutput": {
         "x-fal-order-properties": [
           "image",
           "seed"
         ],
+        "title": "SeedVRImageOutput",
+        "type": "object",
         "properties": {
-          "seed": {
-            "description": "The random seed used for the generation process.",
-            "type": "integer",
-            "title": "Seed"
-          },
           "image": {
+            "$ref": "#/components/schemas/ImageFile",
             "examples": [
               {
-                "content_type": "image/png",
-                "url": "https://storage.googleapis.com/falserverless/example_outputs/seedvr2/image_out.png"
+                "url": "https://storage.googleapis.com/falserverless/example_outputs/seedvr2/image_out.png",
+                "content_type": "image/png"
               }
             ],
-            "$ref": "#/components/schemas/ImageFile",
             "description": "Upscaled image file after processing"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "description": "The random seed used for the generation process."
           }
         },
         "required": [
           "image",
           "seed"
-        ],
-        "type": "object",
-        "title": "SeedVRImageOutput"
+        ]
       },
       "ImageFile": {
         "x-fal-order-properties": [
@@ -210,44 +210,45 @@
           "width",
           "height"
         ],
+        "title": "ImageFile",
+        "type": "object",
         "properties": {
           "url": {
-            "description": "The URL where the file can be downloaded from.",
             "type": "string",
-            "title": "Url"
+            "title": "Url",
+            "description": "The URL where the file can be downloaded from."
           },
-          "width": {
-            "description": "The width of the image",
+          "content_type": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Width"
-          },
-          "content_type": {
-            "description": "The mime type of the file.",
+            "title": "Content Type",
             "examples": [
               "image/png"
             ],
+            "description": "The mime type of the file."
+          },
+          "file_size": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Content Type"
-          },
-          "file_size": {
-            "description": "The size of the file in bytes.",
+            "title": "File Size",
             "examples": [
               4404019
             ],
+            "description": "The size of the file in bytes."
+          },
+          "width": {
             "anyOf": [
               {
                 "type": "integer"
@@ -256,13 +257,10 @@
                 "type": "null"
               }
             ],
-            "title": "File Size"
+            "title": "Width",
+            "description": "The width of the image"
           },
           "file_name": {
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
             "anyOf": [
               {
                 "type": "string"
@@ -271,10 +269,13 @@
                 "type": "null"
               }
             ],
-            "title": "File Name"
+            "title": "File Name",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ],
+            "description": "The name of the file. It will be auto-generated if not provided."
           },
           "height": {
-            "description": "The height of the image",
             "anyOf": [
               {
                 "type": "integer"
@@ -283,14 +284,13 @@
                 "type": "null"
               }
             ],
-            "title": "Height"
+            "title": "Height",
+            "description": "The height of the image"
           }
         },
         "required": [
           "url"
-        ],
-        "type": "object",
-        "title": "ImageFile"
+        ]
       }
     }
   },

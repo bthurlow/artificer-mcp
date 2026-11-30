@@ -49,6 +49,16 @@ The API accepts the following input parameters:
   URL of the input image for video generation.
   - Examples: "https://v3b.fal.media/files/b/0a8b90e0/BFLE9VDlZqsryU-UA3BoD_image_004.png"
 
+- **`end_image_url`** (`string`, _optional_):
+  URL of an image to pin as the exact last frame. Supported on Grok Imagine Video 1.5 (not Lite). Billed as an additional input image.
+
+- **`keyframes`** (`list<XAIVideoKeyframe>`, _optional_):
+  Up to 4 images pinned at exact times strictly inside the clip. Supported on Grok Imagine Video 1.5 (not Lite). Each is billed as an additional input image.
+  - Array of XAIVideoKeyframe
+
+- **`generate_audio`** (`boolean`, _optional_):
+  Whether to generate audio. When unset, xAI's default applies (audio included).
+
 - **`enable_safety_checker`** (`boolean`, _optional_):
   Authorized callers may set false to request relaxed screening. Default value: `true`
   - Default: `true`
@@ -72,6 +82,11 @@ The API accepts the following input parameters:
   "duration": 6,
   "resolution": "720p",
   "image_url": "https://v3b.fal.media/files/b/0a8b90e0/BFLE9VDlZqsryU-UA3BoD_image_004.png",
+  "keyframes": [
+    {
+      "image_url": ""
+    }
+  ],
   "enable_safety_checker": true
 }
 ```
@@ -83,7 +98,7 @@ The API returns the following output format:
 
 - **`video`** (`VideoFile`, _required_):
   The generated video.
-  - Examples: {"content_type":"video/mp4","duration":6.041667,"width":1280,"height":720,"num_frames":145,"url":"https://v3b.fal.media/files/b/0a8b90e0/0Ci1dviuSnEyUZzBUq-_5_nu7MrAAa.mp4","file_name":"0Ci1dviuSnEyUZzBUq-_5_nu7MrAAa.mp4","fps":24}
+  - Examples: {"url":"https://v3b.fal.media/files/b/0a8b90e0/0Ci1dviuSnEyUZzBUq-_5_nu7MrAAa.mp4","duration":6.041667,"num_frames":145,"height":720,"content_type":"video/mp4","width":1280,"fps":24,"file_name":"0Ci1dviuSnEyUZzBUq-_5_nu7MrAAa.mp4"}
 
 
 
@@ -92,14 +107,14 @@ The API returns the following output format:
 ```json
 {
   "video": {
-    "content_type": "video/mp4",
-    "duration": 6.041667,
-    "width": 1280,
-    "height": 720,
-    "num_frames": 145,
     "url": "https://v3b.fal.media/files/b/0a8b90e0/0Ci1dviuSnEyUZzBUq-_5_nu7MrAAa.mp4",
-    "file_name": "0Ci1dviuSnEyUZzBUq-_5_nu7MrAAa.mp4",
-    "fps": 24
+    "duration": 6.041667,
+    "num_frames": 145,
+    "height": 720,
+    "content_type": "video/mp4",
+    "width": 1280,
+    "fps": 24,
+    "file_name": "0Ci1dviuSnEyUZzBUq-_5_nu7MrAAa.mp4"
   }
 }
 ```
