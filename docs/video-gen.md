@@ -55,7 +55,7 @@ The `video` input covers video-to-video work. Catalog groups:
 
 | Group | What | Guide |
 |---|---|---|
-| `video.upscale` | Upscale, interpolate, denoise, deblur, SDR→HDR, colorize (Topaz, SeedVR2, FlashVSR, …) | `fal_video_upscale_prompt_guide` |
+| `video.upscale` | Upscale, interpolate, denoise, deblur, SDR→HDR, colorize (Topaz, SeedVR2, Crystal, …) | `fal_video_upscale_prompt_guide` |
 | `video.edit` | Modify / restyle, extend, inpaint / outpaint, reframe, erase objects, remove background | `fal_video_edit_prompt_guide` |
 | `video.lipsync` | Lip-sync a still or re-sync an existing clip to new audio, including singing | `fal_lipsync_prompt_guide` |
 

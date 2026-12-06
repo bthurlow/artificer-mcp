@@ -50,7 +50,6 @@ The four \`ltx-2-pro-*\` / \`ltx-2-fast-*\` routes (\`fal-ai/ltx-2/*\`) and the 
 | \`ltx-video-preview-t2v\` | preview | Original LTX preview |
 | \`ltx-video-13b-distilled-t2v\` | 13B distilled | Older 13B distilled t2v |
 | \`ltx-video-13b-distilled-i2v\` | 13B distilled | Older 13B distilled i2v |
-| \`ltx-video-v095-t2v\` | v0.9.5 | Earlier checkpoint |
 | \`ltx-video-preview-i2v\` | preview | Original i2v |
 | \`ltxv-13b-098-distilled-t2v\` | v0.9.8 13B distilled | Long-form variant |
 | \`ltxv-13b-098-distilled-i2v\` | v0.9.8 13B distilled | Long-form i2v |

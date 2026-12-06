@@ -18,9 +18,7 @@ Reach for it to **fix a take instead of re-rolling it**, which protects continui
 | \`kling-o3-4k-v2v-ref\` | Kling's Native 4K is a video generation model that directly outputs professional-grade 4K video in one step, eliminating the need for post-production upscaling | **\`video_url\`**, **\`prompt\`**, \`aspect_ratio\`, \`duration\`, \`image_urls\` (+3 more) |
 | \`ltx-2.3-quality-extend\` | Extend high-quality video with audio from input video using LTX-2.3 | **\`video_url\`**, **\`prompt\`**, \`sync_mode\`, \`end_image_url\`, \`resolution\` (+16 more) |
 | \`ltx-2.3-quality-inpaint\` | Inpaint high-quality video using LTX-2.3 | **\`mask_video_url\`**, **\`video_url\`**, **\`prompt\`**, \`sync_mode\` (+12 more) |
-| \`lucy-edit-pro\` | Edit outfits, objects, faces, or restyle your video - all with maximum detail retention. | **\`video_url\`**, **\`prompt\`**, \`resolution\`, \`sync_mode\` (+2 more) |
 | \`lucy-restyle\` | Restyle videos up to 30 min long - maintaining maximum detail quality. | **\`video_url\`**, **\`prompt\`**, \`resolution\`, \`sync_mode\` (+2 more) |
-| \`wan-vace-video-edit\` | Edit videos using plain language and Wan VACE | **\`video_url\`**, **\`prompt\`**, \`aspect_ratio\`, \`resolution\`, \`image_urls\` (+6 more) |
 | \`wan-2.2-vace-inpaint\` | VACE Fun for Wan 2.2 A14B from Alibaba-PAI | **\`video_url\`**, **\`prompt\`**, \`resolution\`, \`aspect_ratio\`, \`sync_mode\` (+28 more) |
 | \`wan-2.2-vace-outpaint\` | VACE Fun for Wan 2.2 A14B from Alibaba-PAI | **\`video_url\`**, **\`prompt\`**, \`resolution\`, \`aspect_ratio\`, \`sync_mode\` (+30 more) |
 | \`bria-video-erase-prompt\` | Erase unwanted objects, people, or elements from video with a text prompt. High-fidelity output with strong temporal consistency, trained on licensed data fo… | **\`video_url\`**, **\`prompt\`** (+3 more) |
@@ -74,9 +72,7 @@ fal_generate_video({
 | \`kling-o3-4k-v2v-ref\` | \`fal-ai/kling-video/o3/4k/video-to-video/reference\` |
 | \`ltx-2.3-quality-extend\` | \`fal-ai/ltx-2.3-quality/extend-video\` |
 | \`ltx-2.3-quality-inpaint\` | \`fal-ai/ltx-2.3-quality/inpaint\` |
-| \`lucy-edit-pro\` | \`decart/lucy-edit/pro\` |
 | \`lucy-restyle\` | \`decart/lucy-restyle\` |
-| \`wan-vace-video-edit\` | \`fal-ai/wan-vace-apps/video-edit\` |
 | \`wan-2.2-vace-inpaint\` | \`fal-ai/wan-22-vace-fun-a14b/inpainting\` |
 | \`wan-2.2-vace-outpaint\` | \`fal-ai/wan-22-vace-fun-a14b/outpainting\` |
 | \`bria-video-erase-prompt\` | \`bria/video/erase/prompt\` |
@@ -93,7 +89,7 @@ export function registerFalVideoEditPromptGuide(server: McpServer): void {
   registerTool<Record<string, never>>(
     server,
     'fal_video_edit_prompt_guide',
-    "Grouped guide for fal video edit models: modify and restyle (Luma Ray 3.2, Lucy, Kling O3 4K v2v), extend and inpaint (LTX 2.3), VACE edit/in/outpaint, reframe, object erase and background removal, via fal_generate_video's video input. No API call — pure reference.",
+    "Grouped guide for fal video edit models: modify and restyle (Luma Ray 3.2, Lucy, Kling O3 4K v2v), extend and inpaint (LTX 2.3), VACE in/outpaint, reframe, object erase and background removal, via fal_generate_video's video input. No API call — pure reference.",
     z.object({}).shape,
     async () => ({ content: [{ type: 'text', text: FAL_VIDEO_EDIT_GUIDE }] }),
   );

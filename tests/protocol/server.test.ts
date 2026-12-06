@@ -152,7 +152,6 @@ const EXPECTED_TOOLS = {
     'minimax_speech_prompt_guide',
     'minimax_voice_clone_prompt_guide',
     'minimax_music_prompt_guide',
-    'dia_dialogue_prompt_guide',
     'lyria2_prompt_guide',
     'stable_audio_prompt_guide',
     'cassette_sfx_prompt_guide',
@@ -161,22 +160,15 @@ const EXPECTED_TOOLS = {
     'luma_ray_prompt_guide',
     'kling_video_prompt_guide',
     'seedance_prompt_guide',
-    'marey_prompt_guide',
     'hailuo_prompt_guide',
     'minimax_video_prompt_guide',
-    'pika_prompt_guide',
     'pixverse_prompt_guide',
     'ltx_video_prompt_guide',
-    'hunyuan_video_prompt_guide',
     'vidu_prompt_guide',
-    'kandinsky_video_prompt_guide',
     'grok_imagine_prompt_guide',
-    'decart_lucy_prompt_guide',
     'longcat_prompt_guide',
     'specialized_video_prompt_guide',
-    'legacy_video_prompt_guide',
     'happy_horse_prompt_guide',
-    'bytedance_lynx_prompt_guide',
     'fal_music_prompt_guide',
     'fal_tts_prompt_guide',
     'fal_sfx_prompt_guide',
@@ -241,15 +233,15 @@ describe('MCP Protocol — artificer-mcp Server', () => {
   // ── 2. Tool discovery ─────────────────────────────────────────────────────
 
   describe('tool discovery', () => {
-    it('should return exactly 180 tools', () => {
-      expect(tools).toHaveLength(180);
+    it('should return exactly 172 tools', () => {
+      expect(tools).toHaveLength(172);
     });
   });
 
   // ── 3. Tool names ─────────────────────────────────────────────────────────
 
   describe('tool names', () => {
-    it('should contain all 180 expected tool names', () => {
+    it('should contain all 172 expected tool names', () => {
       const registeredNames = tools.map((t) => t.name).sort();
       const expectedNames = [...ALL_TOOL_NAMES].sort();
 

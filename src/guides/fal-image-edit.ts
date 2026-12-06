@@ -32,8 +32,6 @@ Covered elsewhere: Nano Banana edits (\`gemini_nanobanana_prompt_guide\`), upsca
 | \`ideogram-object-removal\` | Prompt-free object removal from an image and mask, erasing objects with their shadows and reflections and reconstructing the scene cleanly. | **\`image_url\`**, **\`mask_url\`**, \`sync_mode\` |
 | \`qwen-image-3-edit\` | Edits images from one to three reference images and a natural-language instruction, preserving key details such as facial features and identity while applyin… | **\`prompt\`**, **\`image_urls\`**, \`image_size\`, \`output_format\`, \`sync_mode\`, \`num_images\` (+4 more) |
 | \`qwen-image-edit-multiple-angles\` | Generates same scene from different angles (azimuth/elevation) with Qwen image Edit 2511 and the Lora Multiple Angles | **\`image_urls\`**, \`num_images\`, \`image_size\`, \`output_format\`, \`sync_mode\` (+11 more) |
-| \`mai-image-2.5-edit\` | MAI-Image-2.5 is Microsoft's photorealistic image generation and editing model that turns text prompts or uploaded images into high-quality, design-ready vis… | **\`image_urls\`**, **\`prompt\`**, \`output_format\`, \`sync_mode\`, \`aspect_ratio\`, \`num_images\` |
-| \`mai-image-2.5-pro-edit\` | Apply precise, controllable edits to a reference image while preserving composition, typography, identity, and fine visual detail. | **\`prompt\`**, \`num_images\`, \`aspect_ratio\`, \`output_format\`, \`image_url\`, \`sync_mode\` |
 | \`grok-imagine-image-2-edit\` | Edit images with xAi's Grok Imagine 2.0 model. | **\`prompt\`**, \`aspect_ratio\`, \`resolution\`, \`image_urls\`, \`output_format\`, \`sync_mode\`, \`num_images\` (+1 more) |
 | \`muse-image-edit\` | Meta's Muse Image model does precise edits that change only what you ask, stay coherent across turns, and compose from multiple reference images. | **\`image_urls\`**, **\`prompt\`**, \`sync_mode\`, \`aspect_ratio\`, \`num_images\`, \`output_format\` |
 | \`luma-uni-1-edit\` | Luma Uni-1 Edit reworks a source image from a text instruction, preserving the original composition while applying style changes and following optional refer… | **\`image_url\`**, **\`prompt\`**, \`reference_image_urls\`, \`output_format\` (+1 more) |
@@ -57,8 +55,8 @@ Prices change often, so they are not repeated here: see each route's \`cost\` in
 ## Inputs
 Edit models name their image inputs differently. Use the structural arg that matches the model's key, as shown in the table:
 
-- **\`images\` → \`image_urls\`**: most instruction and multi-reference editors (Seedream, GPT Image, FLUX.2, Qwen, MAI, Grok, Muse, Hunyuan, Kling, Wan, Bria FIBO edit).
-- **\`image\` → \`image_url\`**: single-image models (Ideogram 4 i2i, reframe and replace-background, Luma Uni-1 edit, MAI 2.5 Pro edit, FLUX.2 Pro outpaint, Seedream layerize, Bria replace-background, the erasers).
+- **\`images\` → \`image_urls\`**: most instruction and multi-reference editors (Seedream, GPT Image, FLUX.2, Qwen, Grok, Muse, Hunyuan, Kling, Wan, Bria FIBO edit).
+- **\`image\` → \`image_url\`**: single-image models (Ideogram 4 i2i, reframe and replace-background, Luma Uni-1 edit, FLUX.2 Pro outpaint, Seedream layerize, Bria replace-background, the erasers).
 - **\`mask\` → \`mask_url\`**: inpainting and masked erase (GPT Image edits, Ideogram object removal, Bria GenFill).
 - **Everything else goes in \`extra_files\`** under the model's own key:
   - HiDream O1 edit: \`reference_image_urls\`
@@ -134,8 +132,6 @@ fal_generate_image({
 | \`ideogram-object-removal\` | \`fal-ai/ideogram/object-removal\` |
 | \`qwen-image-3-edit\` | \`alibaba/qwen-image-3/edit\` |
 | \`qwen-image-edit-multiple-angles\` | \`fal-ai/qwen-image-edit-2511-multiple-angles\` |
-| \`mai-image-2.5-edit\` | \`microsoft/mai-image-2.5/edit\` |
-| \`mai-image-2.5-pro-edit\` | \`microsoft/mai-image-2.5-pro/edit\` |
 | \`grok-imagine-image-2-edit\` | \`xai/grok-imagine-image/v2.0/edit\` |
 | \`muse-image-edit\` | \`meta/muse-image/edit\` |
 | \`luma-uni-1-edit\` | \`luma/agent/uni-1/v1/edit\` |

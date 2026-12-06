@@ -85,7 +85,6 @@ function googleAndFalEntry(slug, googleModel, falModel, guide) {
 // Premium tier: Veo, Luma Ray, Kling Master/O3/3, Seedance 2.x/1.5, Marey
 
 const cinematic = [
-
   // Veo 3.1 family (full / fast / lite × t2v / i2v / FLF / ref)
   falEntry('veo-3.1-t2v', 'fal-ai/veo3.1', 'veo_video_prompt_guide'),
   falEntry('veo-3.1-fast-t2v', 'fal-ai/veo3.1/fast', 'veo_video_prompt_guide'),
@@ -139,16 +138,8 @@ const cinematic = [
     'fal-ai/kling-video/v3/standard/image-to-video',
     'kling_video_prompt_guide',
   ),
-  falEntry(
-    'kling-3-4k-t2v',
-    'fal-ai/kling-video/v3/4k/text-to-video',
-    'kling_video_prompt_guide',
-  ),
-  falEntry(
-    'kling-3-4k-i2v',
-    'fal-ai/kling-video/v3/4k/image-to-video',
-    'kling_video_prompt_guide',
-  ),
+  falEntry('kling-3-4k-t2v', 'fal-ai/kling-video/v3/4k/text-to-video', 'kling_video_prompt_guide'),
+  falEntry('kling-3-4k-i2v', 'fal-ai/kling-video/v3/4k/image-to-video', 'kling_video_prompt_guide'),
 
   // Kling O3 (Pro / Std / 4K + reference variants)
   falEntry(
@@ -192,28 +183,6 @@ const cinematic = [
     'kling_video_prompt_guide',
   ),
 
-  // Kling 2.x Master tier (premium prior-gen)
-  falEntry(
-    'kling-2.1-master-t2v',
-    'fal-ai/kling-video/v2.1/master/text-to-video',
-    'kling_video_prompt_guide',
-  ),
-  falEntry(
-    'kling-2.1-master-i2v',
-    'fal-ai/kling-video/v2.1/master/image-to-video',
-    'kling_video_prompt_guide',
-  ),
-  falEntry(
-    'kling-2-master-t2v',
-    'fal-ai/kling-video/v2/master/text-to-video',
-    'kling_video_prompt_guide',
-  ),
-  falEntry(
-    'kling-2-master-i2v',
-    'fal-ai/kling-video/v2/master/image-to-video',
-    'kling_video_prompt_guide',
-  ),
-
   // Kling 2.5 Turbo (premium fast lane)
   falEntry(
     'kling-2.5-turbo-pro-t2v',
@@ -249,20 +218,6 @@ const cinematic = [
     'bytedance/seedance-2.0/fast/reference-to-video',
     'seedance_prompt_guide',
   ),
-  falEntry(
-    'seedance-1.5-pro-t2v',
-    'fal-ai/bytedance/seedance/v1.5/pro/text-to-video',
-    'seedance_prompt_guide',
-  ),
-  falEntry(
-    'seedance-1.5-pro-i2v',
-    'fal-ai/bytedance/seedance/v1.5/pro/image-to-video',
-    'seedance_prompt_guide',
-  ),
-
-  // Moonvalley Marey (licensed-data lineage)
-  falEntry('marey-t2v', 'moonvalley/marey/t2v', 'marey_prompt_guide'),
-  falEntry('marey-i2v', 'moonvalley/marey/i2v', 'marey_prompt_guide'),
 ];
 
 // ── video.general ──────────────────────────────────────────────────────────
@@ -276,7 +231,6 @@ const general = [
   falEntry('wan-2.7-ref-to-video', 'fal-ai/wan/v2.7/reference-to-video', 'wan_video_prompt_guide'),
 
   // Wan 2.6
-  falEntry('wan-2.6-t2v', 'wan/v2.6/text-to-video', 'wan_video_prompt_guide'),
   falEntry('wan-2.6-i2v', 'wan/v2.6/image-to-video', 'wan_video_prompt_guide'),
   falEntry('wan-2.6-flash-i2v', 'wan/v2.6/image-to-video/flash', 'wan_video_prompt_guide'),
 
@@ -313,10 +267,7 @@ const general = [
   falEntry('wan-2.2-5b-i2v', 'fal-ai/wan/v2.2-5b/image-to-video', 'wan_video_prompt_guide'),
 
   // Wan 2.1 (compact pricing)
-  falEntry('wan-2.1-t2v', 'fal-ai/wan-t2v', 'wan_video_prompt_guide'),
-  falEntry('wan-2.1-i2v', 'fal-ai/wan-i2v', 'wan_video_prompt_guide'),
   // wan-2.1-1.3b-t2v removed — fal endpoint 404 as of 2026-04-28 sync.
-
 
   // Kling 2.6 (mid-tier with audio)
   falEntry(
@@ -337,111 +288,12 @@ const general = [
     'kling_video_prompt_guide',
   ),
 
-  // Kling 2.1 non-Master
-  falEntry(
-    'kling-2.1-pro-i2v',
-    'fal-ai/kling-video/v2.1/pro/image-to-video',
-    'kling_video_prompt_guide',
-  ),
-  falEntry(
-    'kling-2.1-std-i2v',
-    'fal-ai/kling-video/v2.1/standard/image-to-video',
-    'kling_video_prompt_guide',
-  ),
-
-  // Kling 1.6 (legacy mid)
-  falEntry(
-    'kling-1.6-pro-t2v',
-    'fal-ai/kling-video/v1.6/pro/text-to-video',
-    'kling_video_prompt_guide',
-  ),
-  falEntry(
-    'kling-1.6-pro-i2v',
-    'fal-ai/kling-video/v1.6/pro/image-to-video',
-    'kling_video_prompt_guide',
-  ),
-  falEntry(
-    'kling-1.6-std-t2v',
-    'fal-ai/kling-video/v1.6/standard/text-to-video',
-    'kling_video_prompt_guide',
-  ),
-  falEntry(
-    'kling-1.6-std-i2v',
-    'fal-ai/kling-video/v1.6/standard/image-to-video',
-    'kling_video_prompt_guide',
-  ),
-
-  // Kling 1.5 (legacy mid)
-  falEntry(
-    'kling-1.5-pro-t2v',
-    'fal-ai/kling-video/v1.5/pro/text-to-video',
-    'kling_video_prompt_guide',
-  ),
-  falEntry(
-    'kling-1.5-pro-i2v',
-    'fal-ai/kling-video/v1.5/pro/image-to-video',
-    'kling_video_prompt_guide',
-  ),
-
-  // Kling 1.0 (earliest)
-  falEntry(
-    'kling-1-std-t2v',
-    'fal-ai/kling-video/v1/standard/text-to-video',
-    'kling_video_prompt_guide',
-  ),
-  falEntry(
-    'kling-1-std-i2v',
-    'fal-ai/kling-video/v1/standard/image-to-video',
-    'kling_video_prompt_guide',
-  ),
-
   // Kling O1 (FLF + ref variants)
-  falEntry(
-    'kling-o1-i2v-flf',
-    'fal-ai/kling-video/o1/image-to-video',
-    'kling_video_prompt_guide',
-  ),
+  falEntry('kling-o1-i2v-flf', 'fal-ai/kling-video/o1/image-to-video', 'kling_video_prompt_guide'),
   falEntry(
     'kling-o1-std-ref',
     'fal-ai/kling-video/o1/standard/reference-to-video',
     'kling_video_prompt_guide',
-  ),
-
-  // ByteDance Seedance 1.0
-  falEntry(
-    'seedance-1-pro-t2v',
-    'fal-ai/bytedance/seedance/v1/pro/text-to-video',
-    'seedance_prompt_guide',
-  ),
-  falEntry(
-    'seedance-1-pro-i2v',
-    'fal-ai/bytedance/seedance/v1/pro/image-to-video',
-    'seedance_prompt_guide',
-  ),
-  falEntry(
-    'seedance-1-pro-fast-t2v',
-    'fal-ai/bytedance/seedance/v1/pro/fast/text-to-video',
-    'seedance_prompt_guide',
-  ),
-  falEntry(
-    'seedance-1-pro-fast-i2v',
-    'fal-ai/bytedance/seedance/v1/pro/fast/image-to-video',
-    'seedance_prompt_guide',
-  ),
-  falEntry(
-    'seedance-1-lite-t2v',
-    'fal-ai/bytedance/seedance/v1/lite/text-to-video',
-    'seedance_prompt_guide',
-  ),
-  falEntry(
-    'seedance-1-lite-i2v',
-    'fal-ai/bytedance/seedance/v1/lite/image-to-video',
-    'seedance_prompt_guide',
-  ),
-  falEntry(
-    'seedance-1-lite-ref',
-    'fal-ai/bytedance/seedance/v1/lite/reference-to-video',
-    'seedance_prompt_guide',
   ),
 
   // MiniMax Hailuo 2.3
@@ -530,13 +382,6 @@ const general = [
     'fal-ai/minimax/video-01-subject-reference',
     'minimax_video_prompt_guide',
   ),
-
-  // Pika
-  falEntry('pika-2.2-t2v', 'fal-ai/pika/v2.2/text-to-video', 'pika_prompt_guide'),
-  falEntry('pika-2.1-t2v', 'fal-ai/pika/v2.1/text-to-video', 'pika_prompt_guide'),
-  falEntry('pika-2.1-i2v', 'fal-ai/pika/v2.1/image-to-video', 'pika_prompt_guide'),
-  falEntry('pika-2-turbo-t2v', 'fal-ai/pika/v2/turbo/text-to-video', 'pika_prompt_guide'),
-  falEntry('pika-2-turbo-i2v', 'fal-ai/pika/v2/turbo/image-to-video', 'pika_prompt_guide'),
 
   // PixVerse C1 / v6 / v5.x / v4.x / v3.5 / v4 — recent + legacy
   falEntry('pixverse-c1-t2v', 'fal-ai/pixverse/c1/text-to-video', 'pixverse_prompt_guide'),
@@ -637,36 +482,12 @@ const general = [
     'fal-ai/ltx-video-13b-distilled/image-to-video',
     'ltx_video_prompt_guide',
   ),
-  falEntry(
-    'ltx-video-lora-i2v',
-    'fal-ai/ltx-video-lora/image-to-video',
-    'ltx_video_prompt_guide',
-  ),
-  falEntry('ltx-video-v095-t2v', 'fal-ai/ltx-video-v095', 'ltx_video_prompt_guide'),
   falEntry('ltx-video-preview-i2v', 'fal-ai/ltx-video/image-to-video', 'ltx_video_prompt_guide'),
   falEntry('ltxv-13b-098-distilled-t2v', 'fal-ai/ltxv-13b-098-distilled', 'ltx_video_prompt_guide'),
   falEntry(
     'ltxv-13b-098-distilled-i2v',
     'fal-ai/ltxv-13b-098-distilled/image-to-video',
     'ltx_video_prompt_guide',
-  ),
-
-  // Tencent Hunyuan
-  falEntry('hunyuan-video-t2v', 'fal-ai/hunyuan-video', 'hunyuan_video_prompt_guide'),
-  falEntry(
-    'hunyuan-video-1.5-t2v',
-    'fal-ai/hunyuan-video-v1.5/text-to-video',
-    'hunyuan_video_prompt_guide',
-  ),
-  falEntry(
-    'hunyuan-video-1.5-i2v',
-    'fal-ai/hunyuan-video-v1.5/image-to-video',
-    'hunyuan_video_prompt_guide',
-  ),
-  falEntry(
-    'hunyuan-video-img2vid-lora-i2v',
-    'fal-ai/hunyuan-video-img2vid-lora',
-    'hunyuan_video_prompt_guide',
   ),
 
   // Vidu Q3
@@ -694,14 +515,6 @@ const general = [
   falEntry('vidu-flf-i2v', 'fal-ai/vidu/start-end-to-video', 'vidu_prompt_guide'),
   falEntry('vidu-template-i2v', 'fal-ai/vidu/template-to-video', 'vidu_prompt_guide'),
 
-  // Kandinsky 5
-  falEntry('kandinsky-5-t2v', 'fal-ai/kandinsky5/text-to-video', 'kandinsky_video_prompt_guide'),
-  falEntry(
-    'kandinsky-5-distill-t2v',
-    'fal-ai/kandinsky5/text-to-video/distill',
-    'kandinsky_video_prompt_guide',
-  ),
-
   // Grok Imagine (xAI)
   falEntry('grok-imagine-t2v', 'xai/grok-imagine-video/text-to-video', 'grok_imagine_prompt_guide'),
   falEntry(
@@ -716,74 +529,37 @@ const general = [
   ),
 
   // Decart Lucy (lightning-fast)
-  falEntry('decart-lucy-i2v', 'decart/lucy-i2v', 'decart_lucy_prompt_guide'),
   // decart-lucy-5b-i2v removed — fal endpoint 404 as of 2026-04-28 sync.
 
-
-
   // Meituan LongCat (long-form)
-  falEntry(
-    'longcat-720p-t2v',
-    'fal-ai/longcat-video/text-to-video/720p',
-    'longcat_prompt_guide',
-  ),
+  falEntry('longcat-720p-t2v', 'fal-ai/longcat-video/text-to-video/720p', 'longcat_prompt_guide'),
   falEntry(
     'longcat-distilled-720p-t2v',
     'fal-ai/longcat-video/distilled/text-to-video/720p',
     'longcat_prompt_guide',
   ),
-  falEntry(
-    'longcat-480p-t2v',
-    'fal-ai/longcat-video/text-to-video/480p',
-    'longcat_prompt_guide',
-  ),
+  falEntry('longcat-480p-t2v', 'fal-ai/longcat-video/text-to-video/480p', 'longcat_prompt_guide'),
   falEntry(
     'longcat-distilled-480p-t2v',
     'fal-ai/longcat-video/distilled/text-to-video/480p',
     'longcat_prompt_guide',
   ),
-  falEntry(
-    'longcat-720p-i2v',
-    'fal-ai/longcat-video/image-to-video/720p',
-    'longcat_prompt_guide',
-  ),
+  falEntry('longcat-720p-i2v', 'fal-ai/longcat-video/image-to-video/720p', 'longcat_prompt_guide'),
   falEntry(
     'longcat-distilled-720p-i2v',
     'fal-ai/longcat-video/distilled/image-to-video/720p',
     'longcat_prompt_guide',
   ),
-  falEntry(
-    'longcat-480p-i2v',
-    'fal-ai/longcat-video/image-to-video/480p',
-    'longcat_prompt_guide',
-  ),
+  falEntry('longcat-480p-i2v', 'fal-ai/longcat-video/image-to-video/480p', 'longcat_prompt_guide'),
   falEntry(
     'longcat-distilled-480p-i2v',
     'fal-ai/longcat-video/distilled/image-to-video/480p',
     'longcat_prompt_guide',
   ),
 
-  // Sana Video (lightweight/fast)
-
   // Specialty research models
-  falEntry('transpixar-t2v', 'fal-ai/transpixar', 'specialized_video_prompt_guide'),
   falEntry('ovi-t2v', 'fal-ai/ovi', 'specialized_video_prompt_guide'),
   falEntry('ovi-i2v', 'fal-ai/ovi/image-to-video', 'specialized_video_prompt_guide'),
-  falEntry(
-    'infinity-star-t2v',
-    'fal-ai/infinity-star/text-to-video',
-    'specialized_video_prompt_guide',
-  ),
-
-  // Legacy / open-weights AnimateDiff and SVD (lives in general; cheap fallbacks)
-  falEntry(
-    'animatediff-sparsectrl-lcm-t2v',
-    'fal-ai/animatediff-sparsectrl-lcm',
-    'legacy_video_prompt_guide',
-  ),
-  falEntry('fast-svd-t2v', 'fal-ai/fast-svd/text-to-video', 'legacy_video_prompt_guide'),
-  falEntry('fast-svd-lcm-t2v', 'fal-ai/fast-svd-lcm/text-to-video', 'legacy_video_prompt_guide'),
-  falEntry('fast-svd-lcm-i2v', 'fal-ai/fast-svd-lcm', 'legacy_video_prompt_guide'),
 ];
 
 // ── video.stylized ─────────────────────────────────────────────────────────
@@ -854,7 +630,6 @@ const talkingHead = [
     'alibaba/happy-horse/reference-to-video',
     'happy_horse_prompt_guide',
   ),
-  falEntry('bytedance-lynx-i2v', 'bytedance/lynx', 'bytedance_lynx_prompt_guide'),
 ];
 
 const newVideoBlock = {
@@ -872,9 +647,7 @@ async function main() {
   catalog.video = newVideoBlock;
 
   // Counts for the run summary.
-  const counts = Object.fromEntries(
-    Object.entries(newVideoBlock).map(([k, v]) => [k, v.length]),
-  );
+  const counts = Object.fromEntries(Object.entries(newVideoBlock).map(([k, v]) => [k, v.length]));
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
 
   console.log('Video catalog summary (after seed):');

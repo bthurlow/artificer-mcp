@@ -5,7 +5,10 @@ import { z } from 'zod';
 const SPECIALIZED_VIDEO_GUIDE = `# Specialized Video Models — Prompt Guide
 
 ## What's in this guide
-Niche / research-grade fal video models, each solving a specific problem mainstream models don't. Read this when a standard t2v / i2v model can't do what you need (joint audio, autoregressive generation), or to find out that the niche you need is no longer covered. Four were retired with no replacement: TransPixar (alpha channel), Lyra-2 Zoom (pseudo-3D zoom), MultiShot Master (narrative multi-shot) and SkyReels V1 (human-centric i2v).
+Niche / research-grade fal video models, each solving a specific problem mainstream models don't. Read this when a standard t2v / i2v model can't do what you need (joint audio), or to find out that the niche you need is no longer covered. Five were retired with no replacement: TransPixar (alpha channel), Lyra-2 Zoom (pseudo-3D zoom), MultiShot Master (narrative multi-shot), SkyReels V1 (human-centric i2v) and Infinity Star (autoregressive t2v).
+
+## Infinity Star — RETIRED 2026-11
+Autoregressive 720p t2v (each frame predicted from the ones before). fal removed \`fal-ai/infinity-star/text-to-video\` — the endpoint now 404s — and the \`infinity-star-t2v\` slug was dropped with it. For long sequences, use a current long-duration model (Seedance 2.5 or Kling 3.0 run to 15–30 s) or join shots with \`video_concatenate\`.
 
 ## MultiShot Master — RETIRED 2026-11
 Narrative multi-shot t2v (a sequence of shots in one call). fal removed \`fal-ai/multishot-master\` — the endpoint now 404s — and the \`multishot-master-t2v\` slug was dropped with it. For storyboard-style sequences, generate each shot separately and join them with \`video_concatenate\`.
@@ -29,11 +32,6 @@ For Ken Burns-style motion on a still, prompt a general i2v model for camera-onl
 - Output: video with bundled audio track.
 - Example: \`prompt: "A glass shattering on tile, with audio"\`
 
-## Infinity Star
-Autoregressive 720p video generation — predicts each frame conditioned on prior frames in an autoregressive loop. Distinct from diffusion-based models. Use when you want longer sequences than diffusion typically delivers, or when autoregressive lineage matches a downstream pipeline expectation.
-- Slug: \`infinity-star-t2v\` → \`fal-ai/infinity-star/text-to-video\`
-- Example: \`prompt: "A spaceship slowly drifting past a nebula, gentle rotation"\`
-
 ## Wire-key quirks
 None of these models share a uniform schema — read each model's \`fal-specs/{slug}/openapi.json\` before integrating. Most accept the artificer transport's structural args (\`prompt\`, \`image\`, \`negative_prompt\`) but model-specific knobs vary.
 
@@ -42,7 +40,6 @@ None of these models share a uniform schema — read each model's \`fal-specs/{s
 |------|--------------|
 | \`ovi-t2v\` | \`fal-ai/ovi\` |
 | \`ovi-i2v\` | \`fal-ai/ovi/image-to-video\` |
-| \`infinity-star-t2v\` | \`fal-ai/infinity-star/text-to-video\` |
 
 ## Last verified
 2026-11-06 — \`multishot-master-t2v\` and \`skyreels-i2v\` retired (both endpoints 404). 2026-09-24 — \`lyra-2-zoom-i2v\` retired (endpoint 404s). 2026-08-15 — \`transpixar-t2v\` retired. Model notes are otherwise unchanged since the 2026-04-28 initial seed and were not re-verified.
@@ -55,7 +52,7 @@ export function registerSpecializedVideoPromptGuide(server: McpServer): void {
   registerTool<Record<string, never>>(
     server,
     'specialized_video_prompt_guide',
-    'Reference guide for specialized fal video models — Ovi (joint audio+video) and Infinity Star (autoregressive). One model per niche. Also records the retired routes, none with a replacement: TransPixar (alpha channel), Lyra-2 Zoom (pseudo-3D zoom), MultiShot Master (narrative multi-shot) and SkyReels (human-centric i2v). No API call — pure reference.',
+    'Reference guide for specialized fal video models — Ovi (joint audio+video). One model per niche. Also records the retired routes, none with a replacement: TransPixar (alpha channel), Lyra-2 Zoom (pseudo-3D zoom), MultiShot Master (narrative multi-shot), SkyReels (human-centric i2v) and Infinity Star (autoregressive). No API call — pure reference.',
     z.object({}).shape,
     async () => ({ content: [{ type: 'text', text: SPECIALIZED_VIDEO_GUIDE }] }),
   );

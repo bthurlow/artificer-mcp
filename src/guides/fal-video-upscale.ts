@@ -22,7 +22,6 @@ Use it to take a 720p generation to 1080p or 4K before publishing, to smooth a l
 | \`topaz-video-colorize\` | Professional video colorization powered by Topaz Labs. Brings natural color to black-and-white footage, upscaled to at least 1080p. Best for archival and his… | **\`video_url\`** (+1 more) |
 | \`flux-video-upscale\` | Upscale videos to 1080p, 2K, or 4K via API. FLUX 3 powered super-resolution with a precise mode and a creative detail-enhancement mode. | **\`video_url\`**, \`prompt\`, \`upscale_factor\` (+2 more) |
 | \`seedvr-2-video-upscale\` | Upscale your videos using SeedVR2 with temporal consistency! | **\`video_url\`**, \`upscale_factor\`, \`sync_mode\`, \`target_resolution\`, \`output_format\` (+5 more) |
-| \`flashvsr-video-upscale\` | Upscale your videos using FlashVSR with the fastest speeds! | **\`video_url\`**, \`output_format\`, \`upscale_factor\`, \`sync_mode\` (+7 more) |
 | \`bytedance-video-upscale\` | Upscale videos with Bytedance's video upscaler. | **\`video_url\`**, \`target_resolution\`, \`target_fps\` (+5 more) |
 | \`crystal-video-upscale\` | Do high precision video upscaling that respects the original video perfectly using Crystal Upscaler's new video upscaling method! | **\`video_url\`** (+1 more) |
 | \`bria-video-increase-resolution\` | Professional-grade video upscaler with strong temporal consistency, enhancing videos up to 8K resolution. Trained on fully licensed and commercially safe dat… | **\`video_url\`** (+3 more) |
@@ -74,7 +73,6 @@ fal_generate_video({
 | \`topaz-video-colorize\` | \`topaz/colorize/video\` |
 | \`flux-video-upscale\` | \`blackforestlabs/flux-video-upscale\` |
 | \`seedvr-2-video-upscale\` | \`fal-ai/seedvr/upscale/video\` |
-| \`flashvsr-video-upscale\` | \`fal-ai/flashvsr/upscale/video\` |
 | \`bytedance-video-upscale\` | \`fal-ai/bytedance-upscaler/upscale/video\` |
 | \`crystal-video-upscale\` | \`clarityai/crystal-video-upscaler\` |
 | \`bria-video-increase-resolution\` | \`bria/video/increase-resolution\` |
@@ -87,7 +85,7 @@ export function registerFalVideoUpscalePromptGuide(server: McpServer): void {
   registerTool<Record<string, never>>(
     server,
     'fal_video_upscale_prompt_guide',
-    "Grouped guide for fal video upscale and restore models (Topaz upscale/interpolate/denoise/deblur/SDR-to-HDR/colorize, SeedVR2, FlashVSR, ByteDance, Crystal, Bria, FLUX video upscale), via fal_generate_video's video input. No API call — pure reference.",
+    "Grouped guide for fal video upscale and restore models (Topaz upscale/interpolate/denoise/deblur/SDR-to-HDR/colorize, SeedVR2, ByteDance, Crystal, Bria, FLUX video upscale), via fal_generate_video's video input. No API call — pure reference.",
     z.object({}).shape,
     async () => ({ content: [{ type: 'text', text: FAL_VIDEO_UPSCALE_GUIDE }] }),
   );
