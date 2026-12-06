@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const MINIMAX_VIDEO_GUIDE = `# MiniMax Video 01 — Prompt Guide
 
@@ -72,11 +71,13 @@ Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; i
 `;
 
 export function registerMinimaxVideoPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'minimax_video_prompt_guide',
-    'Reference guide for MiniMax Video 01 lineage — t2v / i2v / Live / Director / Subject Reference variants. Predates Hailuo; prefer Hailuo 2.3 for most new work. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: MINIMAX_VIDEO_GUIDE }] }),
+    'Reference guide for MiniMax Video 01 lineage — t2v / i2v / Live / Director / Subject Reference variants. Predates Hailuo; prefer Hailuo 2.3 for most new work. Ends with live model status, prices and options from fal; no generation, no cost.',
+    MINIMAX_VIDEO_GUIDE,
+    {
+      families: ['minimax/h3', 'minimax/video'],
+    },
   );
 }

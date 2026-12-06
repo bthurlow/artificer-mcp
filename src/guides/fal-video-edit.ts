@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const FAL_VIDEO_EDIT_GUIDE = `# fal Video Edit (grouped) — Prompt Guide
 
@@ -86,11 +85,10 @@ fal_generate_video({
 `;
 
 export function registerFalVideoEditPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'fal_video_edit_prompt_guide',
-    "Grouped guide for fal video edit models: modify and restyle (Luma Ray 3.2, Lucy, Kling O3 4K v2v), extend and inpaint (LTX 2.3), VACE in/outpaint, reframe, object erase and background removal, via fal_generate_video's video input. No API call — pure reference.",
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: FAL_VIDEO_EDIT_GUIDE }] }),
+    "Grouped guide for fal video edit models: modify and restyle (Luma Ray 3.2, Lucy, Kling O3 4K v2v), extend and inpaint (LTX 2.3), VACE in/outpaint, reframe, object erase and background removal, via fal_generate_video's video input. Ends with live model status, prices and options from fal; no generation, no cost.",
+    FAL_VIDEO_EDIT_GUIDE,
   );
 }

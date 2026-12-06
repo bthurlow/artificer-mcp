@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const FAL_SFX_GUIDE = `# fal Sound Effects (grouped) — Prompt Guide
 
@@ -65,11 +64,10 @@ fal_generate_music({
 `;
 
 export function registerFalSfxPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'fal_sfx_prompt_guide',
-    "Grouped guide for fal text-to-sound-effect models (Mirelo SFX 1.6 incl. loopable ambience, Stable Audio 3 Small SFX, Sonilo V1.1 SFX): each model's inputs and output-format knob, and Mirelo's `text_prompt` quirk. No API call — pure reference.",
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: FAL_SFX_GUIDE }] }),
+    "Grouped guide for fal text-to-sound-effect models (Mirelo SFX 1.6 incl. loopable ambience, Stable Audio 3 Small SFX, Sonilo V1.1 SFX): each model's inputs and output-format knob, and Mirelo's `text_prompt` quirk. Ends with live model status, prices and options from fal; no generation, no cost.",
+    FAL_SFX_GUIDE,
   );
 }

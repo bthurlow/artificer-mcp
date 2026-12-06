@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const FLUX_VIDEO_GUIDE = `# FLUX.3 Video (Black Forest Labs) — Prompt Guide
 
@@ -47,11 +46,13 @@ fal_generate_video({
 `;
 
 export function registerFluxVideoPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'flux_video_prompt_guide',
-    'Reference guide for Black Forest Labs FLUX.3 video on fal (text-to-video and image-to-video). No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: FLUX_VIDEO_GUIDE }] }),
+    'Reference guide for Black Forest Labs FLUX.3 video on fal (text-to-video and image-to-video). Ends with live model status, prices and options from fal; no generation, no cost.',
+    FLUX_VIDEO_GUIDE,
+    {
+      families: ['flux'],
+    },
   );
 }

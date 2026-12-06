@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const LYRIA2_GUIDE = `# Google Lyria 2 (via fal) Prompt Guide
 
@@ -86,11 +85,10 @@ Google route: \`gemini_generate_music\` for Lyria 3 (batch) / \`gemini_generate_
 `;
 
 export function registerLyria2PromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'lyria2_prompt_guide',
-    'Prompt guidance for Google Lyria 2 via fal. Instrumental music generation with atmospheric/descriptive prompts, native negative_prompt support, seed-deterministic mode. Pair with MiniMax Music 2.6 when vocals are needed. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: LYRIA2_GUIDE }] }),
+    'Prompt guidance for Google Lyria 2 via fal. Instrumental music generation with atmospheric/descriptive prompts, native negative_prompt support, seed-deterministic mode. Pair with MiniMax Music 2.6 when vocals are needed. Ends with live model status, prices and options from fal; no generation, no cost.',
+    LYRIA2_GUIDE,
   );
 }

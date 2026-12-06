@@ -267,6 +267,34 @@ export async function getModelSchema(id: string): Promise<unknown> {
   }
 }
 
+/**
+ * OpenAPI documents for several endpoints, paged 10 at a time. Pass only
+ * ids fal lists (from `getLiveModels`): one unlisted id 404s its whole
+ * batch. A batch that fails leaves its ids absent.
+ */
+export async function getModelSchemas(ids: readonly string[]): Promise<Map<string, unknown>> {
+  const out = new Map<string, unknown>();
+  if (!liveEnabled()) return out;
+  const todo: string[] = [];
+  for (const id of new Set(ids)) {
+    const hit = schemaCache.get(id);
+    if (fresh(hit)) out.set(id, hit.value);
+    else todo.push(id);
+  }
+  await eachBatch(todo, async (batch) => {
+    const found = new Map<string, unknown>();
+    for (const raw of await findPages(batch, true)) {
+      if (raw.endpoint_id) found.set(raw.endpoint_id, raw.openapi);
+    }
+    const now = Date.now();
+    for (const id of batch) {
+      schemaCache.set(id, { at: now, value: found.get(id) });
+      out.set(id, found.get(id));
+    }
+  });
+  return out;
+}
+
 /** Unit prices for these endpoint ids. Needs `FAL_KEY`; empty without it. */
 export async function getLivePrices(
   ids: readonly string[],

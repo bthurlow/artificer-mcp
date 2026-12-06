@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const ELEVENLABS_MUSIC_GUIDE = `# ElevenLabs Music (fal-hosted) Prompt Guide
 
@@ -92,11 +91,13 @@ Lead with genre, then mood, then instrumentation. Tempo and soundscape go last.
 `;
 
 export function registerElevenlabsMusicPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'elevenlabs_music_prompt_guide',
-    'Prompt guidance for ElevenLabs Music on fal. Covers prompt anatomy (genre + mood + instrumentation + BPM), composition_plan option, music_length_ms knob, force_instrumental, output_format variants. Note: uses music_length_ms not duration_seconds. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: ELEVENLABS_MUSIC_GUIDE }] }),
+    'Prompt guidance for ElevenLabs Music on fal. Covers prompt anatomy (genre + mood + instrumentation + BPM), composition_plan option, music_length_ms knob, force_instrumental, output_format variants. Note: uses music_length_ms not duration_seconds. Ends with live model status, prices and options from fal; no generation, no cost.',
+    ELEVENLABS_MUSIC_GUIDE,
+    {
+      families: ['elevenlabs/music'],
+    },
   );
 }

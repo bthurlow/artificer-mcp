@@ -102,6 +102,11 @@ Stamp line with an ISO date and what was verified. Example:
 Links back to upstream docs. Optional but strongly preferred when the
 model has a canonical reference page.
 
+### 11. `## Current models (live from fal)`
+
+Not written by hand: appended at call time for guides with fal routes.
+See "The live Current models section" below.
+
 ## What the guide is NOT
 
 - **Not a model catalog.** `model_catalog` returns machine-readable JSON
@@ -145,6 +150,34 @@ changes rise to the guide's level of detail; issues in the "fal catalog
 upkeep" milestone flag when a guided model is deprecated or a newer
 version arrives.
 
+### The live "Current models" section
+
+Don't write what fal publishes and changes: status, prices, option ranges.
+`registerPromptGuide` (`src/guides/register-guide.ts`) appends a
+**Current models** section to the prose on every call, built by
+`src/guides/live-section.ts` from the catalog routes whose `prompt_guide`
+names the guide:
+
+- a table of the routes with fal's live status, price and main options
+  (`duration`, `resolution`, `aspect_ratio`, `image_size`, `video_size`,
+  `num_frames`, `generate_audio`);
+- retirement warnings for routes fal has deprecated, scheduled to retire
+  or no longer lists;
+- with `families` set, active endpoints in fal's catalog that contain one
+  of the family fragments, share a category with the guide's models, and
+  aren't in artificer's catalog: candidates for a newer version.
+
+Set `families` (endpoint-id fragments such as `'vidu'` or
+`'kling-video/ai-avatar'`) on single-family guides. Leave it unset on
+guides that group unrelated vendors (image generation, upscaling, TTS):
+a fragment there would match half of fal.
+
+Prices already written into older guides are superseded by the live
+section, which says so; trim them when you next edit the guide. In new
+guides, describe price only relatively ("the cheapest i2v here", "4k
+costs about 4× 1080p") when it helps the choice. The `## Access routes`
+table's Cost column is optional for fal routes.
+
 ## Adding a new guide
 
 1. Pick the logical model slug. Put it in `src/catalog/models.json` with
@@ -153,7 +186,9 @@ version arrives.
 2. For fal-hosted models, read the live schema with `fal_model_info`
    (and fal's model page) before writing the input section.
 3. Create `src/guides/{slug}.ts` with an exported `register*PromptGuide`
-   function following the format above.
+   function following the format above. Register through
+   `registerPromptGuide(server, name, description, text, { families })`
+   so the guide gets its live section.
 4. Import and call it from `src/guides/index.ts`.
 5. Update `tests/protocol/server.test.ts` to include the new tool name in
    the `guides` category and bump the tool count.

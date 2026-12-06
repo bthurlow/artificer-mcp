@@ -5,6 +5,7 @@ import {
   getLiveModels,
   getLivePrices,
   getModelSchema,
+  getModelSchemas,
   lastLiveError,
   liveEnabled,
   liveNotice,
@@ -156,6 +157,27 @@ describe('fal-live', () => {
     expect(urls[0].searchParams.get('expand')).toBe('openapi-3.0');
     expect(urls[0].searchParams.get('limit')).toBe('10');
     expect(urls).toHaveLength(2);
+  });
+
+  it('fetches several schemas by page, caches them, and leaves a failed batch out', async () => {
+    const urls = stubFetch((url) => {
+      const ids = url.searchParams.getAll('endpoint_id');
+      return {
+        body: { models: ids.map((id) => ({ ...raw(id), openapi: { id } })), next_cursor: null },
+      };
+    });
+    const out = await getModelSchemas(['a', 'b']);
+    expect(out.get('a')).toEqual({ id: 'a' });
+    expect(out.get('b')).toEqual({ id: 'b' });
+    expect(urls).toHaveLength(1);
+    expect(urls[0].searchParams.get('expand')).toBe('openapi-3.0');
+    // Cached: no second request.
+    await getModelSchemas(['a']);
+    expect(urls).toHaveLength(1);
+    // A rate-limited batch is absent, not cached as "no schema".
+    stubFetch(() => ({ status: 429, body: {} }));
+    expect((await getModelSchemas(['c'])).has('c')).toBe(false);
+    expect(lastLiveError()).toMatch(/429/);
   });
 
   it('prices need FAL_KEY and send it', async () => {

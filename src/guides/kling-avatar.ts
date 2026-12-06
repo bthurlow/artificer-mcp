@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const KLING_AVATAR_GUIDE = `# Kling AI Avatar v2 Pro (Image-to-Video, Audio-Driven) Prompt Guide
 
@@ -74,13 +73,13 @@ No Google route — Kling is fal-hosted only.
 `;
 
 export function registerKlingAvatarPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'kling_avatar_prompt_guide',
-    'Get structured prompt guidance for Kling AI Avatar v2 Pro (fal-ai/kling-video/ai-avatar/v2/pro). Covers native 1080p talking-head generation, auto-match-audio behavior, input requirements, and example prompts. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({
-      content: [{ type: 'text', text: KLING_AVATAR_GUIDE }],
-    }),
+    'Get structured prompt guidance for Kling AI Avatar v2 Pro (fal-ai/kling-video/ai-avatar/v2/pro). Covers native 1080p talking-head generation, auto-match-audio behavior, input requirements, and example prompts. Ends with live model status, prices and options from fal; no generation, no cost.',
+    KLING_AVATAR_GUIDE,
+    {
+      families: ['kling-video/ai-avatar'],
+    },
   );
 }

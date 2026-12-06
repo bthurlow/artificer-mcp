@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const PIXVERSE_GUIDE = `# PixVerse Video — Prompt Guide
 
@@ -81,11 +80,13 @@ Realistic variants (v4+): standard subject + action + camera framing. Stylized v
 `;
 
 export function registerPixversePromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'pixverse_prompt_guide',
-    'Reference guide for PixVerse Video — full lineage v3.5 (stylized/anime) through v6 (latest realistic) plus C1 cinematic with native audio. 15 routes across t2v / i2v / fast variants. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: PIXVERSE_GUIDE }] }),
+    'Reference guide for PixVerse Video — full lineage v3.5 (stylized/anime) through v6 (latest realistic) plus C1 cinematic with native audio. 15 routes across t2v / i2v / fast variants. Ends with live model status, prices and options from fal; no generation, no cost.',
+    PIXVERSE_GUIDE,
+    {
+      families: ['pixverse'],
+    },
   );
 }

@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const FAL_IMAGE_UPSCALE_GUIDE = `# fal Image Upscale & Restore (grouped) — Prompt Guide
 
@@ -78,11 +77,10 @@ fal_generate_image({
 `;
 
 export function registerFalImageUpscalePromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'fal_image_upscale_prompt_guide',
-    'Grouped guide for fal image upscale and restore models (Topaz upscale/restore/denoise/sharpen, SeedVR2, Crystal, Bria, CodeFormer faces, DDColor colorize). No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: FAL_IMAGE_UPSCALE_GUIDE }] }),
+    'Grouped guide for fal image upscale and restore models (Topaz upscale/restore/denoise/sharpen, SeedVR2, Crystal, Bria, CodeFormer faces, DDColor colorize). Ends with live model status, prices and options from fal; no generation, no cost.',
+    FAL_IMAGE_UPSCALE_GUIDE,
   );
 }

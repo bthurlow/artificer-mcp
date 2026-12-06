@@ -45,6 +45,11 @@ describe('Guide Tools', () => {
       expect(text).toContain('## Access routes');
       expect(text).toContain('## Last verified');
       expect(text).toContain('## Official references');
+      // The live section comes last; the unit tests run with live lookups off.
+      expect(text).toMatch(/## Current models \(live from fal\)\n\nLive lookups are off/);
+      expect(text.indexOf('## Current models')).toBeGreaterThan(
+        text.indexOf('## Official references'),
+      );
     });
   });
 

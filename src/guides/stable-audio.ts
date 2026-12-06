@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const STABLE_AUDIO_GUIDE = `# Stable Audio 2.5 (StabilityAI, via fal) Prompt Guide
 
@@ -91,11 +90,13 @@ Stable Audio handles both descriptive prose and keyword stacks. For music, use p
 `;
 
 export function registerStableAudioPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'stable_audio_prompt_guide',
-    'Prompt guidance for Stable Audio 2.5 (StabilityAI) on fal. Music + SFX up to 190s with diffusion controls (guidance_scale, num_inference_steps, seed). Best for tunable quality / speed trade-offs. No vocals. Flat per-audio pricing — generate full duration when cost is equivalent. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: STABLE_AUDIO_GUIDE }] }),
+    'Prompt guidance for Stable Audio 2.5 (StabilityAI) on fal. Music + SFX up to 190s with diffusion controls (guidance_scale, num_inference_steps, seed). Best for tunable quality / speed trade-offs. No vocals. Flat per-audio pricing — generate full duration when cost is equivalent. Ends with live model status, prices and options from fal; no generation, no cost.',
+    STABLE_AUDIO_GUIDE,
+    {
+      families: ['stable-audio'],
+    },
   );
 }

@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const FAL_VIDEO_UPSCALE_GUIDE = `# fal Video Upscale & Restore (grouped) — Prompt Guide
 
@@ -82,11 +81,10 @@ fal_generate_video({
 `;
 
 export function registerFalVideoUpscalePromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'fal_video_upscale_prompt_guide',
-    "Grouped guide for fal video upscale and restore models (Topaz upscale/interpolate/denoise/deblur/SDR-to-HDR/colorize, SeedVR2, ByteDance, Crystal, Bria, FLUX video upscale), via fal_generate_video's video input. No API call — pure reference.",
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: FAL_VIDEO_UPSCALE_GUIDE }] }),
+    "Grouped guide for fal video upscale and restore models (Topaz upscale/interpolate/denoise/deblur/SDR-to-HDR/colorize, SeedVR2, ByteDance, Crystal, Bria, FLUX video upscale), via fal_generate_video's video input. Ends with live model status, prices and options from fal; no generation, no cost.",
+    FAL_VIDEO_UPSCALE_GUIDE,
   );
 }

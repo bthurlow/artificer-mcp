@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const HAILUO_GUIDE = `# MiniMax Hailuo Video — Prompt Guide
 
@@ -110,11 +109,13 @@ Subject + clear motion + optional camera direction. Hailuo handles human action 
 `;
 
 export function registerHailuoPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'hailuo_prompt_guide',
-    'Reference guide for MiniMax Hailuo Video — MiniMax H3 (Hailuo 3.0, current: t2v / i2v with first-to-last keyframe / reference-to-video, 5-15s, up to 4K, native 9:16, silent output) plus the older Hailuo 2.3 and 02 lineages across Pro / Standard / Fast tiers. Covers H3 endpoint-id naming, resolution and duration limits, reference-file budgets, and per-second pricing. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: HAILUO_GUIDE }] }),
+    'Reference guide for MiniMax Hailuo Video — MiniMax H3 (Hailuo 3.0, current: t2v / i2v with first-to-last keyframe / reference-to-video, 5-15s, up to 4K, native 9:16, silent output) plus the older Hailuo 2.3 and 02 lineages across Pro / Standard / Fast tiers. Covers H3 endpoint-id naming, resolution and duration limits, reference-file budgets, and per-second pricing. Ends with live model status, prices and options from fal; no generation, no cost.',
+    HAILUO_GUIDE,
+    {
+      families: ['hailuo', 'minimax/h3'],
+    },
   );
 }

@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const LUMA_RAY_GUIDE = `# Luma Ray 3.2 — Prompt Guide
 
@@ -114,13 +113,13 @@ Both route through \`fal_generate_video\` with \`FAL_KEY\`. No Google or direct-
 `;
 
 export function registerLumaRayPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'luma_ray_prompt_guide',
-    'Reference guide for Luma Ray 3.2 on fal (t2v + i2v; Ray 2 / Ray 2 Flash were retired). Covers pricing, the aspect-ratio palette (16:9 / 9:16 / 4:3 / 3:4 / 1:1 / 21:9), the "5s"/"10s" duration enum (pass via extra_params), loops, HDR, end_image_url first-last-frame and multi-keyframe i2v, motion-realism prompt patterns, and example prompts. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({
-      content: [{ type: 'text', text: LUMA_RAY_GUIDE }],
-    }),
+    'Reference guide for Luma Ray 3.2 on fal (t2v + i2v; Ray 2 / Ray 2 Flash were retired). Covers pricing, the aspect-ratio palette (16:9 / 9:16 / 4:3 / 3:4 / 1:1 / 21:9), the "5s"/"10s" duration enum (pass via extra_params), loops, HDR, end_image_url first-last-frame and multi-keyframe i2v, motion-realism prompt patterns, and example prompts. Ends with live model status, prices and options from fal; no generation, no cost.',
+    LUMA_RAY_GUIDE,
+    {
+      families: ['luma'],
+    },
   );
 }

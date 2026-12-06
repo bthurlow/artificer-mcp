@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const SEEDANCE_GUIDE = `# ByteDance Seedance Video — Prompt Guide
 
@@ -73,11 +72,13 @@ Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; i
 `;
 
 export function registerSeedancePromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'seedance_prompt_guide',
-    'Reference guide for ByteDance Seedance Video — 2.5 and 2.0 / 2.0 Fast across t2v / i2v / multi-reference. Native audio + start-end-frame control + multi-ref fusion. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: SEEDANCE_GUIDE }] }),
+    'Reference guide for ByteDance Seedance Video — 2.5 and 2.0 / 2.0 Fast across t2v / i2v / multi-reference. Native audio + start-end-frame control + multi-ref fusion. Ends with live model status, prices and options from fal; no generation, no cost.',
+    SEEDANCE_GUIDE,
+    {
+      families: ['seedance'],
+    },
   );
 }

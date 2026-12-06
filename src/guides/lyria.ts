@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const LYRIA_GUIDE = `# Lyria music generation prompt guide
 
@@ -126,13 +125,13 @@ Fal hosts alternative music generation (Suno, MusicGen) — those are separate l
 `;
 
 export function registerLyriaPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'gemini_lyria_prompt_guide',
-    'Get structured prompt guidance for Lyria music generation (batch via gemini_generate_music + realtime via gemini_generate_music_live). Covers prompt anatomy, Lyria 3 Pro timestamps, negative prompts, realtime session lifecycle, and safety filter notes with official doc links. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({
-      content: [{ type: 'text', text: LYRIA_GUIDE }],
-    }),
+    'Get structured prompt guidance for Lyria music generation (batch via gemini_generate_music + realtime via gemini_generate_music_live). Covers prompt anatomy, Lyria 3 Pro timestamps, negative prompts, realtime session lifecycle, and safety filter notes with official doc links. Ends with live model status, prices and options from fal; no generation, no cost.',
+    LYRIA_GUIDE,
+    {
+      families: ['lyria'],
+    },
   );
 }

@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const NANOBANANA_GUIDE = `# Gemini Nano-Banana (gemini-3.1-flash-image) — Prompt Guide
 
@@ -124,13 +123,13 @@ Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; i
 `;
 
 export function registerNanobananaPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'gemini_nanobanana_prompt_guide',
-    "Get structured prompt guidance for Gemini nano-banana (gemini-3.1-flash-image) — artificer's only Google image route now that Imagen is retired. Covers templates for generation/edit/composite/style transfer, reference-image tips, the aspect-ratio interop rule for image-to-video, model siblings and per-resolution pricing, and how to express exclusions without negative_prompt. No API call — pure reference.",
-    z.object({}).shape,
-    async () => ({
-      content: [{ type: 'text', text: NANOBANANA_GUIDE }],
-    }),
+    "Get structured prompt guidance for Gemini nano-banana (gemini-3.1-flash-image) — artificer's only Google image route now that Imagen is retired. Covers templates for generation/edit/composite/style transfer, reference-image tips, the aspect-ratio interop rule for image-to-video, model siblings and per-resolution pricing, and how to express exclusions without negative_prompt. Ends with live model status, prices and options from fal; no generation, no cost.",
+    NANOBANANA_GUIDE,
+    {
+      families: ['nano-banana'],
+    },
   );
 }

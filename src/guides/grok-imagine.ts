@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const GROK_IMAGINE_GUIDE = `# xAI Grok Imagine Video — Prompt Guide
 
@@ -63,11 +62,13 @@ Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; i
 `;
 
 export function registerGrokImaginePromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'grok_imagine_prompt_guide',
-    'Reference guide for xAI Grok Imagine Video — t2v / i2v / reference-to-video with native audio at $0.05–0.07/s. Cheapest audio-on option in the fal catalog. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: GROK_IMAGINE_GUIDE }] }),
+    'Reference guide for xAI Grok Imagine Video — t2v / i2v / reference-to-video with native audio at $0.05–0.07/s. Cheapest audio-on option in the fal catalog. Ends with live model status, prices and options from fal; no generation, no cost.',
+    GROK_IMAGINE_GUIDE,
+    {
+      families: ['grok-imagine-video'],
+    },
   );
 }

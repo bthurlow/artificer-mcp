@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const ELEVENLABS_DIALOGUE_GUIDE = `# ElevenLabs Dialogue v3 (Text-to-Dialogue, Multi-Speaker) Prompt Guide
 
@@ -81,11 +80,13 @@ Each \`inputs\` block is a turn. Structure them like a script:
 `;
 
 export function registerElevenlabsDialoguePromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'elevenlabs_dialogue_prompt_guide',
-    'Prompt guidance for ElevenLabs Dialogue v3 (multi-speaker text-to-dialogue) on fal. Covers the inputs[] array structure, inline audio tags, use_speaker_boost, and the gotcha that the tool-level text arg is not used for this model. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: ELEVENLABS_DIALOGUE_GUIDE }] }),
+    'Prompt guidance for ElevenLabs Dialogue v3 (multi-speaker text-to-dialogue) on fal. Covers the inputs[] array structure, inline audio tags, use_speaker_boost, and the gotcha that the tool-level text arg is not used for this model. Ends with live model status, prices and options from fal; no generation, no cost.',
+    ELEVENLABS_DIALOGUE_GUIDE,
+    {
+      families: ['elevenlabs/text-to-dialogue'],
+    },
   );
 }

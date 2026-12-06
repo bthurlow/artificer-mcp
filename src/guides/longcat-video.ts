@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const LONGCAT_GUIDE = `# Meituan LongCat Video — Prompt Guide
 
@@ -63,11 +62,13 @@ For long clips, structure the prompt as a sequence of beats: "First, X happens. 
 `;
 
 export function registerLongcatPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'longcat_prompt_guide',
-    'Reference guide for Meituan LongCat Video — long-form coherent t2v + i2v at 720p / 480p with base + distilled variants. Pick when clip duration matters more than per-frame premium quality. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: LONGCAT_GUIDE }] }),
+    'Reference guide for Meituan LongCat Video — long-form coherent t2v + i2v at 720p / 480p with base + distilled variants. Pick when clip duration matters more than per-frame premium quality. Ends with live model status, prices and options from fal; no generation, no cost.',
+    LONGCAT_GUIDE,
+    {
+      families: ['longcat'],
+    },
   );
 }

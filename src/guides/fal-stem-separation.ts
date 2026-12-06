@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const FAL_STEM_SEPARATION_GUIDE = `# Audio Stem Separation — Prompt Guide
 
@@ -143,11 +142,10 @@ audio_gate({ input: "./stems/master-male.wav", output: "./stems/male-gated.wav",
 `;
 
 export function registerFalStemSeparationPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'fal_stem_separation_prompt_guide',
-    'Grouped guide for audio stem separation covering output stem types, quality vs speed tradeoffs, and known limitations, and duets: one stem per singer via MVSep (mvsep_separate_audio) gated with audio_gate. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: FAL_STEM_SEPARATION_GUIDE }] }),
+    'Grouped guide for audio stem separation covering output stem types, quality vs speed tradeoffs, and known limitations, and duets: one stem per singer via MVSep (mvsep_separate_audio) gated with audio_gate. Ends with live model status, prices and options from fal; no generation, no cost.',
+    FAL_STEM_SEPARATION_GUIDE,
   );
 }

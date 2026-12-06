@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const FAL_DIALOGUE_GUIDE = `# fal Multi-Speaker Dialogue (grouped) — Prompt Guide
 
@@ -51,11 +50,10 @@ To clone a voice, give that speaker an \`audio_url\` instead of a \`preset\`. \`
 `;
 
 export function registerFalDialoguePromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'fal_dialogue_prompt_guide',
-    'Grouped guide for fal multi-speaker dialogue models without a family guide (VibeVoice 7B): script and speakers inputs, voice presets vs cloned samples, via fal_generate_speech. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: FAL_DIALOGUE_GUIDE }] }),
+    'Grouped guide for fal multi-speaker dialogue models without a family guide (VibeVoice 7B): script and speakers inputs, voice presets vs cloned samples, via fal_generate_speech. Ends with live model status, prices and options from fal; no generation, no cost.',
+    FAL_DIALOGUE_GUIDE,
   );
 }

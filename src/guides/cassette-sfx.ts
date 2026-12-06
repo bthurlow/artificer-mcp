@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const CASSETTE_SFX_GUIDE = `# Cassette AI Sound Effects Generator Prompt Guide
 
@@ -91,11 +90,13 @@ Keep it under ~10 words. Cassette is less prompt-reactive than Stable Audio or E
 `;
 
 export function registerCassetteSfxPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'cassette_sfx_prompt_guide',
-    'Prompt guidance for Cassette AI Sound Effects Generator on fal. Flat $0.01 per generation (1-30s). Fast processing. Duration is required. Includes a Cassette-vs-ElevenLabs-SFX comparison table for sub-class decisions. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: CASSETTE_SFX_GUIDE }] }),
+    'Prompt guidance for Cassette AI Sound Effects Generator on fal. Flat $0.01 per generation (1-30s). Fast processing. Duration is required. Includes a Cassette-vs-ElevenLabs-SFX comparison table for sub-class decisions. Ends with live model status, prices and options from fal; no generation, no cost.',
+    CASSETTE_SFX_GUIDE,
+    {
+      families: ['cassetteai'],
+    },
   );
 }

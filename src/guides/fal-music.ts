@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const FAL_MUSIC_GUIDE = `# fal Music (grouped) — Prompt Guide
 
@@ -45,11 +44,10 @@ fal_generate_music({
 `;
 
 export function registerFalMusicPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'fal_music_prompt_guide',
-    'Grouped guide for fal music models without a family guide (Sonilo V1.1 text-to-music): inputs, billing per second per sample, and how they map onto fal_generate_music. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: FAL_MUSIC_GUIDE }] }),
+    'Grouped guide for fal music models without a family guide (Sonilo V1.1 text-to-music): inputs, billing per second per sample, and how they map onto fal_generate_music. Ends with live model status, prices and options from fal; no generation, no cost.',
+    FAL_MUSIC_GUIDE,
   );
 }

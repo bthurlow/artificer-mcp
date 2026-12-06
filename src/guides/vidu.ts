@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const VIDU_GUIDE = `# Vidu Video — Prompt Guide
 
@@ -87,11 +86,13 @@ Q1 (anime): booru-tag-style prompts work well alongside prose. Q3 (modern): stan
 `;
 
 export function registerViduPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'vidu_prompt_guide',
-    'Reference guide for Vidu Video — Q1 / Q2 / Q3 + basic across t2v / i2v / first-last-frame / reference / template. 17 routes total. Q1 has the strongest anime lineage on fal. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: VIDU_GUIDE }] }),
+    'Reference guide for Vidu Video — Q1 / Q2 / Q3 + basic across t2v / i2v / first-last-frame / reference / template. 17 routes total. Q1 has the strongest anime lineage on fal. Ends with live model status, prices and options from fal; no generation, no cost.',
+    VIDU_GUIDE,
+    {
+      families: ['vidu'],
+    },
   );
 }

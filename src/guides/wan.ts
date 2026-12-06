@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const WAN_GUIDE = `# Alibaba Wan Video — Prompt Guide
 
@@ -137,11 +136,13 @@ Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; i
 `;
 
 export function registerWanPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'wan_video_prompt_guide',
-    'Reference guide for Alibaba Wan Video — lineage from Wan 2.2 (open weights) through Wan 3.0, with Wan 2.7 (default talking-head). Covers t2v / i2v / reference / talking-head / LoRA modes across Wan 2.2 a14b, 2.2 5b, 2.5, 2.6, 2.7 and 3.0. Includes the 3 mandatory talking-head landmines for the Wan 2.7 i2v audio-driven path. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: WAN_GUIDE }] }),
+    'Reference guide for Alibaba Wan Video — lineage from Wan 2.2 (open weights) through Wan 3.0, with Wan 2.7 (default talking-head). Covers t2v / i2v / reference / talking-head / LoRA modes across Wan 2.2 a14b, 2.2 5b, 2.5, 2.6, 2.7 and 3.0. Includes the 3 mandatory talking-head landmines for the Wan 2.7 i2v audio-driven path. Ends with live model status, prices and options from fal; no generation, no cost.',
+    WAN_GUIDE,
+    {
+      families: ['wan'],
+    },
   );
 }
