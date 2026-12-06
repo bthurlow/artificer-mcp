@@ -71,6 +71,8 @@
         ]
       },
       "SeedreamV5FlashEditInput": {
+        "type": "object",
+        "title": "SeedDream50FlashEditInput",
         "x-fal-order-properties": [
           "prompt",
           "image_size",
@@ -82,23 +84,28 @@
           "background",
           "image_urls"
         ],
+        "required": [
+          "prompt",
+          "image_urls"
+        ],
         "properties": {
-          "image_size": {
-            "description": "The size of the generated image. Total pixels must be between 921600 and 4624220, with aspect ratio between 1/16 and 16.",
+          "enable_safety_checker": {
+            "type": "boolean",
+            "title": "Enable Safety Checker",
+            "default": true,
+            "description": "If set to true, the safety checker will be enabled. Disabling it requires account authorization; unauthorized requests are always checked.",
             "examples": [
-              "auto_2K"
-            ],
-            "x-fal": {
-              "min_area": 921600,
-              "max_area": 4624220,
-              "min_aspect_ratio": 0.0625,
-              "max_aspect_ratio": 16
-            },
+              true
+            ]
+          },
+          "image_size": {
+            "title": "Image Size",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ImageSize"
               },
               {
+                "type": "string",
                 "enum": [
                   "square_hd",
                   "square",
@@ -109,43 +116,20 @@
                   "auto_1K",
                   "auto_1.5K",
                   "auto_2K"
-                ],
-                "type": "string"
+                ]
               }
             ],
             "default": "auto_2K",
-            "title": "Image Size"
-          },
-          "background": {
-            "enum": [
-              "opaque",
-              "transparent"
-            ],
-            "type": "string",
-            "title": "Background",
-            "default": "opaque",
-            "description": "Use `transparent` with exactly one alpha-channel reference and PNG output to preserve transparency."
-          },
-          "num_images": {
-            "type": "integer",
-            "maximum": 6,
-            "title": "Num Images",
-            "minimum": 1,
-            "default": 1,
-            "description": "Number of separate model generations to run with the prompt."
-          },
-          "output_format": {
-            "enum": [
-              "jpeg",
-              "png"
-            ],
-            "type": "string",
-            "description": "The file format of the generated image.",
+            "description": "The size of the generated image. Total pixels must be between 921600 and 4624220, with aspect ratio between 1/16 and 16.",
             "examples": [
-              "jpeg"
+              "auto_2K"
             ],
-            "default": "jpeg",
-            "title": "Output Format"
+            "x-fal": {
+              "max_aspect_ratio": 16,
+              "min_aspect_ratio": 0.0625,
+              "min_area": 921600,
+              "max_area": 4624220
+            }
           },
           "sync_mode": {
             "type": "boolean",
@@ -153,107 +137,128 @@
             "default": false,
             "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history."
           },
-          "prompt": {
-            "title": "Prompt",
-            "examples": [
-              "Replace the product in Figure 1 with that in Figure 2. Seamlessly render the logo in Figure 3 into the product design, in a frosted glass texture."
-            ],
-            "type": "string",
-            "description": "The text prompt used to edit the image."
-          },
           "image_urls": {
-            "title": "Image URLs",
             "items": {
               "type": "string"
             },
+            "title": "Image URLs",
+            "type": "array",
+            "description": "List of URLs of input reference images. Up to 10 images are supported; if more are sent, only the last 10 are used.",
             "examples": [
               [
                 "https://storage.googleapis.com/falserverless/example_inputs/seedreamv45/seedream_v45_edit_input_1.png",
                 "https://storage.googleapis.com/falserverless/example_inputs/seedreamv45/seedream_v45_edit_input_2.png",
                 "https://storage.googleapis.com/falserverless/example_inputs/seedreamv45/seedream_v45_edit_input_3.png"
               ]
-            ],
-            "type": "array",
-            "description": "List of URLs of input reference images. Up to 10 images are supported; if more are sent, only the last 10 are used."
+            ]
           },
           "watermark": {
-            "type": "boolean",
             "title": "Watermark",
+            "type": "boolean",
             "default": false,
             "description": "Whether to add the provider's visible watermark."
           },
-          "enable_safety_checker": {
-            "type": "boolean",
-            "title": "Enable Safety Checker",
-            "examples": [
-              true
+          "output_format": {
+            "type": "string",
+            "title": "Output Format",
+            "enum": [
+              "jpeg",
+              "png"
             ],
-            "default": true,
-            "description": "If set to true, the safety checker will be enabled. Disabling it requires account authorization; unauthorized requests are always checked."
+            "default": "jpeg",
+            "description": "The file format of the generated image.",
+            "examples": [
+              "jpeg"
+            ]
+          },
+          "background": {
+            "title": "Background",
+            "enum": [
+              "opaque",
+              "transparent"
+            ],
+            "default": "opaque",
+            "type": "string",
+            "description": "Use `transparent` with exactly one alpha-channel reference and PNG output to preserve transparency."
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string",
+            "description": "The text prompt used to edit the image.",
+            "examples": [
+              "Replace the product in Figure 1 with that in Figure 2. Seamlessly render the logo in Figure 3 into the product design, in a frosted glass texture."
+            ]
+          },
+          "num_images": {
+            "type": "integer",
+            "title": "Num Images",
+            "minimum": 1,
+            "default": 1,
+            "maximum": 6,
+            "description": "Number of separate model generations to run with the prompt."
           }
-        },
-        "required": [
-          "prompt",
-          "image_urls"
-        ],
-        "type": "object",
-        "title": "SeedDream50FlashEditInput"
+        }
       },
       "SeedreamV5FlashEditOutput": {
+        "type": "object",
+        "title": "SeedDream50ProEditOutput",
         "x-fal-order-properties": [
+          "images"
+        ],
+        "required": [
           "images"
         ],
         "properties": {
           "images": {
-            "title": "Images",
             "items": {
               "$ref": "#/components/schemas/Image"
             },
+            "title": "Images",
+            "type": "array",
+            "description": "Generated images.",
             "examples": [
               [
                 {
                   "url": "https://v3b.fal.media/files/b/0aa16df4/L8veDBOTxHhmpO5wQnioS_14c2d9c1736b4803a43796669c6d4fca.png"
                 }
               ]
-            ],
-            "type": "array",
-            "description": "Generated images."
+            ]
           }
-        },
-        "required": [
-          "images"
-        ],
-        "type": "object",
-        "title": "SeedDream50ProEditOutput"
+        }
       },
       "ImageSize": {
+        "type": "object",
+        "title": "ImageSize",
         "x-fal-order-properties": [
           "width",
           "height"
         ],
         "properties": {
-          "width": {
-            "type": "integer",
-            "maximum": 14142,
-            "title": "Width",
-            "exclusiveMinimum": 0,
-            "default": 512,
-            "description": "The width of the generated image."
-          },
           "height": {
             "type": "integer",
-            "maximum": 14142,
             "title": "Height",
-            "exclusiveMinimum": 0,
             "default": 512,
-            "description": "The height of the generated image."
+            "maximum": 14142,
+            "description": "The height of the generated image.",
+            "exclusiveMinimum": 0
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width",
+            "default": 512,
+            "maximum": 14142,
+            "description": "The width of the generated image.",
+            "exclusiveMinimum": 0
           }
-        },
-        "type": "object",
-        "title": "ImageSize"
+        }
       },
       "Image": {
         "title": "Image",
+        "type": "object",
+        "description": "Represents an image file.",
+        "required": [
+          "url"
+        ],
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -264,75 +269,57 @@
         ],
         "properties": {
           "url": {
-            "title": "Url",
             "type": "string",
+            "title": "Url",
             "description": "The URL where the file can be downloaded from."
           },
-          "width": {
-            "description": "The width of the image in pixels.",
-            "examples": [
-              1024
-            ],
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Width"
-          },
-          "content_type": {
-            "description": "The mime type of the file.",
-            "examples": [
-              "image/png"
-            ],
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Content Type"
-          },
-          "file_size": {
-            "description": "The size of the file in bytes.",
-            "examples": [
-              4404019
-            ],
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "File Size"
-          },
-          "file_name": {
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "File Name"
-          },
           "height": {
+            "title": "Height",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "The height of the image in pixels.",
             "examples": [
               1024
+            ]
+          },
+          "file_name": {
+            "title": "File Name",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ]
+          },
+          "content_type": {
+            "title": "Content Type",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
+            ]
+          },
+          "width": {
+            "title": "Width",
             "anyOf": [
               {
                 "type": "integer"
@@ -341,14 +328,27 @@
                 "type": "null"
               }
             ],
-            "title": "Height"
+            "description": "The width of the image in pixels.",
+            "examples": [
+              1024
+            ]
+          },
+          "file_size": {
+            "title": "File Size",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The size of the file in bytes.",
+            "examples": [
+              4404019
+            ]
           }
-        },
-        "required": [
-          "url"
-        ],
-        "type": "object",
-        "description": "Represents an image file."
+        }
       }
     }
   },

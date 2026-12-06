@@ -72,7 +72,32 @@
       },
       "FiboEdit15VirtualTryOnInput": {
         "properties": {
+          "person_image_url": {
+            "description": "Photo of the person who will wear the garments. Their identity, face, hair, body shape, pose and the background are preserved.",
+            "title": "Person Image Url",
+            "type": "string",
+            "examples": [
+              "https://labs-assets.bria.ai/fal-examples/fibo-edit-1.5/virtual-try-on/person.jpg"
+            ]
+          },
+          "instruction": {
+            "description": "Optional. A complete try-on instruction already runs; this is appended to it. Use it to say what layers over what, or which items stay untouched.",
+            "title": "Instruction",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "He wears the navy blazer over the white t-shirt he already has, and the grey tailored trousers instead of his jeans; his sneakers stay unchanged."
+            ]
+          },
           "aspect_ratio": {
+            "description": "Output aspect ratio. Left unset, the output keeps the ratio of the person image.",
+            "title": "Aspect Ratio",
             "anyOf": [
               {
                 "enum": [
@@ -91,38 +116,7 @@
               {
                 "type": "null"
               }
-            ],
-            "title": "Aspect Ratio",
-            "description": "Output aspect ratio. Left unset, the output keeps the ratio of the person image."
-          },
-          "instruction": {
-            "examples": [
-              "He wears the navy blazer over the white t-shirt he already has, and the grey tailored trousers instead of his jeans; his sneakers stay unchanged."
-            ],
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Instruction",
-            "description": "Optional. A complete try-on instruction already runs; this is appended to it. Use it to say what layers over what, or which items stay untouched."
-          },
-          "person_image_url": {
-            "examples": [
-              "https://labs-assets.bria.ai/fal-examples/fibo-edit-1.5/virtual-try-on/person.jpg"
-            ],
-            "description": "Photo of the person who will wear the garments. Their identity, face, hair, body shape, pose and the background are preserved.",
-            "title": "Person Image Url",
-            "type": "string"
-          },
-          "sync_mode": {
-            "default": false,
-            "description": "Return the image inline in the response instead of as a hosted URL. Adds latency.",
-            "title": "Sync Mode",
-            "type": "boolean"
+            ]
           },
           "seed": {
             "default": 5555,
@@ -131,22 +125,33 @@
             "type": "integer"
           },
           "garment_image_urls": {
+            "description": "One to three garment or accessory images. They are worn together and layered, each replacing the corresponding item the person currently wears. Fabric, color, texture, pattern and print placement, closures and proportions are reproduced as given.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Garment Image Urls",
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array",
             "examples": [
               [
                 "https://labs-assets.bria.ai/fal-examples/fibo-edit-1.5/virtual-try-on/garment-1.jpg",
                 "https://labs-assets.bria.ai/fal-examples/fibo-edit-1.5/virtual-try-on/garment-2.jpg"
               ]
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "minItems": 1,
-            "maxItems": 3,
-            "title": "Garment Image Urls",
-            "description": "One to three garment or accessory images. They are worn together and layered, each replacing the corresponding item the person currently wears. Fabric, color, texture, pattern and print placement, closures and proportions are reproduced as given."
+            ]
+          },
+          "sync_mode": {
+            "default": false,
+            "description": "Return the image inline in the response instead of as a hosted URL. Adds latency.",
+            "title": "Sync Mode",
+            "type": "boolean"
           }
         },
+        "required": [
+          "person_image_url",
+          "garment_image_urls"
+        ],
+        "title": "VirtualTryOnInputModel",
         "x-fal-order-properties": [
           "person_image_url",
           "garment_image_urls",
@@ -155,110 +160,60 @@
           "seed",
           "sync_mode"
         ],
-        "required": [
-          "person_image_url",
-          "garment_image_urls"
-        ],
-        "title": "VirtualTryOnInputModel",
         "type": "object"
       },
       "FiboEdit15VirtualTryOnOutput": {
         "properties": {
+          "image": {
+            "description": "The edited image, in the source aspect ratio unless aspect_ratio was set.",
+            "$ref": "#/components/schemas/Image"
+          },
           "images": {
             "default": [],
             "items": {
               "$ref": "#/components/schemas/Image"
             },
+            "title": "Images",
+            "description": "Single-element list holding the same image, kept for callers of the earlier Fibo Edit endpoint.",
+            "type": "array",
             "examples": [
               [
                 {
                   "url": "https://v3b.fal.media/files/b/0aa6910f/ie5dAn55wDh7Y1adCFGyE_85a45d82c6d141c2a28d92367596dfac.png"
                 }
               ]
-            ],
-            "description": "Single-element list holding the same image, kept for callers of the earlier Fibo Edit endpoint.",
-            "title": "Images",
-            "type": "array"
-          },
-          "image": {
-            "$ref": "#/components/schemas/Image",
-            "description": "The edited image, in the source aspect ratio unless aspect_ratio was set."
+            ]
           },
           "structured_instruction": {
-            "description": "The structured instruction the model ran, expanded from the built-in instruction plus anything passed in `instruction`. Returned so you can see how the brief was interpreted.",
             "additionalProperties": true,
+            "description": "The structured instruction the model ran, expanded from the built-in instruction plus anything passed in `instruction`. Returned so you can see how the brief was interpreted.",
             "title": "Structured Instruction",
             "type": "object"
           }
         },
-        "x-fal-order-properties": [
-          "image",
-          "images",
-          "structured_instruction"
-        ],
         "required": [
           "image",
           "structured_instruction"
         ],
         "title": "FiboEditOutputModel",
+        "x-fal-order-properties": [
+          "image",
+          "images",
+          "structured_instruction"
+        ],
         "type": "object"
       },
       "Image": {
+        "description": "Represents an image file.",
         "properties": {
-          "content_type": {
-            "examples": [
-              "image/png"
-            ],
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Content Type",
-            "description": "The mime type of the file."
-          },
-          "file_name": {
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "File Name",
-            "description": "The name of the file. It will be auto-generated if not provided."
-          },
-          "file_size": {
-            "examples": [
-              4404019
-            ],
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "File Size",
-            "description": "The size of the file in bytes."
-          },
           "url": {
             "description": "The URL where the file can be downloaded from.",
             "title": "Url",
             "type": "string"
           },
-          "height": {
-            "examples": [
-              1024
-            ],
+          "file_size": {
+            "description": "The size of the file in bytes.",
+            "title": "File Size",
             "anyOf": [
               {
                 "type": "integer"
@@ -267,13 +222,43 @@
                 "type": "null"
               }
             ],
+            "examples": [
+              4404019
+            ]
+          },
+          "content_type": {
+            "description": "The mime type of the file.",
+            "title": "Content Type",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "image/png"
+            ]
+          },
+          "height": {
+            "description": "The height of the image in pixels.",
             "title": "Height",
-            "description": "The height of the image in pixels."
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              1024
+            ]
           },
           "width": {
-            "examples": [
-              1024
-            ],
+            "description": "The width of the image in pixels.",
+            "title": "Width",
             "anyOf": [
               {
                 "type": "integer"
@@ -282,10 +267,31 @@
                 "type": "null"
               }
             ],
-            "title": "Width",
-            "description": "The width of the image in pixels."
+            "examples": [
+              1024
+            ]
+          },
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "title": "File Name",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "z9RV14K95DvU.png"
+            ]
           }
         },
+        "required": [
+          "url"
+        ],
+        "title": "Image",
+        "type": "object",
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -293,13 +299,7 @@
           "file_size",
           "width",
           "height"
-        ],
-        "description": "Represents an image file.",
-        "required": [
-          "url"
-        ],
-        "title": "Image",
-        "type": "object"
+        ]
       }
     }
   },

@@ -72,6 +72,11 @@
       },
       "GrokImagineVideoReferenceToVideoInput": {
         "title": "XAIReferenceToVideoInput",
+        "required": [
+          "prompt",
+          "reference_image_urls"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "prompt",
           "reference_image_urls",
@@ -81,20 +86,55 @@
           "enable_safety_checker"
         ],
         "properties": {
+          "reference_image_urls": {
+            "maxItems": 7,
+            "title": "Reference Image URLs",
+            "minItems": 1,
+            "type": "array",
+            "description": "One or more reference image URLs to guide the video generation as style and content references. Reference in prompt as @Image1, @Image2, etc. Maximum 7 images.",
+            "items": {
+              "type": "string"
+            },
+            "examples": [
+              [
+                "https://v3b.fal.media/files/b/0a8b90e0/BFLE9VDlZqsryU-UA3BoD_image_004.png"
+              ]
+            ]
+          },
           "resolution": {
-            "title": "Resolution",
-            "description": "Resolution of the output video.",
-            "default": "480p",
             "enum": [
               "480p",
               "720p"
             ],
-            "type": "string"
+            "title": "Resolution",
+            "type": "string",
+            "default": "480p",
+            "description": "Resolution of the output video."
+          },
+          "duration": {
+            "maximum": 10,
+            "type": "integer",
+            "title": "Duration",
+            "default": 8,
+            "description": "Video duration in seconds.",
+            "minimum": 1
+          },
+          "prompt": {
+            "title": "Prompt",
+            "maxLength": 4096,
+            "type": "string",
+            "description": "Text prompt describing the video to generate. Use @Image1, @Image2, etc. to reference specific images from reference_image_urls in order.",
+            "examples": [
+              "A @Image1 running through a sunlit meadow, cinematic slow motion"
+            ]
+          },
+          "enable_safety_checker": {
+            "title": "Enable Safety Checker",
+            "type": "boolean",
+            "default": true,
+            "description": "Authorized callers may set false to request relaxed screening."
           },
           "aspect_ratio": {
-            "title": "Aspect Ratio",
-            "description": "Aspect ratio of the generated video.",
-            "default": "16:9",
             "enum": [
               "16:9",
               "4:3",
@@ -104,83 +144,47 @@
               "3:4",
               "9:16"
             ],
-            "type": "string"
-          },
-          "reference_image_urls": {
-            "examples": [
-              [
-                "https://v3b.fal.media/files/b/0a8b90e0/BFLE9VDlZqsryU-UA3BoD_image_004.png"
-              ]
-            ],
-            "description": "One or more reference image URLs to guide the video generation as style and content references. Reference in prompt as @Image1, @Image2, etc. Maximum 7 images.",
-            "maxItems": 7,
-            "items": {
-              "type": "string"
-            },
-            "title": "Reference Image URLs",
-            "minItems": 1,
-            "type": "array"
-          },
-          "enable_safety_checker": {
-            "default": true,
-            "description": "Authorized callers may set false to request relaxed screening.",
-            "title": "Enable Safety Checker",
-            "type": "boolean"
-          },
-          "duration": {
-            "minimum": 1,
-            "description": "Video duration in seconds.",
-            "default": 8,
-            "maximum": 10,
-            "title": "Duration",
-            "type": "integer"
-          },
-          "prompt": {
-            "examples": [
-              "A @Image1 running through a sunlit meadow, cinematic slow motion"
-            ],
-            "description": "Text prompt describing the video to generate. Use @Image1, @Image2, etc. to reference specific images from reference_image_urls in order.",
-            "maxLength": 4096,
-            "title": "Prompt",
-            "type": "string"
+            "title": "Aspect Ratio",
+            "type": "string",
+            "default": "16:9",
+            "description": "Aspect ratio of the generated video."
           }
-        },
-        "required": [
-          "prompt",
-          "reference_image_urls"
-        ],
-        "type": "object"
+        }
       },
       "GrokImagineVideoReferenceToVideoOutput": {
         "title": "XAIReferenceToVideoOutput",
+        "required": [
+          "video"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "video"
         ],
         "properties": {
           "video": {
+            "$ref": "#/components/schemas/VideoFile",
+            "description": "The generated video.",
             "examples": [
               {
-                "content_type": "video/mp4",
-                "duration": 8,
-                "width": 1280,
-                "height": 720,
-                "num_frames": 192,
                 "url": "https://v3b.fal.media/files/b/0a8b90e4/r2v_output.mp4",
-                "file_name": "r2v_output.mp4",
-                "fps": 24
+                "duration": 8,
+                "num_frames": 192,
+                "height": 720,
+                "content_type": "video/mp4",
+                "width": 1280,
+                "fps": 24,
+                "file_name": "r2v_output.mp4"
               }
-            ],
-            "description": "The generated video.",
-            "$ref": "#/components/schemas/VideoFile"
+            ]
           }
-        },
-        "required": [
-          "video"
-        ],
-        "type": "object"
+        }
       },
       "VideoFile": {
         "title": "VideoFile",
+        "required": [
+          "url"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -193,62 +197,12 @@
           "num_frames"
         ],
         "properties": {
-          "content_type": {
-            "examples": [
-              "image/png"
-            ],
-            "description": "The mime type of the file.",
-            "title": "Content Type",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "duration": {
-            "description": "The duration of the video",
-            "title": "Duration",
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "width": {
-            "description": "The width of the video",
-            "title": "Width",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "height": {
-            "description": "The height of the video",
-            "title": "Height",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
+          "url": {
+            "title": "Url",
+            "type": "string",
+            "description": "The URL where the file can be downloaded from."
           },
           "file_size": {
-            "examples": [
-              4404019
-            ],
-            "description": "The size of the file in bytes.",
             "title": "File Size",
             "anyOf": [
               {
@@ -257,10 +211,25 @@
               {
                 "type": "null"
               }
+            ],
+            "description": "The size of the file in bytes.",
+            "examples": [
+              4404019
             ]
           },
+          "duration": {
+            "title": "Duration",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The duration of the video"
+          },
           "num_frames": {
-            "description": "The number of frames in the video",
             "title": "Num Frames",
             "anyOf": [
               {
@@ -269,19 +238,23 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "url": {
-            "description": "The URL where the file can be downloaded from.",
-            "title": "Url",
-            "type": "string"
-          },
-          "file_name": {
-            "examples": [
-              "z9RV14K95DvU.png"
             ],
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "title": "File Name",
+            "description": "The number of frames in the video"
+          },
+          "height": {
+            "title": "Height",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The height of the video"
+          },
+          "content_type": {
+            "title": "Content Type",
             "anyOf": [
               {
                 "type": "string"
@@ -289,10 +262,25 @@
               {
                 "type": "null"
               }
+            ],
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
             ]
           },
+          "width": {
+            "title": "Width",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The width of the video"
+          },
           "fps": {
-            "description": "The FPS of the video",
             "title": "Fps",
             "anyOf": [
               {
@@ -301,13 +289,25 @@
               {
                 "type": "null"
               }
+            ],
+            "description": "The FPS of the video"
+          },
+          "file_name": {
+            "title": "File Name",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
             ]
           }
-        },
-        "required": [
-          "url"
-        ],
-        "type": "object"
+        }
       }
     }
   },

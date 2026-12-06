@@ -98,7 +98,7 @@ The API returns the following output format:
 
 - **`video`** (`VideoFile`, _required_):
   The generated video with synchronized lip and facial movements.
-  - Examples: {"file_name":"output.mp4","url":"https://storage.googleapis.com/falserverless/example_outputs/react_1/output.mp4","content_type":"video/mp4","height":1088,"width":1920,"duration":7.041667,"fps":24,"num_frames":169}
+  - Examples: {"file_name":"output.mp4","fps":24,"duration":7.041667,"content_type":"video/mp4","num_frames":169,"width":1920,"height":1088,"url":"https://storage.googleapis.com/falserverless/example_outputs/react_1/output.mp4"}
 
 
 
@@ -108,13 +108,13 @@ The API returns the following output format:
 {
   "video": {
     "file_name": "output.mp4",
-    "url": "https://storage.googleapis.com/falserverless/example_outputs/react_1/output.mp4",
-    "content_type": "video/mp4",
-    "height": 1088,
-    "width": 1920,
-    "duration": 7.041667,
     "fps": 24,
-    "num_frames": 169
+    "duration": 7.041667,
+    "content_type": "video/mp4",
+    "num_frames": 169,
+    "width": 1920,
+    "height": 1088,
+    "url": "https://storage.googleapis.com/falserverless/example_outputs/react_1/output.mp4"
   }
 }
 ```

@@ -72,6 +72,10 @@
       },
       "GrokImagineImageV20EditInput": {
         "title": "XAIImageEditV2Input",
+        "required": [
+          "prompt"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "prompt",
           "image_urls",
@@ -84,20 +88,7 @@
           "quality"
         ],
         "properties": {
-          "resolution": {
-            "title": "Resolution",
-            "description": "Resolution of the generated image: 1k, 1.5k, or 2k.",
-            "default": "1k",
-            "enum": [
-              "1k",
-              "1.5k",
-              "2k"
-            ],
-            "type": "string"
-          },
           "aspect_ratio": {
-            "default": "auto",
-            "description": "Aspect ratio of the edited image. Standard auto uses the nearest supported ratio of the first reference.",
             "enum": [
               "2:1",
               "20:9",
@@ -117,13 +108,9 @@
               "5:2"
             ],
             "title": "Aspect Ratio",
-            "type": "string"
-          },
-          "enable_safety_checker": {
-            "default": true,
-            "description": "Authorized callers may set false to request relaxed screening.",
-            "title": "Enable Safety Checker",
-            "type": "boolean"
+            "type": "string",
+            "default": "auto",
+            "description": "Aspect ratio of the edited image. Standard auto uses the nearest supported ratio of the first reference."
           },
           "image_urls": {
             "examples": [
@@ -131,73 +118,104 @@
                 "https://v3b.fal.media/files/b/0a8b911d/Abk8vStrvmSPlzUqI_NN3_image_043.png"
               ]
             ],
-            "description": "List of URLs of the images to edit. A maximum of 5 images are supported.",
+            "title": "Image URLs",
             "items": {
               "type": "string"
             },
-            "title": "Image URLs",
-            "type": "array"
+            "type": "array",
+            "description": "List of URLs of the images to edit. A maximum of 5 images are supported."
           },
           "output_format": {
-            "default": "jpeg",
-            "description": "The format of the generated image.",
             "enum": [
               "jpeg",
               "png",
               "webp"
             ],
             "title": "Output Format",
-            "type": "string"
+            "type": "string",
+            "default": "jpeg",
+            "description": "The format of the generated image."
+          },
+          "enable_safety_checker": {
+            "title": "Enable Safety Checker",
+            "type": "boolean",
+            "default": true,
+            "description": "Authorized callers may set false to request relaxed screening."
           },
           "num_images": {
+            "maximum": 10,
+            "type": "integer",
+            "title": "Number of Images",
             "default": 1,
             "description": "Number of images to generate.",
-            "maximum": 10,
-            "title": "Number of Images",
-            "minimum": 1,
-            "type": "integer"
+            "minimum": 1
           },
           "quality": {
-            "title": "Quality",
-            "description": "Quality level of the edited image. `auto` lets xAI choose; it currently uses `medium` for editing.",
-            "default": "medium",
             "enum": [
               "low",
               "medium",
               "auto"
             ],
-            "type": "string"
-          },
-          "prompt": {
-            "examples": [
-              "Make this scene more realistic but still keep the game vibes"
-            ],
-            "description": "Text description of the desired image.",
-            "maxLength": 8000,
-            "title": "Prompt",
-            "type": "string"
+            "title": "Quality",
+            "type": "string",
+            "default": "medium",
+            "description": "Quality level of the edited image. `auto` lets xAI choose; it currently uses `medium` for editing."
           },
           "sync_mode": {
-            "default": false,
-            "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history.",
             "title": "Sync Mode",
-            "type": "boolean"
+            "type": "boolean",
+            "default": false,
+            "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history."
+          },
+          "prompt": {
+            "title": "Prompt",
+            "maxLength": 8000,
+            "type": "string",
+            "description": "Text description of the desired image.",
+            "examples": [
+              "Make this scene more realistic but still keep the game vibes"
+            ]
+          },
+          "resolution": {
+            "enum": [
+              "1k",
+              "1.5k",
+              "2k"
+            ],
+            "title": "Resolution",
+            "type": "string",
+            "default": "1k",
+            "description": "Resolution of the generated image: 1k, 1.5k, or 2k."
           }
-        },
-        "required": [
-          "prompt"
-        ],
-        "type": "object"
+        }
       },
       "GrokImagineImageV20EditOutput": {
         "title": "XAIImageEditOutput",
+        "required": [
+          "images"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "images",
           "revised_prompt"
         ],
         "properties": {
+          "images": {
+            "title": "Images",
+            "items": {
+              "$ref": "#/components/schemas/ImageFile"
+            },
+            "type": "array",
+            "description": "The URL of the edited image.",
+            "examples": [
+              [
+                {
+                  "url": "https://v3b.fal.media/files/b/0a8b911d/XMqiVoO2ECXUZEUYmPl2l.jpg"
+                }
+              ]
+            ]
+          },
           "revised_prompt": {
-            "description": "The enhanced prompt that was used to generate the image.",
             "title": "Revised Prompt",
             "anyOf": [
               {
@@ -206,31 +224,17 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "images": {
-            "examples": [
-              [
-                {
-                  "url": "https://v3b.fal.media/files/b/0a8b911d/XMqiVoO2ECXUZEUYmPl2l.jpg"
-                }
-              ]
             ],
-            "description": "The URL of the edited image.",
-            "items": {
-              "$ref": "#/components/schemas/ImageFile"
-            },
-            "title": "Images",
-            "type": "array"
+            "description": "The enhanced prompt that was used to generate the image."
           }
-        },
-        "required": [
-          "images"
-        ],
-        "type": "object"
+        }
       },
       "ImageFile": {
         "title": "ImageFile",
+        "required": [
+          "url"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -240,70 +244,12 @@
           "height"
         ],
         "properties": {
-          "file_size": {
-            "examples": [
-              4404019
-            ],
-            "description": "The size of the file in bytes.",
-            "title": "File Size",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "content_type": {
-            "examples": [
-              "image/png"
-            ],
-            "description": "The mime type of the file.",
-            "title": "Content Type",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "url": {
-            "description": "The URL where the file can be downloaded from.",
             "title": "Url",
-            "type": "string"
-          },
-          "width": {
-            "description": "The width of the image",
-            "title": "Width",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "file_name": {
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "title": "File Name",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "type": "string",
+            "description": "The URL where the file can be downloaded from."
           },
           "height": {
-            "description": "The height of the image",
             "title": "Height",
             "anyOf": [
               {
@@ -312,13 +258,67 @@
               {
                 "type": "null"
               }
+            ],
+            "description": "The height of the image"
+          },
+          "content_type": {
+            "title": "Content Type",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
+            ]
+          },
+          "width": {
+            "title": "Width",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The width of the image"
+          },
+          "file_size": {
+            "title": "File Size",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The size of the file in bytes.",
+            "examples": [
+              4404019
+            ]
+          },
+          "file_name": {
+            "title": "File Name",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
             ]
           }
-        },
-        "required": [
-          "url"
-        ],
-        "type": "object"
+        }
       }
     }
   },

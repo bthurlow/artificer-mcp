@@ -71,6 +71,11 @@
         ]
       },
       "Qwen3TtsTextToSpeech06bInput": {
+        "type": "object",
+        "title": "Qwen3TTSInput06b",
+        "required": [
+          "text"
+        ],
         "x-fal-order-properties": [
           "text",
           "prompt",
@@ -90,25 +95,119 @@
           "enable_safety_checker"
         ],
         "properties": {
-          "max_new_tokens": {
-            "title": "Max New Tokens",
+          "subtalker_temperature": {
+            "title": "Subtalker Temperature",
             "anyOf": [
               {
-                "maximum": 8192,
-                "minimum": 1,
-                "type": "integer"
+                "type": "number",
+                "maximum": 1,
+                "minimum": 0
               },
               {
                 "type": "null"
               }
             ],
-            "default": 200,
-            "description": "Maximum number of new codec tokens to generate."
+            "default": 0.9,
+            "description": "Temperature for sub-talker sampling."
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "The text to be converted to speech.",
+            "examples": [
+              "I feel like I'm taking crazy pills! How can something be both a square and a circle at the same time? It defies all logic!"
+            ]
+          },
+          "voice": {
+            "title": "Voice",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Vivian",
+                  "Serena",
+                  "Uncle_Fu",
+                  "Dylan",
+                  "Eric",
+                  "Ryan",
+                  "Aiden",
+                  "Ono_Anna",
+                  "Sohee"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The voice to be used for speech synthesis, will be ignored if a speaker embedding is provided. Check out the **[documentation](https://github.com/QwenLM/Qwen3-TTS/tree/main?tab=readme-ov-file#custom-voice-generate)** for each voice's details and which language they primarily support.",
+            "examples": [
+              "Vivian"
+            ]
+          },
+          "subtalker_top_p": {
+            "title": "Subtalker Top P",
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1,
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 1,
+            "description": "Top-p for sub-talker sampling."
+          },
+          "language": {
+            "type": "string",
+            "title": "Language",
+            "enum": [
+              "Auto",
+              "English",
+              "Chinese",
+              "Spanish",
+              "French",
+              "German",
+              "Italian",
+              "Japanese",
+              "Korean",
+              "Portuguese",
+              "Russian"
+            ],
+            "default": "Auto",
+            "description": "The language of the voice.",
+            "examples": [
+              "English"
+            ]
+          },
+          "repetition_penalty": {
+            "title": "Repetition Penalty",
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 1.05,
+            "description": "Penalty to reduce repeated tokens/codes."
+          },
+          "reference_text": {
+            "title": "Reference Text",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional reference text that was used when creating the speaker embedding. Providing this can improve synthesis quality when using a cloned voice."
           },
           "prompt": {
-            "examples": [
-              "Very happy."
-            ],
             "title": "Prompt",
             "anyOf": [
               {
@@ -118,21 +217,89 @@
                 "type": "null"
               }
             ],
-            "description": "Optional prompt to guide the style of the generated speech. This prompt will be ignored if a speaker embedding is provided."
+            "description": "Optional prompt to guide the style of the generated speech. This prompt will be ignored if a speaker embedding is provided.",
+            "examples": [
+              "Very happy."
+            ]
           },
-          "repetition_penalty": {
-            "title": "Repetition Penalty",
+          "top_p": {
+            "title": "Top P",
             "anyOf": [
               {
-                "minimum": 0,
-                "type": "number"
+                "type": "number",
+                "maximum": 1,
+                "minimum": 0
               },
               {
                 "type": "null"
               }
             ],
-            "default": 1.05,
-            "description": "Penalty to reduce repeated tokens/codes."
+            "default": 1,
+            "description": "Top-p sampling parameter."
+          },
+          "temperature": {
+            "title": "Temperature",
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 0.9,
+            "description": "Sampling temperature; higher => more random."
+          },
+          "enable_safety_checker": {
+            "type": "boolean",
+            "title": "Enable Safety Checker",
+            "description": "Authorized callers may set false to request relaxed screening.",
+            "default": true
+          },
+          "subtalker_top_k": {
+            "title": "Subtalker Top K",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 50,
+            "description": "Top-k for sub-talker sampling."
+          },
+          "max_new_tokens": {
+            "title": "Max New Tokens",
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 8192,
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 200,
+            "description": "Maximum number of new codec tokens to generate."
+          },
+          "top_k": {
+            "title": "Top K",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 50,
+            "description": "Top-k sampling parameter."
           },
           "speaker_voice_embedding_file_url": {
             "title": "Speaker Voice Embedding File Url",
@@ -149,141 +316,6 @@
             ],
             "description": "URL to a speaker embedding file in safetensors format, from `fal-ai/qwen-3-tts/clone-voice/0.6b` endpoint. If provided, the TTS model will use the cloned voice for synthesis instead of the predefined voices."
           },
-          "top_k": {
-            "title": "Top K",
-            "anyOf": [
-              {
-                "minimum": 0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": 50,
-            "description": "Top-k sampling parameter."
-          },
-          "subtalker_top_k": {
-            "title": "Subtalker Top K",
-            "anyOf": [
-              {
-                "minimum": 0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": 50,
-            "description": "Top-k for sub-talker sampling."
-          },
-          "subtalker_top_p": {
-            "title": "Subtalker Top P",
-            "anyOf": [
-              {
-                "maximum": 1,
-                "minimum": 0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": 1,
-            "description": "Top-p for sub-talker sampling."
-          },
-          "subtalker_temperature": {
-            "title": "Subtalker Temperature",
-            "anyOf": [
-              {
-                "maximum": 1,
-                "minimum": 0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": 0.9,
-            "description": "Temperature for sub-talker sampling."
-          },
-          "top_p": {
-            "title": "Top P",
-            "anyOf": [
-              {
-                "maximum": 1,
-                "minimum": 0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": 1,
-            "description": "Top-p sampling parameter."
-          },
-          "text": {
-            "examples": [
-              "I feel like I'm taking crazy pills! How can something be both a square and a circle at the same time? It defies all logic!"
-            ],
-            "title": "Text",
-            "type": "string",
-            "description": "The text to be converted to speech."
-          },
-          "enable_safety_checker": {
-            "type": "boolean",
-            "title": "Enable Safety Checker",
-            "default": true,
-            "description": "Authorized callers may set false to request relaxed screening."
-          },
-          "voice": {
-            "examples": [
-              "Vivian"
-            ],
-            "title": "Voice",
-            "anyOf": [
-              {
-                "enum": [
-                  "Vivian",
-                  "Serena",
-                  "Uncle_Fu",
-                  "Dylan",
-                  "Eric",
-                  "Ryan",
-                  "Aiden",
-                  "Ono_Anna",
-                  "Sohee"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The voice to be used for speech synthesis, will be ignored if a speaker embedding is provided. Check out the **[documentation](https://github.com/QwenLM/Qwen3-TTS/tree/main?tab=readme-ov-file#custom-voice-generate)** for each voice's details and which language they primarily support."
-          },
-          "language": {
-            "enum": [
-              "Auto",
-              "English",
-              "Chinese",
-              "Spanish",
-              "French",
-              "German",
-              "Italian",
-              "Japanese",
-              "Korean",
-              "Portuguese",
-              "Russian"
-            ],
-            "type": "string",
-            "examples": [
-              "English"
-            ],
-            "title": "Language",
-            "default": "Auto",
-            "description": "The language of the voice."
-          },
           "subtalker_dosample": {
             "title": "Subtalker Dosample",
             "anyOf": [
@@ -296,68 +328,41 @@
             ],
             "default": true,
             "description": "Sampling switch for the sub-talker."
-          },
-          "temperature": {
-            "title": "Temperature",
-            "anyOf": [
-              {
-                "maximum": 1,
-                "exclusiveMinimum": 0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": 0.9,
-            "description": "Sampling temperature; higher => more random."
-          },
-          "reference_text": {
-            "title": "Reference Text",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional reference text that was used when creating the speaker embedding. Providing this can improve synthesis quality when using a cloned voice."
           }
-        },
-        "required": [
-          "text"
-        ],
-        "type": "object",
-        "title": "Qwen3TTSInput06b"
+        }
       },
       "Qwen3TtsTextToSpeech06bOutput": {
+        "type": "object",
+        "title": "Qwen3TTSOutput06b",
+        "required": [
+          "audio"
+        ],
         "x-fal-order-properties": [
           "audio"
         ],
         "properties": {
           "audio": {
+            "description": "The generated speech audio file.",
+            "$ref": "#/components/schemas/AudioFile",
             "examples": [
               {
+                "url": "https://storage.googleapis.com/falserverless/example_outputs/example_outputs/qwen3-tts/tts_out_06b.mp3",
                 "channels": 1,
-                "duration": 9.816875,
-                "content_type": "audio/mpeg",
-                "sample_rate": 24000,
                 "file_name": "n6Av3SeD5dFENf9-VmQ1v_is3jLh5h.mp3",
-                "url": "https://storage.googleapis.com/falserverless/example_outputs/example_outputs/qwen3-tts/tts_out_06b.mp3"
+                "sample_rate": 24000,
+                "content_type": "audio/mpeg",
+                "duration": 9.816875
               }
-            ],
-            "$ref": "#/components/schemas/AudioFile",
-            "description": "The generated speech audio file."
+            ]
           }
-        },
-        "required": [
-          "audio"
-        ],
-        "type": "object",
-        "title": "Qwen3TTSOutput06b"
+        }
       },
       "AudioFile": {
+        "type": "object",
+        "title": "AudioFile",
+        "required": [
+          "url"
+        ],
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -381,6 +386,80 @@
             ],
             "description": "The number of channels in the audio"
           },
+          "file_name": {
+            "title": "File Name",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ]
+          },
+          "sample_rate": {
+            "title": "Sample Rate",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The sample rate of the audio"
+          },
+          "content_type": {
+            "title": "Content Type",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
+            ]
+          },
+          "duration": {
+            "title": "Duration",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The duration of the audio"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "The URL where the file can be downloaded from."
+          },
+          "file_size": {
+            "title": "File Size",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The size of the file in bytes.",
+            "examples": [
+              4404019
+            ]
+          },
           "bitrate": {
             "title": "Bitrate",
             "anyOf": [
@@ -395,87 +474,8 @@
               }
             ],
             "description": "The bitrate of the audio (e.g., '192k' or 192000)"
-          },
-          "duration": {
-            "title": "Duration",
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The duration of the audio"
-          },
-          "content_type": {
-            "examples": [
-              "image/png"
-            ],
-            "title": "Content Type",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The mime type of the file."
-          },
-          "file_size": {
-            "examples": [
-              4404019
-            ],
-            "title": "File Size",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The size of the file in bytes."
-          },
-          "sample_rate": {
-            "title": "Sample Rate",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The sample rate of the audio"
-          },
-          "file_name": {
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "title": "File Name",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The name of the file. It will be auto-generated if not provided."
-          },
-          "url": {
-            "title": "Url",
-            "type": "string",
-            "description": "The URL where the file can be downloaded from."
           }
-        },
-        "required": [
-          "url"
-        ],
-        "type": "object",
-        "title": "AudioFile"
+        }
       }
     }
   },

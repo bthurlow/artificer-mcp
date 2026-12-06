@@ -71,35 +71,10 @@
         ]
       },
       "H3MaxReferenceToVideoInput": {
-        "title": "TurboReferenceToVideoHailuo03Input",
         "properties": {
-          "reference_audio_urls": {
-            "title": "Reference Audio URLs",
-            "maxItems": 3,
-            "items": {
-              "type": "string"
-            },
-            "description": "URLs of reference audio clips (2-15 seconds each, combined duration at most 15 seconds), referenced in the prompt as Audio 1, Audio 2, and so on. Images, videos, and audio can be provided individually or together. Reference images, videos, and audio clips must add up to at most 12 files.",
-            "type": "array"
-          },
-          "duration": {
-            "title": "Duration",
-            "description": "Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url.",
-            "minimum": 0.92,
-            "maximum": 15,
-            "type": "number",
-            "default": 5
-          },
-          "reference_conditions": {
-            "title": "Reference Conditions",
-            "maxItems": 12,
-            "items": {
-              "$ref": "#/components/schemas/ReferenceCondition"
-            },
-            "description": "Ordered reference list; cross-modality order is semantic and is preserved end-to-end. Do not combine with reference_*_urls.",
-            "type": "array"
-          },
-          "image_url": {
+          "middle_image_url": {
+            "description": "Optional image to guide the video at middle_frame_time. Requires start and end images and native 480P or 768P resolution.",
+            "title": "Middle Image",
             "anyOf": [
               {
                 "minLength": 1,
@@ -108,41 +83,117 @@
               {
                 "type": "null"
               }
-            ],
+            ]
+          },
+          "sync_mode": {
+            "description": "Return the generated video as base64 instead of a CDN URL.",
+            "default": false,
+            "title": "Sync Mode",
+            "type": "boolean"
+          },
+          "image_url": {
             "description": "Optional URL of the image to use as the first frame. The video opens exactly on this image while the references keep the subjects consistent; the output canvas follows this image.",
-            "title": "Start Image URL"
-          },
-          "seed": {
+            "title": "Start Image URL",
             "anyOf": [
               {
-                "type": "integer"
+                "minLength": 1,
+                "type": "string"
               },
               {
                 "type": "null"
               }
-            ],
-            "description": "Random seed. A random seed is selected when omitted.",
-            "title": "Seed"
+            ]
           },
-          "middle_frame_time": {
+          "enable_safety_checker": {
+            "description": "If set to true, the safety checker will be enabled.",
+            "default": true,
+            "title": "Enable Safety Checker",
+            "type": "boolean"
+          },
+          "target_audio_url": {
+            "description": "Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Cannot be combined with reference audio. Longer clips are trimmed to the generated video's length, keeping the beginning; shorter clips are padded with silence. The clip is resampled to 32 kHz stereo and replaces the output soundtrack without changing playback speed. Accepts an HTTP(S) URL or a base64 data URI.",
+            "title": "Target Audio URL",
             "anyOf": [
               {
-                "exclusiveMaximum": 15,
-                "exclusiveMinimum": 0,
-                "type": "number"
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
               },
               {
                 "type": "null"
               }
-            ],
-            "description": "Target time for the middle image, in seconds from the start. Rounded to the nearest frame at 24 fps; it must fall strictly between the first and last frames of the requested duration. Requires middle_image_url.",
+            ]
+          },
+          "end_image_url": {
+            "description": "Optional URL of the image to use as the last frame. The video ends exactly on this image.",
+            "title": "End Image URL",
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference_audio_urls": {
+            "description": "URLs of reference audio clips (2-15 seconds each, combined duration at most 15 seconds), referenced in the prompt as Audio 1, Audio 2, and so on. Images, videos, and audio can be provided individually or together. Reference images, videos, and audio clips must add up to at most 12 files.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Reference Audio URLs",
+            "type": "array"
+          },
+          "resolution": {
+            "description": "The native generation resolution, or 1080P latent refinement from a native 768P source.",
+            "type": "string",
+            "default": "768P",
+            "title": "Resolution",
+            "enum": [
+              "480P",
+              "768P",
+              "1080P"
+            ]
+          },
+          "duration": {
+            "maximum": 15,
+            "description": "Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url.",
+            "default": 5,
+            "minimum": 0.92,
+            "title": "Duration",
+            "type": "number"
+          },
+          "reference_conditions": {
+            "description": "Ordered reference list; cross-modality order is semantic and is preserved end-to-end. Do not combine with reference_*_urls.",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceCondition"
+            },
+            "maxItems": 12,
+            "title": "Reference Conditions",
+            "type": "array"
+          },
+          "reference_video_urls": {
+            "description": "URLs of motion/reference video clips (2-15 seconds each, combined duration at most 15 seconds), referenced in the prompt as Video 1, Video 2, and so on. Reference images, videos, and audio clips must add up to at most 12 files.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Reference Video URLs",
+            "type": "array"
+          },
+          "prompt": {
+            "description": "Text prompt for video generation. Refer to reference assets by their modality and order in the reference lists: Image 1, Image 2, Video 1, Audio 1, and so on.",
+            "minLength": 1,
+            "maxLength": 50000,
             "examples": [
-              2.5
+              "Image 1 is the female protagonist. Image 2 is her small dog. Keep the woman and dog consistent with their respective reference images while they walk together through a sunlit garden."
             ],
-            "title": "Time (seconds)"
+            "title": "Prompt",
+            "type": "string"
           },
           "reference_image_urls": {
-            "title": "Reference Image URLs",
             "description": "URLs of subject/style reference images, referenced in the prompt as Image 1, Image 2, and so on. Reference images, videos, and audio clips must add up to at most 12 files.",
             "items": {
               "type": "string"
@@ -153,46 +204,10 @@
                 "https://storage.googleapis.com/falserverless/example_inputs/hailuo23/pro_i2v_in.jpg"
               ]
             ],
+            "title": "Reference Image URLs",
             "type": "array"
           },
-          "enable_safety_checker": {
-            "title": "Enable Safety Checker",
-            "description": "If set to true, the safety checker will be enabled.",
-            "default": true,
-            "type": "boolean"
-          },
-          "sync_mode": {
-            "title": "Sync Mode",
-            "description": "Return the generated video as base64 instead of a CDN URL.",
-            "default": false,
-            "type": "boolean"
-          },
-          "resolution": {
-            "title": "Resolution",
-            "description": "The native generation resolution, or 1080P latent refinement from a native 768P source.",
-            "enum": [
-              "480P",
-              "768P",
-              "1080P"
-            ],
-            "default": "768P",
-            "type": "string"
-          },
-          "middle_image_url": {
-            "anyOf": [
-              {
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional image to guide the video at middle_frame_time. Requires start and end images and native 480P or 768P resolution.",
-            "title": "Middle Image"
-          },
           "prompt_expansion_mode": {
-            "title": "Prompt Expansion Mode",
             "description": "How much effort to spend rewriting the prompt before generation. 'disabled' skips prompt expansion. 'balanced' returns in about a second. 'quality' spends up to ~30s on a richer prompt.",
             "examples": [
               "disabled",
@@ -200,44 +215,14 @@
               "quality"
             ],
             "default": "balanced",
+            "title": "Prompt Expansion Mode",
             "type": "string"
-          },
-          "target_audio_url": {
-            "anyOf": [
-              {
-                "minLength": 1,
-                "pattern": "\\S",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Cannot be combined with reference audio. Longer clips are trimmed to the generated video's length, keeping the beginning; shorter clips are padded with silence. The clip is resampled to 32 kHz stereo and replaces the output soundtrack without changing playback speed. Accepts an HTTP(S) URL or a base64 data URI.",
-            "title": "Target Audio URL"
-          },
-          "prompt": {
-            "title": "Prompt",
-            "minLength": 1,
-            "examples": [
-              "Image 1 is the female protagonist. Image 2 is her small dog. Keep the woman and dog consistent with their respective reference images while they walk together through a sunlit garden."
-            ],
-            "description": "Text prompt for video generation. Refer to reference assets by their modality and order in the reference lists: Image 1, Image 2, Video 1, Audio 1, and so on.",
-            "maxLength": 50000,
-            "type": "string"
-          },
-          "reference_video_urls": {
-            "title": "Reference Video URLs",
-            "maxItems": 3,
-            "items": {
-              "type": "string"
-            },
-            "description": "URLs of motion/reference video clips (2-15 seconds each, combined duration at most 15 seconds), referenced in the prompt as Video 1, Video 2, and so on. Reference images, videos, and audio clips must add up to at most 12 files.",
-            "type": "array"
           },
           "aspect_ratio": {
-            "title": "Aspect Ratio",
             "description": "The aspect ratio of the generated video.",
+            "type": "string",
+            "default": "adaptive",
+            "title": "Aspect Ratio",
             "enum": [
               "adaptive",
               "21:9",
@@ -246,28 +231,40 @@
               "1:1",
               "3:4",
               "9:16"
-            ],
-            "default": "adaptive",
-            "type": "string"
+            ]
           },
-          "end_image_url": {
+          "seed": {
+            "description": "Random seed. A random seed is selected when omitted.",
+            "title": "Seed",
             "anyOf": [
               {
-                "minLength": 1,
-                "type": "string"
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "middle_frame_time": {
+            "description": "Target time for the middle image, in seconds from the start. Rounded to the nearest frame at 24 fps; it must fall strictly between the first and last frames of the requested duration. Requires middle_image_url.",
+            "title": "Time (seconds)",
+            "anyOf": [
+              {
+                "exclusiveMaximum": 15,
+                "exclusiveMinimum": 0,
+                "type": "number"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Optional URL of the image to use as the last frame. The video ends exactly on this image.",
-            "title": "End Image URL"
+            "examples": [
+              2.5
+            ]
           }
         },
-        "required": [
-          "prompt",
-          "prompt_expansion_mode"
-        ],
+        "type": "object",
+        "title": "TurboReferenceToVideoHailuo03Input",
         "x-fal-order-properties": [
           "prompt",
           "reference_image_urls",
@@ -287,16 +284,16 @@
           "aspect_ratio",
           "reference_conditions"
         ],
-        "type": "object"
+        "required": [
+          "prompt",
+          "prompt_expansion_mode"
+        ]
       },
       "H3MaxReferenceToVideoOutput": {
-        "title": "TurboReferenceToVideoHailuo03Output",
         "properties": {
-          "video": {
-            "description": "The generated video",
-            "$ref": "#/components/schemas/File"
-          },
           "expanded_prompt": {
+            "description": "The prompt after expansion, as sent to the model. Null when prompt expansion was disabled, left the prompt unchanged, or was performed internally by MiniMax's hosted API.",
+            "title": "Expanded Prompt",
             "anyOf": [
               {
                 "type": "string"
@@ -304,16 +301,11 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "The prompt after expansion, as sent to the model. Null when prompt expansion was disabled, left the prompt unchanged, or was performed internally by MiniMax's hosted API.",
-            "title": "Expanded Prompt"
-          },
-          "seed": {
-            "title": "Seed",
-            "description": "Base seed for reproducing the generation.",
-            "type": "integer"
+            ]
           },
           "reference_tokens": {
+            "description": "Packed reference conditioner rows encoded for this request (images, videos, keyframes, and audio). The first 4096 rows are included in the clip price.",
+            "title": "Reference Tokens",
             "anyOf": [
               {
                 "type": "integer"
@@ -321,11 +313,20 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "Packed reference conditioner rows encoded for this request (images, videos, keyframes, and audio). The first 4096 rows are included in the clip price.",
-            "title": "Reference Tokens"
+            ]
+          },
+          "video": {
+            "description": "The generated video",
+            "$ref": "#/components/schemas/File"
+          },
+          "seed": {
+            "description": "Base seed for reproducing the generation.",
+            "title": "Seed",
+            "type": "integer"
           },
           "timings": {
+            "description": "Timing breakdown in seconds. 'inference' is the DiT denoising time on the GPU backend. Null on routes that do not report backend timings.",
+            "title": "Timings",
             "anyOf": [
               {
                 "additionalProperties": {
@@ -336,15 +337,11 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "Timing breakdown in seconds. 'inference' is the DiT denoising time on the GPU backend. Null on routes that do not report backend timings.",
-            "title": "Timings"
+            ]
           }
         },
-        "required": [
-          "video",
-          "seed"
-        ],
+        "type": "object",
+        "title": "TurboReferenceToVideoHailuo03Output",
         "x-fal-order-properties": [
           "video",
           "expanded_prompt",
@@ -352,78 +349,52 @@
           "reference_tokens",
           "timings"
         ],
-        "type": "object"
+        "required": [
+          "video",
+          "seed"
+        ]
       },
       "ReferenceCondition": {
-        "title": "ReferenceCondition",
         "properties": {
           "url": {
-            "title": "Url",
-            "minLength": 1,
             "description": "URL of the reference media.",
+            "minLength": 1,
+            "title": "Url",
             "type": "string"
           },
           "type": {
-            "title": "Type",
             "description": "Reference modality. Cross-modality list order is semantic.",
+            "type": "string",
+            "title": "Type",
             "enum": [
               "image",
               "video",
               "audio"
-            ],
-            "type": "string"
+            ]
           }
         },
         "description": "One ordered Ref2VA media condition.",
-        "required": [
-          "type",
-          "url"
-        ],
+        "type": "object",
+        "title": "ReferenceCondition",
         "x-fal-order-properties": [
           "type",
           "url"
         ],
-        "type": "object"
+        "required": [
+          "type",
+          "url"
+        ]
       },
       "File": {
-        "title": "File",
         "properties": {
-          "content_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The mime type of the file.",
-            "examples": [
-              "image/png"
-            ],
-            "title": "Content Type"
-          },
-          "file_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "title": "File Name"
-          },
           "url": {
-            "title": "Url",
             "description": "The URL where the file can be downloaded from.",
+            "title": "Url",
             "type": "string"
           },
           "file_size": {
+            "description": "The size of the file in bytes.",
+            "title": "File Size",
             "anyOf": [
               {
                 "type": "integer"
@@ -432,23 +403,52 @@
                 "type": "null"
               }
             ],
-            "description": "The size of the file in bytes.",
             "examples": [
               4404019
+            ]
+          },
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "title": "File Name",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "File Size"
+            "examples": [
+              "z9RV14K95DvU.png"
+            ]
+          },
+          "content_type": {
+            "description": "The mime type of the file.",
+            "title": "Content Type",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "image/png"
+            ]
           }
         },
-        "required": [
-          "url"
-        ],
+        "type": "object",
+        "title": "File",
         "x-fal-order-properties": [
           "url",
           "content_type",
           "file_name",
           "file_size"
         ],
-        "type": "object"
+        "required": [
+          "url"
+        ]
       }
     }
   },

@@ -71,11 +71,29 @@
         ]
       },
       "ElevenlabsTextToDialogueElevenV3Input": {
+        "required": [
+          "inputs"
+        ],
         "title": "TextToDialogueRequest",
+        "x-fal-order-properties": [
+          "inputs",
+          "enable_safety_checker",
+          "stability",
+          "use_speaker_boost",
+          "pronunciation_dictionary_locators",
+          "seed",
+          "language_code"
+        ],
+        "type": "object",
         "properties": {
+          "enable_safety_checker": {
+            "description": "Check input content for safety. Disabling requires account authorization.",
+            "default": true,
+            "type": "boolean",
+            "title": "Enable Safety Checker"
+          },
           "use_speaker_boost": {
             "description": "This setting boosts the similarity to the original speaker. Using this setting requires a slightly higher computational load, which in turn increases latency.",
-            "title": "Use Speaker Boost",
             "anyOf": [
               {
                 "type": "boolean"
@@ -83,29 +101,23 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "Use Speaker Boost"
           },
-          "enable_safety_checker": {
-            "description": "Check input content for safety. Disabling requires account authorization.",
-            "title": "Enable Safety Checker",
-            "default": true,
-            "type": "boolean"
-          },
-          "language_code": {
-            "description": "Language code (ISO 639-1) used to enforce a language for the model. An error will be returned if language code is not supported by the model.",
-            "title": "Language Code",
+          "seed": {
+            "description": "Random seed for reproducibility.",
             "anyOf": [
               {
-                "type": "string"
+                "type": "integer"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "Seed"
           },
           "stability": {
             "description": "Determines how stable the voice is and the randomness between each generation. Lower values introduce broader emotional range for the voice. Higher values can result in a monotonous voice with limited emotion. Must be one of 0.0, 0.5, 1.0, else it will be rounded to the nearest value.",
-            "title": "Stability",
             "anyOf": [
               {
                 "maximum": 1,
@@ -115,34 +127,21 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "seed": {
-            "description": "Random seed for reproducibility.",
-            "title": "Seed",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            ],
+            "title": "Stability"
           },
           "pronunciation_dictionary_locators": {
+            "title": "Pronunciation Dictionary Locators",
+            "description": "A list of pronunciation dictionary locators (id, version_id) to be applied to the text. They will be applied in order. You may have up to 3 locators per request",
+            "default": [],
             "items": {
               "$ref": "#/components/schemas/PronunciationDictionaryLocator"
             },
-            "title": "Pronunciation Dictionary Locators",
-            "default": [],
-            "description": "A list of pronunciation dictionary locators (id, version_id) to be applied to the text. They will be applied in order. You may have up to 3 locators per request",
             "type": "array"
           },
           "inputs": {
-            "items": {
-              "$ref": "#/components/schemas/DialogueBlock"
-            },
             "title": "Inputs",
+            "description": "A list of dialogue inputs, each containing text and a voice ID which will be converted into speech.",
             "examples": [
               [
                 {
@@ -155,92 +154,100 @@
                 }
               ]
             ],
-            "description": "A list of dialogue inputs, each containing text and a voice ID which will be converted into speech.",
+            "items": {
+              "$ref": "#/components/schemas/DialogueBlock"
+            },
             "type": "array"
+          },
+          "language_code": {
+            "description": "Language code (ISO 639-1) used to enforce a language for the model. An error will be returned if language code is not supported by the model.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language Code"
           }
-        },
-        "required": [
-          "inputs"
-        ],
-        "x-fal-order-properties": [
-          "inputs",
-          "enable_safety_checker",
-          "stability",
-          "use_speaker_boost",
-          "pronunciation_dictionary_locators",
-          "seed",
-          "language_code"
-        ],
-        "type": "object"
+        }
       },
       "ElevenlabsTextToDialogueElevenV3Output": {
+        "required": [
+          "audio",
+          "seed"
+        ],
         "title": "TextToDialogueOutput",
+        "x-fal-order-properties": [
+          "audio",
+          "seed"
+        ],
+        "type": "object",
         "properties": {
           "seed": {
             "description": "Random seed for reproducibility.",
-            "title": "Seed",
-            "type": "integer"
+            "type": "integer",
+            "title": "Seed"
           },
           "audio": {
+            "$ref": "#/components/schemas/File",
             "description": "The generated audio file",
             "examples": [
               {
                 "url": "https://v3.fal.media/files/zebra/XFeGS8Fq-q1eAPG2sSAo__output.mp3"
               }
-            ],
-            "$ref": "#/components/schemas/File"
+            ]
           }
-        },
-        "required": [
-          "audio",
-          "seed"
-        ],
-        "x-fal-order-properties": [
-          "audio",
-          "seed"
-        ],
-        "type": "object"
+        }
       },
       "PronunciationDictionaryLocator": {
         "title": "PronunciationDictionaryLocator",
-        "properties": {
-          "version_id": {
-            "description": "The ID of the version of the pronunciation dictionary. If not provided, the latest version will be used.",
-            "title": "Version Id",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "pronunciation_dictionary_id": {
-            "description": "The ID of the pronunciation dictionary.",
-            "title": "Pronunciation Dictionary Id",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
         "x-fal-order-properties": [
           "pronunciation_dictionary_id",
           "version_id"
         ],
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "pronunciation_dictionary_id": {
+            "description": "The ID of the pronunciation dictionary.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pronunciation Dictionary Id"
+          },
+          "version_id": {
+            "description": "The ID of the version of the pronunciation dictionary. If not provided, the latest version will be used.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Id"
+          }
+        }
       },
       "DialogueBlock": {
+        "required": [
+          "text",
+          "voice"
+        ],
         "title": "DialogueBlock",
+        "x-fal-order-properties": [
+          "text",
+          "voice"
+        ],
+        "type": "object",
         "properties": {
           "voice": {
-            "description": "The name or the ID of the voice to be used for the generation.",
-            "title": "Voice",
             "examples": [
               "Aria",
               "Roger",
@@ -263,65 +270,32 @@
               "Lily",
               "Bill"
             ],
-            "type": "string"
+            "description": "The name or the ID of the voice to be used for the generation.",
+            "type": "string",
+            "title": "Voice"
           },
           "text": {
             "description": "The dialogue text",
-            "title": "Text",
-            "type": "string"
+            "type": "string",
+            "title": "Text"
           }
-        },
-        "required": [
-          "text",
-          "voice"
-        ],
-        "x-fal-order-properties": [
-          "text",
-          "voice"
-        ],
-        "type": "object"
+        }
       },
       "File": {
+        "required": [
+          "url"
+        ],
         "title": "File",
+        "x-fal-order-properties": [
+          "url",
+          "content_type",
+          "file_name",
+          "file_size"
+        ],
+        "type": "object",
         "properties": {
-          "content_type": {
-            "description": "The mime type of the file.",
-            "title": "Content Type",
-            "examples": [
-              "image/png"
-            ],
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "file_name": {
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "title": "File Name",
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "url": {
-            "description": "The URL where the file can be downloaded from.",
-            "title": "Url",
-            "type": "string"
-          },
           "file_size": {
             "description": "The size of the file in bytes.",
-            "title": "File Size",
             "examples": [
               4404019
             ],
@@ -332,19 +306,45 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "File Size"
+          },
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
+          },
+          "content_type": {
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
+            ],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          },
+          "url": {
+            "description": "The URL where the file can be downloaded from.",
+            "type": "string",
+            "title": "Url"
           }
-        },
-        "required": [
-          "url"
-        ],
-        "x-fal-order-properties": [
-          "url",
-          "content_type",
-          "file_name",
-          "file_size"
-        ],
-        "type": "object"
+        }
       }
     }
   },

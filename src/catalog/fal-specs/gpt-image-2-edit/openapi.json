@@ -71,12 +71,6 @@
         ]
       },
       "GptImage2EditInput": {
-        "type": "object",
-        "required": [
-          "prompt",
-          "image_urls"
-        ],
-        "title": "EditImageRequest",
         "x-fal-order-properties": [
           "prompt",
           "image_urls",
@@ -91,77 +85,9 @@
           "mask_url"
         ],
         "properties": {
-          "output_compression": {
-            "anyOf": [
-              {
-                "maximum": 100,
-                "type": "integer",
-                "minimum": 0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Output Compression",
-            "description": "Compression level from 0 to 100. Only supported when output_format is 'jpeg' or 'webp'."
-          },
-          "output_format": {
-            "enum": [
-              "jpeg",
-              "png",
-              "webp"
-            ],
-            "type": "string",
-            "description": "Output format for the images",
-            "title": "Output Format",
-            "default": "png"
-          },
-          "background": {
-            "enum": [
-              "auto",
-              "transparent",
-              "opaque"
-            ],
-            "type": "string",
-            "description": "Background for the generated image",
-            "title": "Background",
-            "default": "auto"
-          },
-          "quality": {
-            "enum": [
-              "auto",
-              "low",
-              "medium",
-              "high"
-            ],
-            "type": "string",
-            "default": "high",
-            "title": "Quality",
-            "description": "Quality for the generated image. Use 'auto' to let the model pick the best quality for the prompt."
-          },
-          "prompt": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Prompt",
-            "description": "The prompt for image generation",
-            "examples": [
-              "Same workers, same beam, same lunch boxes - but they're all on their phones now. One is taking a selfie. One is on a call looking annoyed. Same danger, new priorities. A hard hat has AirPods."
-            ],
-            "maxLength": 32000
-          },
-          "mask_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mask URL",
-            "description": "Mask image URL. White marks regions to edit and black marks regions to keep."
-          },
           "image_size": {
+            "description": "The size of the generated image. Use 'auto' to infer from input images.",
+            "default": "auto",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ImageSize"
@@ -179,112 +105,181 @@
                 "type": "string"
               }
             ],
-            "title": "Image Size",
-            "default": "auto",
-            "description": "The size of the generated image. Use 'auto' to infer from input images."
+            "title": "Image Size"
           },
-          "sync_mode": {
-            "type": "boolean",
-            "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history.",
-            "title": "Sync Mode",
-            "default": false
+          "output_format": {
+            "description": "Output format for the images",
+            "enum": [
+              "jpeg",
+              "png",
+              "webp"
+            ],
+            "default": "png",
+            "type": "string",
+            "title": "Output Format"
+          },
+          "background": {
+            "description": "Background for the generated image",
+            "enum": [
+              "auto",
+              "transparent",
+              "opaque"
+            ],
+            "default": "auto",
+            "type": "string",
+            "title": "Background"
           },
           "enable_safety_checker": {
-            "type": "boolean",
             "description": "Authorized callers may set false to request relaxed screening.",
-            "title": "Enable Safety Checker",
-            "default": true
+            "default": true,
+            "type": "boolean",
+            "title": "Enable Safety Checker"
+          },
+          "quality": {
+            "description": "Quality for the generated image. Use 'auto' to let the model pick the best quality for the prompt.",
+            "enum": [
+              "auto",
+              "low",
+              "medium",
+              "high"
+            ],
+            "default": "high",
+            "type": "string",
+            "title": "Quality"
+          },
+          "mask_url": {
+            "description": "Mask image URL. White marks regions to edit and black marks regions to keep.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mask URL"
           },
           "num_images": {
-            "maximum": 10,
-            "type": "integer",
-            "description": "Number of images to generate",
-            "title": "Number of Images",
-            "default": 1,
             "minimum": 1,
+            "default": 1,
+            "description": "Number of images to generate",
+            "type": "integer",
+            "maximum": 10,
             "examples": [
               1
-            ]
+            ],
+            "title": "Number of Images"
+          },
+          "sync_mode": {
+            "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history.",
+            "default": false,
+            "type": "boolean",
+            "title": "Sync Mode"
           },
           "image_urls": {
+            "description": "The URLs of the images to use as a reference for the generation. A maximum of 16 images are allowed.",
+            "maxItems": 16,
             "items": {
               "type": "string"
             },
-            "description": "The URLs of the images to use as a reference for the generation. A maximum of 16 images are allowed.",
-            "title": "Image URLs",
-            "maxItems": 16,
+            "type": "array",
             "examples": [
               [
                 "https://v3b.fal.media/files/b/0a8691af/9Se_1_VX1wzTjjTOpWbs9_bb39c2eb-1a41-4749-b1d0-cf134abc8bbf.png"
               ]
             ],
-            "type": "array"
+            "title": "Image URLs"
+          },
+          "output_compression": {
+            "description": "Compression level from 0 to 100. Only supported when output_format is 'jpeg' or 'webp'.",
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer",
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Compression"
+          },
+          "prompt": {
+            "minLength": 1,
+            "description": "The prompt for image generation",
+            "type": "string",
+            "maxLength": 32000,
+            "examples": [
+              "Same workers, same beam, same lunch boxes - but they're all on their phones now. One is taking a selfie. One is on a call looking annoyed. Same danger, new priorities. A hard hat has AirPods."
+            ],
+            "title": "Prompt"
           }
-        }
+        },
+        "required": [
+          "prompt",
+          "image_urls"
+        ],
+        "type": "object",
+        "title": "EditImageRequest"
       },
       "GptImage2EditOutput": {
-        "type": "object",
-        "required": [
-          "images"
-        ],
-        "title": "EditImageResponse",
         "x-fal-order-properties": [
           "images"
         ],
         "properties": {
           "images": {
-            "type": "array",
             "description": "The generated images.",
-            "title": "Images",
             "items": {
               "$ref": "#/components/schemas/ImageFile"
             },
+            "type": "array",
             "examples": [
               [
                 {
+                  "height": 1024,
                   "width": 1024,
-                  "url": "https://v3b.fal.media/files/b/0a8691b0/yUt7tifLSbg1WzWWgfj2o.png",
                   "file_name": "yUt7tifLSbg1WzWWgfj2o.png",
-                  "content_type": "image/png",
-                  "height": 1024
+                  "url": "https://v3b.fal.media/files/b/0a8691b0/yUt7tifLSbg1WzWWgfj2o.png",
+                  "content_type": "image/png"
                 }
               ]
-            ]
-          }
-        }
-      },
-      "ImageSize": {
-        "type": "object",
-        "properties": {
-          "width": {
-            "maximum": 14142,
-            "exclusiveMinimum": 0,
-            "type": "integer",
-            "description": "The width of the generated image.",
-            "title": "Width",
-            "default": 512
-          },
-          "height": {
-            "maximum": 14142,
-            "exclusiveMinimum": 0,
-            "type": "integer",
-            "description": "The height of the generated image.",
-            "title": "Height",
-            "default": 512
+            ],
+            "title": "Images"
           }
         },
-        "title": "ImageSize",
+        "required": [
+          "images"
+        ],
+        "type": "object",
+        "title": "EditImageResponse"
+      },
+      "ImageSize": {
         "x-fal-order-properties": [
           "width",
           "height"
-        ]
+        ],
+        "properties": {
+          "width": {
+            "description": "The width of the generated image.",
+            "default": 512,
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 14142,
+            "title": "Width"
+          },
+          "height": {
+            "description": "The height of the generated image.",
+            "default": 512,
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 14142,
+            "title": "Height"
+          }
+        },
+        "type": "object",
+        "title": "ImageSize"
       },
       "ImageFile": {
-        "type": "object",
-        "required": [
-          "url"
-        ],
-        "title": "ImageFile",
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -294,7 +289,8 @@
           "height"
         ],
         "properties": {
-          "width": {
+          "height": {
+            "description": "The height of the image",
             "anyOf": [
               {
                 "type": "integer"
@@ -303,15 +299,57 @@
                 "type": "null"
               }
             ],
-            "title": "Width",
-            "description": "The width of the image"
+            "title": "Height"
+          },
+          "content_type": {
+            "description": "The mime type of the file.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "image/png"
+            ],
+            "title": "Content Type"
+          },
+          "width": {
+            "description": "The width of the image",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          },
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "z9RV14K95DvU.png"
+            ],
+            "title": "File Name"
           },
           "url": {
-            "type": "string",
             "description": "The URL where the file can be downloaded from.",
+            "type": "string",
             "title": "Url"
           },
           "file_size": {
+            "description": "The size of the file in bytes.",
             "anyOf": [
               {
                 "type": "integer"
@@ -320,55 +358,17 @@
                 "type": "null"
               }
             ],
-            "title": "File Size",
-            "description": "The size of the file in bytes.",
             "examples": [
               4404019
-            ]
-          },
-          "file_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
             ],
-            "title": "File Name",
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "examples": [
-              "z9RV14K95DvU.png"
-            ]
-          },
-          "content_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Content Type",
-            "description": "The mime type of the file.",
-            "examples": [
-              "image/png"
-            ]
-          },
-          "height": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Height",
-            "description": "The height of the image"
+            "title": "File Size"
           }
-        }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "title": "ImageFile"
       }
     }
   },

@@ -72,6 +72,10 @@
       },
       "GrokImagineVideoTextToVideoInput": {
         "title": "XAITextToVideoInput",
+        "required": [
+          "prompt"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "prompt",
           "duration",
@@ -81,19 +85,39 @@
         ],
         "properties": {
           "resolution": {
-            "title": "Resolution",
-            "description": "Resolution of the output video.",
-            "default": "720p",
             "enum": [
               "480p",
               "720p"
             ],
-            "type": "string"
+            "title": "Resolution",
+            "type": "string",
+            "default": "720p",
+            "description": "Resolution of the output video."
+          },
+          "duration": {
+            "maximum": 15,
+            "type": "integer",
+            "title": "Duration",
+            "default": 6,
+            "description": "Video duration in seconds.",
+            "minimum": 1
+          },
+          "prompt": {
+            "title": "Prompt",
+            "maxLength": 4096,
+            "type": "string",
+            "description": "Text description of the desired video.",
+            "examples": [
+              "Anime schoolgirl bursting out of house door, cherry blossoms blowing, morning light, speed lines indicating rush, chibi-ready expressions, classic shojo aesthetic, vibrant colors"
+            ]
+          },
+          "enable_safety_checker": {
+            "title": "Enable Safety Checker",
+            "type": "boolean",
+            "default": true,
+            "description": "Authorized callers may set false to request relaxed screening."
           },
           "aspect_ratio": {
-            "title": "Aspect Ratio",
-            "description": "Aspect ratio of the generated video.",
-            "default": "16:9",
             "enum": [
               "16:9",
               "4:3",
@@ -103,67 +127,47 @@
               "3:4",
               "9:16"
             ],
-            "type": "string"
-          },
-          "enable_safety_checker": {
-            "default": true,
-            "description": "Authorized callers may set false to request relaxed screening.",
-            "title": "Enable Safety Checker",
-            "type": "boolean"
-          },
-          "duration": {
-            "minimum": 1,
-            "description": "Video duration in seconds.",
-            "default": 6,
-            "maximum": 15,
-            "title": "Duration",
-            "type": "integer"
-          },
-          "prompt": {
-            "examples": [
-              "Anime schoolgirl bursting out of house door, cherry blossoms blowing, morning light, speed lines indicating rush, chibi-ready expressions, classic shojo aesthetic, vibrant colors"
-            ],
-            "description": "Text description of the desired video.",
-            "maxLength": 4096,
-            "title": "Prompt",
-            "type": "string"
+            "title": "Aspect Ratio",
+            "type": "string",
+            "default": "16:9",
+            "description": "Aspect ratio of the generated video."
           }
-        },
-        "required": [
-          "prompt"
-        ],
-        "type": "object"
+        }
       },
       "GrokImagineVideoTextToVideoOutput": {
         "title": "XAITextToVideoOutput",
+        "required": [
+          "video"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "video"
         ],
         "properties": {
           "video": {
+            "$ref": "#/components/schemas/VideoFile",
+            "description": "The generated video.",
             "examples": [
               {
-                "content_type": "video/mp4",
-                "duration": 6.041667,
-                "width": 1280,
-                "height": 720,
-                "num_frames": 145,
                 "url": "https://v3b.fal.media/files/b/0a8b90e4/RUAbFYlssdqnbjNLmE8qP_IX7BNYGP.mp4",
-                "file_name": "RUAbFYlssdqnbjNLmE8qP_IX7BNYGP.mp4",
-                "fps": 24
+                "duration": 6.041667,
+                "num_frames": 145,
+                "height": 720,
+                "content_type": "video/mp4",
+                "width": 1280,
+                "fps": 24,
+                "file_name": "RUAbFYlssdqnbjNLmE8qP_IX7BNYGP.mp4"
               }
-            ],
-            "description": "The generated video.",
-            "$ref": "#/components/schemas/VideoFile"
+            ]
           }
-        },
-        "required": [
-          "video"
-        ],
-        "type": "object"
+        }
       },
       "VideoFile": {
         "title": "VideoFile",
+        "required": [
+          "url"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -176,62 +180,12 @@
           "num_frames"
         ],
         "properties": {
-          "content_type": {
-            "examples": [
-              "image/png"
-            ],
-            "description": "The mime type of the file.",
-            "title": "Content Type",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "duration": {
-            "description": "The duration of the video",
-            "title": "Duration",
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "width": {
-            "description": "The width of the video",
-            "title": "Width",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "height": {
-            "description": "The height of the video",
-            "title": "Height",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
+          "url": {
+            "title": "Url",
+            "type": "string",
+            "description": "The URL where the file can be downloaded from."
           },
           "file_size": {
-            "examples": [
-              4404019
-            ],
-            "description": "The size of the file in bytes.",
             "title": "File Size",
             "anyOf": [
               {
@@ -240,10 +194,25 @@
               {
                 "type": "null"
               }
+            ],
+            "description": "The size of the file in bytes.",
+            "examples": [
+              4404019
             ]
           },
+          "duration": {
+            "title": "Duration",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The duration of the video"
+          },
           "num_frames": {
-            "description": "The number of frames in the video",
             "title": "Num Frames",
             "anyOf": [
               {
@@ -252,19 +221,23 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "url": {
-            "description": "The URL where the file can be downloaded from.",
-            "title": "Url",
-            "type": "string"
-          },
-          "file_name": {
-            "examples": [
-              "z9RV14K95DvU.png"
             ],
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "title": "File Name",
+            "description": "The number of frames in the video"
+          },
+          "height": {
+            "title": "Height",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The height of the video"
+          },
+          "content_type": {
+            "title": "Content Type",
             "anyOf": [
               {
                 "type": "string"
@@ -272,10 +245,25 @@
               {
                 "type": "null"
               }
+            ],
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
             ]
           },
+          "width": {
+            "title": "Width",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The width of the video"
+          },
           "fps": {
-            "description": "The FPS of the video",
             "title": "Fps",
             "anyOf": [
               {
@@ -284,13 +272,25 @@
               {
                 "type": "null"
               }
+            ],
+            "description": "The FPS of the video"
+          },
+          "file_name": {
+            "title": "File Name",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
             ]
           }
-        },
-        "required": [
-          "url"
-        ],
-        "type": "object"
+        }
       }
     }
   },

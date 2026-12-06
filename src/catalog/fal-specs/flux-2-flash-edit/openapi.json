@@ -72,6 +72,11 @@
       },
       "Flux2FlashEditInput": {
         "title": "Flux2FlashEditImageInput",
+        "type": "object",
+        "required": [
+          "prompt",
+          "image_urls"
+        ],
         "x-fal-order-properties": [
           "prompt",
           "guidance_scale",
@@ -85,43 +90,10 @@
           "image_urls"
         ],
         "properties": {
-          "enable_safety_checker": {
-            "type": "boolean",
-            "description": "If set to true, the safety checker will be enabled. Disabling it requires account authorization; unauthorized requests are always checked, and images flagged as unsafe are returned as black images.",
-            "title": "Enable Safety Checker",
-            "default": true
-          },
-          "image_urls": {
-            "examples": [
-              [
-                "https://storage.googleapis.com/falserverless/example_outputs/flux-2-flash-edit-input.png"
-              ]
-            ],
-            "description": "The URLs of the images for editing. A maximum of 4 images are allowed, if more are provided, only the first 4 will be used.",
-            "items": {
-              "type": "string"
-            },
-            "title": "Image URLs",
-            "type": "array"
-          },
-          "guidance_scale": {
-            "type": "number",
-            "description": "Guidance Scale is a measure of how close you want the model to stick to your prompt when looking for a related image to show you.",
-            "maximum": 20,
-            "minimum": 0,
-            "title": "Guidance Scale",
-            "default": 2.5
-          },
-          "enable_prompt_expansion": {
-            "type": "boolean",
-            "description": "If set to true, the prompt will be expanded for better results.",
-            "title": "Enable Prompt Expansion",
-            "default": false
-          },
           "output_format": {
+            "title": "Output Format",
             "type": "string",
             "description": "The format of the generated image.",
-            "title": "Output Format",
             "enum": [
               "jpeg",
               "png",
@@ -129,22 +101,20 @@
             ],
             "default": "png"
           },
-          "num_images": {
-            "type": "integer",
-            "description": "The number of images to generate.",
-            "maximum": 4,
-            "minimum": 1,
-            "title": "Number of Images",
-            "default": 1
+          "enable_safety_checker": {
+            "title": "Enable Safety Checker",
+            "type": "boolean",
+            "description": "If set to true, the safety checker will be enabled. Disabling it requires account authorization; unauthorized requests are always checked, and images flagged as unsafe are returned as black images.",
+            "default": true
           },
           "image_size": {
-            "description": "The size of the image to generate. The width and height must be between 512 and 2048 pixels.",
             "title": "Image Size",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ImageSize"
               },
               {
+                "type": "string",
                 "enum": [
                   "square_hd",
                   "square",
@@ -152,17 +122,65 @@
                   "portrait_16_9",
                   "landscape_4_3",
                   "landscape_16_9"
-                ],
-                "type": "string"
+                ]
               },
               {
                 "type": "null"
               }
             ],
+            "description": "The size of the image to generate. The width and height must be between 512 and 2048 pixels.",
             "default": "square_hd"
           },
+          "sync_mode": {
+            "title": "Sync Mode",
+            "type": "boolean",
+            "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history.",
+            "default": false
+          },
+          "image_urls": {
+            "title": "Image URLs",
+            "type": "array",
+            "description": "The URLs of the images for editing. A maximum of 4 images are allowed, if more are provided, only the first 4 will be used.",
+            "examples": [
+              [
+                "https://storage.googleapis.com/falserverless/example_outputs/flux-2-flash-edit-input.png"
+              ]
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "num_images": {
+            "title": "Number of Images",
+            "type": "integer",
+            "description": "The number of images to generate.",
+            "default": 1,
+            "maximum": 4,
+            "minimum": 1
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string",
+            "description": "The prompt to edit the image.",
+            "examples": [
+              "Remove the meat from the hamburger"
+            ]
+          },
+          "guidance_scale": {
+            "title": "Guidance Scale",
+            "type": "number",
+            "description": "Guidance Scale is a measure of how close you want the model to stick to your prompt when looking for a related image to show you.",
+            "default": 2.5,
+            "maximum": 20,
+            "minimum": 0
+          },
+          "enable_prompt_expansion": {
+            "title": "Enable Prompt Expansion",
+            "type": "boolean",
+            "description": "If set to true, the prompt will be expanded for better results.",
+            "default": false
+          },
           "seed": {
-            "description": "The seed to use for the generation. If not provided, a random seed will be used.",
             "title": "Seed",
             "anyOf": [
               {
@@ -171,30 +189,21 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "prompt": {
-            "examples": [
-              "Remove the meat from the hamburger"
             ],
-            "description": "The prompt to edit the image.",
-            "title": "Prompt",
-            "type": "string"
-          },
-          "sync_mode": {
-            "type": "boolean",
-            "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history.",
-            "title": "Sync Mode",
-            "default": false
+            "description": "The seed to use for the generation. If not provided, a random seed will be used."
           }
-        },
-        "required": [
-          "prompt",
-          "image_urls"
-        ],
-        "type": "object"
+        }
       },
       "Flux2FlashEditOutput": {
+        "title": "Flux2FlashEditImageOutput",
+        "type": "object",
+        "required": [
+          "images",
+          "timings",
+          "seed",
+          "has_nsfw_concepts",
+          "prompt"
+        ],
         "x-fal-order-properties": [
           "images",
           "timings",
@@ -203,25 +212,15 @@
           "prompt"
         ],
         "properties": {
-          "seed": {
-            "title": "Seed",
-            "type": "integer",
-            "description": "\n            Seed of the generated Image. It will be the same value of the one passed in the\n            input or the randomly generated that was used in case none was passed.\n        "
-          },
           "prompt": {
             "title": "Prompt",
             "type": "string",
             "description": "The prompt used for generating the image."
           },
-          "has_nsfw_concepts": {
-            "title": "Has Nsfw Concepts",
-            "items": {
-              "type": "boolean"
-            },
-            "type": "array",
-            "description": "Whether the generated images contain NSFW concepts."
-          },
           "images": {
+            "title": "Images",
+            "type": "array",
+            "description": "The edited images",
             "examples": [
               [
                 {
@@ -231,56 +230,62 @@
             ],
             "items": {
               "$ref": "#/components/schemas/ImageFile"
-            },
-            "title": "Images",
-            "type": "array",
-            "description": "The edited images"
+            }
           },
           "timings": {
+            "title": "Timings",
+            "type": "object",
             "additionalProperties": {
               "type": "number"
-            },
-            "type": "object",
-            "title": "Timings"
+            }
+          },
+          "has_nsfw_concepts": {
+            "title": "Has Nsfw Concepts",
+            "type": "array",
+            "description": "Whether the generated images contain NSFW concepts.",
+            "items": {
+              "type": "boolean"
+            }
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer",
+            "description": "\n            Seed of the generated Image. It will be the same value of the one passed in the\n            input or the randomly generated that was used in case none was passed.\n        "
           }
-        },
-        "required": [
-          "images",
-          "timings",
-          "seed",
-          "has_nsfw_concepts",
-          "prompt"
-        ],
-        "type": "object",
-        "title": "Flux2FlashEditImageOutput"
+        }
       },
       "ImageSize": {
+        "title": "ImageSize",
+        "type": "object",
         "x-fal-order-properties": [
           "width",
           "height"
         ],
         "properties": {
-          "width": {
-            "default": 512,
-            "maximum": 14142,
-            "title": "Width",
-            "exclusiveMinimum": 0,
-            "type": "integer",
-            "description": "The width of the generated image."
-          },
           "height": {
+            "title": "Height",
+            "type": "integer",
+            "description": "The height of the generated image.",
             "default": 512,
             "maximum": 14142,
-            "title": "Height",
-            "exclusiveMinimum": 0,
+            "exclusiveMinimum": 0
+          },
+          "width": {
+            "title": "Width",
             "type": "integer",
-            "description": "The height of the generated image."
+            "description": "The width of the generated image.",
+            "default": 512,
+            "maximum": 14142,
+            "exclusiveMinimum": 0
           }
-        },
-        "type": "object",
-        "title": "ImageSize"
+        }
       },
       "ImageFile": {
+        "title": "ImageFile",
+        "type": "object",
+        "required": [
+          "url"
+        ],
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -302,6 +307,21 @@
             ],
             "description": "The height of the image"
           },
+          "file_name": {
+            "title": "File Name",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ]
+          },
           "width": {
             "title": "Width",
             "anyOf": [
@@ -315,9 +335,6 @@
             "description": "The width of the image"
           },
           "content_type": {
-            "examples": [
-              "image/png"
-            ],
             "title": "Content Type",
             "anyOf": [
               {
@@ -327,12 +344,17 @@
                 "type": "null"
               }
             ],
-            "description": "The mime type of the file."
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
+            ]
+          },
+          "url": {
+            "title": "Url",
+            "type": "string",
+            "description": "The URL where the file can be downloaded from."
           },
           "file_size": {
-            "examples": [
-              4404019
-            ],
             "title": "File Size",
             "anyOf": [
               {
@@ -342,34 +364,12 @@
                 "type": "null"
               }
             ],
-            "description": "The size of the file in bytes."
-          },
-          "file_name": {
+            "description": "The size of the file in bytes.",
             "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "title": "File Name",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The name of the file. It will be auto-generated if not provided."
-          },
-          "url": {
-            "title": "Url",
-            "type": "string",
-            "description": "The URL where the file can be downloaded from."
+              4404019
+            ]
           }
-        },
-        "required": [
-          "url"
-        ],
-        "type": "object",
-        "title": "ImageFile"
+        }
       }
     }
   },

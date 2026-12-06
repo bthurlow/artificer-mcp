@@ -71,6 +71,10 @@
         ]
       },
       "Flux2Input": {
+        "required": [
+          "prompt"
+        ],
+        "title": "Flux2TextToImageInput",
         "x-fal-order-properties": [
           "prompt",
           "guidance_scale",
@@ -84,29 +88,25 @@
           "enable_safety_checker",
           "output_format"
         ],
+        "type": "object",
         "properties": {
-          "seed": {
-            "title": "Seed",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The seed to use for the generation. If not provided, a random seed will be used."
+          "num_inference_steps": {
+            "maximum": 50,
+            "description": "The number of inference steps to perform.",
+            "default": 28,
+            "minimum": 4,
+            "type": "integer",
+            "title": "Number of Inference Steps"
           },
-          "prompt": {
-            "examples": [
-              "Dutch angle close-up of a survivor in post-apocalyptic setting, dust-covered face, dramatic harsh sunlight creating deep shadows, happy expression, desaturated dystopian color palette, gritty realism"
-            ],
-            "title": "Prompt",
-            "type": "string",
-            "description": "The prompt to generate an image from."
+          "sync_mode": {
+            "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history.",
+            "default": false,
+            "type": "boolean",
+            "title": "Sync Mode"
           },
           "image_size": {
-            "title": "Image Size",
+            "description": "The size of the image to generate. The width and height must be between 512 and 2048 pixels.",
+            "default": "landscape_4_3",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ImageSize"
@@ -123,84 +123,92 @@
                 "type": "string"
               }
             ],
-            "default": "landscape_4_3",
-            "description": "The size of the image to generate. The width and height must be between 512 and 2048 pixels."
+            "title": "Image Size"
           },
-          "sync_mode": {
-            "default": false,
-            "title": "Sync Mode",
-            "type": "boolean",
-            "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history."
+          "num_images": {
+            "maximum": 4,
+            "description": "The number of images to generate.",
+            "default": 1,
+            "minimum": 1,
+            "type": "integer",
+            "title": "Number of Images"
           },
-          "guidance_scale": {
-            "default": 2.5,
-            "maximum": 20,
-            "title": "Guidance Scale",
-            "minimum": 0,
-            "type": "number",
-            "description": "Guidance Scale is a measure of how close you want the model to stick to your prompt when looking for a related image to show you."
+          "seed": {
+            "description": "The seed to use for the generation. If not provided, a random seed will be used.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "prompt": {
+            "description": "The prompt to generate an image from.",
+            "examples": [
+              "Dutch angle close-up of a survivor in post-apocalyptic setting, dust-covered face, dramatic harsh sunlight creating deep shadows, happy expression, desaturated dystopian color palette, gritty realism"
+            ],
+            "title": "Prompt",
+            "type": "string"
           },
           "output_format": {
+            "description": "The format of the generated image.",
             "enum": [
               "jpeg",
               "png",
               "webp"
             ],
             "default": "png",
-            "title": "Output Format",
             "type": "string",
-            "description": "The format of the generated image."
+            "title": "Output Format"
           },
-          "num_inference_steps": {
-            "default": 28,
-            "maximum": 50,
-            "title": "Number of Inference Steps",
-            "minimum": 4,
-            "type": "integer",
-            "description": "The number of inference steps to perform."
-          },
-          "num_images": {
-            "default": 1,
-            "maximum": 4,
-            "title": "Number of Images",
-            "minimum": 1,
-            "type": "integer",
-            "description": "The number of images to generate."
+          "enable_safety_checker": {
+            "description": "If set to true, the safety checker will be enabled. Disabling it requires account authorization; unauthorized requests are always checked, and images flagged as unsafe are returned as black images.",
+            "default": true,
+            "type": "boolean",
+            "title": "Enable Safety Checker"
           },
           "acceleration": {
+            "description": "The acceleration level to use for the image generation.",
             "enum": [
               "none",
               "regular",
               "high"
             ],
+            "default": "regular",
             "examples": [
               "regular"
             ],
-            "default": "regular",
-            "title": "Acceleration",
             "type": "string",
-            "description": "The acceleration level to use for the image generation."
+            "title": "Acceleration"
+          },
+          "guidance_scale": {
+            "maximum": 20,
+            "description": "Guidance Scale is a measure of how close you want the model to stick to your prompt when looking for a related image to show you.",
+            "default": 2.5,
+            "minimum": 0,
+            "type": "number",
+            "title": "Guidance Scale"
           },
           "enable_prompt_expansion": {
+            "description": "If set to true, the prompt will be expanded for better results.",
             "default": false,
-            "title": "Enable Prompt Expansion",
             "type": "boolean",
-            "description": "If set to true, the prompt will be expanded for better results."
-          },
-          "enable_safety_checker": {
-            "default": true,
-            "title": "Enable Safety Checker",
-            "type": "boolean",
-            "description": "If set to true, the safety checker will be enabled. Disabling it requires account authorization; unauthorized requests are always checked, and images flagged as unsafe are returned as black images."
+            "title": "Enable Prompt Expansion"
           }
-        },
-        "required": [
-          "prompt"
-        ],
-        "type": "object",
-        "title": "Flux2TextToImageInput"
+        }
       },
       "Flux2Output": {
+        "required": [
+          "images",
+          "timings",
+          "seed",
+          "has_nsfw_concepts",
+          "prompt"
+        ],
+        "title": "Flux2T2IOutput",
         "x-fal-order-properties": [
           "images",
           "timings",
@@ -208,39 +216,25 @@
           "has_nsfw_concepts",
           "prompt"
         ],
+        "type": "object",
         "properties": {
           "seed": {
-            "title": "Seed",
+            "description": "\n            Seed of the generated Image. It will be the same value of the one passed in the\n            input or the randomly generated that was used in case none was passed.\n        ",
             "type": "integer",
-            "description": "\n            Seed of the generated Image. It will be the same value of the one passed in the\n            input or the randomly generated that was used in case none was passed.\n        "
+            "title": "Seed"
           },
           "prompt": {
-            "title": "Prompt",
+            "description": "The prompt used for generating the image.",
             "type": "string",
-            "description": "The prompt used for generating the image."
+            "title": "Prompt"
           },
           "has_nsfw_concepts": {
-            "title": "Has Nsfw Concepts",
             "items": {
               "type": "boolean"
             },
+            "description": "Whether the generated images contain NSFW concepts.",
             "type": "array",
-            "description": "Whether the generated images contain NSFW concepts."
-          },
-          "images": {
-            "examples": [
-              [
-                {
-                  "url": "https://storage.googleapis.com/falserverless/example_outputs/flux2_dev_t2i_output.png"
-                }
-              ]
-            ],
-            "items": {
-              "$ref": "#/components/schemas/ImageFile"
-            },
-            "title": "Images",
-            "type": "array",
-            "description": "The generated images"
+            "title": "Has Nsfw Concepts"
           },
           "timings": {
             "additionalProperties": {
@@ -248,45 +242,55 @@
             },
             "type": "object",
             "title": "Timings"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/ImageFile"
+            },
+            "description": "The generated images",
+            "examples": [
+              [
+                {
+                  "url": "https://storage.googleapis.com/falserverless/example_outputs/flux2_dev_t2i_output.png"
+                }
+              ]
+            ],
+            "type": "array",
+            "title": "Images"
           }
-        },
-        "required": [
-          "images",
-          "timings",
-          "seed",
-          "has_nsfw_concepts",
-          "prompt"
-        ],
-        "type": "object",
-        "title": "Flux2T2IOutput"
+        }
       },
       "ImageSize": {
+        "title": "ImageSize",
         "x-fal-order-properties": [
           "width",
           "height"
         ],
-        "properties": {
-          "width": {
-            "default": 512,
-            "maximum": 14142,
-            "title": "Width",
-            "exclusiveMinimum": 0,
-            "type": "integer",
-            "description": "The width of the generated image."
-          },
-          "height": {
-            "default": 512,
-            "maximum": 14142,
-            "title": "Height",
-            "exclusiveMinimum": 0,
-            "type": "integer",
-            "description": "The height of the generated image."
-          }
-        },
         "type": "object",
-        "title": "ImageSize"
+        "properties": {
+          "height": {
+            "maximum": 14142,
+            "description": "The height of the generated image.",
+            "default": 512,
+            "exclusiveMinimum": 0,
+            "type": "integer",
+            "title": "Height"
+          },
+          "width": {
+            "maximum": 14142,
+            "description": "The width of the generated image.",
+            "default": 512,
+            "exclusiveMinimum": 0,
+            "type": "integer",
+            "title": "Width"
+          }
+        }
       },
       "ImageFile": {
+        "required": [
+          "url"
+        ],
+        "title": "ImageFile",
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -295,51 +299,13 @@
           "width",
           "height"
         ],
+        "type": "object",
         "properties": {
-          "height": {
-            "title": "Height",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The height of the image"
-          },
-          "width": {
-            "title": "Width",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The width of the image"
-          },
-          "content_type": {
-            "examples": [
-              "image/png"
-            ],
-            "title": "Content Type",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The mime type of the file."
-          },
           "file_size": {
+            "description": "The size of the file in bytes.",
             "examples": [
               4404019
             ],
-            "title": "File Size",
             "anyOf": [
               {
                 "type": "integer"
@@ -348,13 +314,18 @@
                 "type": "null"
               }
             ],
-            "description": "The size of the file in bytes."
+            "title": "File Size"
           },
-          "file_name": {
+          "url": {
+            "description": "The URL where the file can be downloaded from.",
+            "type": "string",
+            "title": "Url"
+          },
+          "content_type": {
+            "description": "The mime type of the file.",
             "examples": [
-              "z9RV14K95DvU.png"
+              "image/png"
             ],
-            "title": "File Name",
             "anyOf": [
               {
                 "type": "string"
@@ -363,19 +334,48 @@
                 "type": "null"
               }
             ],
-            "description": "The name of the file. It will be auto-generated if not provided."
+            "title": "Content Type"
           },
-          "url": {
-            "title": "Url",
-            "type": "string",
-            "description": "The URL where the file can be downloaded from."
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
+          },
+          "height": {
+            "description": "The height of the image",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "width": {
+            "description": "The width of the image",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
           }
-        },
-        "required": [
-          "url"
-        ],
-        "type": "object",
-        "title": "ImageFile"
+        }
       }
     }
   },

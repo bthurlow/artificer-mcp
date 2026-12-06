@@ -71,6 +71,11 @@
         ]
       },
       "Flux2Klein9bInput": {
+        "title": "Klein9BDistilledInput",
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
         "x-fal-order-properties": [
           "prompt",
           "seed",
@@ -81,52 +86,46 @@
           "enable_safety_checker",
           "output_format"
         ],
-        "title": "Klein9BDistilledInput",
-        "required": [
-          "prompt"
-        ],
-        "type": "object",
         "properties": {
-          "sync_mode": {
-            "description": "If `True`, the media will be returned as a data URI. Output is not stored when this is True.",
-            "title": "Sync Mode",
-            "type": "boolean",
-            "default": false
+          "num_inference_steps": {
+            "title": "Number of Inference Steps",
+            "type": "integer",
+            "default": 4,
+            "description": "The number of inference steps to perform.",
+            "maximum": 8,
+            "minimum": 4
           },
           "output_format": {
-            "description": "The format of the generated image.",
             "title": "Output Format",
             "type": "string",
+            "default": "png",
             "enum": [
               "jpeg",
               "png",
               "webp"
             ],
-            "default": "png"
+            "description": "The format of the generated image."
           },
-          "prompt": {
-            "examples": [
-              "A bright, surreal scene on a vast white salt flat under a clear blue sky, featuring two fluffy white alpacas standing in the foreground. Behind them sits a sleek white supercar with its scissor doors open, creating a dramatic futuristic silhouette. The sunlight is strong and crisp, casting sharp shadows on the ground and giving the image a clean, high-contrast cinematic look. Minimalist composition, playful luxury vibe, ultra sharp detail, wide-angle perspective, high resolution."
-            ],
-            "title": "Prompt",
-            "type": "string",
-            "description": "The prompt to generate an image from."
+          "enable_safety_checker": {
+            "title": "Enable Safety Checker",
+            "type": "boolean",
+            "default": true,
+            "description": "If set to true, the safety checker will be enabled. Disabling it requires account authorization; unauthorized requests are always checked, and images flagged as unsafe are returned as black images."
           },
-          "num_inference_steps": {
-            "minimum": 4,
-            "description": "The number of inference steps to perform.",
-            "title": "Number of Inference Steps",
-            "type": "integer",
-            "maximum": 8,
-            "default": 4
+          "sync_mode": {
+            "title": "Sync Mode",
+            "type": "boolean",
+            "default": false,
+            "description": "If `True`, the media will be returned as a data URI. Output is not stored when this is True."
           },
           "image_size": {
-            "description": "The size of the image to generate.",
+            "title": "Image Size",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ImageSize"
               },
               {
+                "type": "string",
                 "enum": [
                   "square_hd",
                   "square",
@@ -134,22 +133,30 @@
                   "portrait_16_9",
                   "landscape_4_3",
                   "landscape_16_9"
-                ],
-                "type": "string"
+                ]
               }
             ],
-            "title": "Image Size",
-            "default": "landscape_4_3"
+            "default": "landscape_4_3",
+            "description": "The size of the image to generate."
           },
           "num_images": {
-            "minimum": 1,
-            "description": "The number of images to generate.",
             "title": "Number of Images",
             "type": "integer",
+            "default": 1,
+            "description": "The number of images to generate.",
             "maximum": 4,
-            "default": 1
+            "minimum": 1
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string",
+            "description": "The prompt to generate an image from.",
+            "examples": [
+              "A bright, surreal scene on a vast white salt flat under a clear blue sky, featuring two fluffy white alpacas standing in the foreground. Behind them sits a sleek white supercar with its scissor doors open, creating a dramatic futuristic silhouette. The sunlight is strong and crisp, casting sharp shadows on the ground and giving the image a clean, high-contrast cinematic look. Minimalist composition, playful luxury vibe, ultra sharp detail, wide-angle perspective, high resolution."
+            ]
           },
           "seed": {
+            "title": "Seed",
             "anyOf": [
               {
                 "type": "integer"
@@ -158,26 +165,13 @@
                 "type": "null"
               }
             ],
-            "title": "Seed",
             "description": "The seed to use for the generation. If not provided, a random seed will be used."
-          },
-          "enable_safety_checker": {
-            "description": "If set to true, the safety checker will be enabled. Disabling it requires account authorization; unauthorized requests are always checked, and images flagged as unsafe are returned as black images.",
-            "title": "Enable Safety Checker",
-            "type": "boolean",
-            "default": true
           }
         }
       },
       "Flux2Klein9bOutput": {
-        "x-fal-order-properties": [
-          "images",
-          "timings",
-          "seed",
-          "has_nsfw_concepts",
-          "prompt"
-        ],
         "title": "Klein9BDistilledT2IOutput",
+        "type": "object",
         "required": [
           "images",
           "timings",
@@ -185,34 +179,23 @@
           "has_nsfw_concepts",
           "prompt"
         ],
-        "type": "object",
+        "x-fal-order-properties": [
+          "images",
+          "timings",
+          "seed",
+          "has_nsfw_concepts",
+          "prompt"
+        ],
         "properties": {
-          "has_nsfw_concepts": {
-            "title": "Has Nsfw Concepts",
-            "type": "array",
-            "items": {
-              "type": "boolean"
-            },
-            "description": "Whether the generated images contain NSFW concepts."
-          },
-          "prompt": {
-            "title": "Prompt",
-            "type": "string",
-            "description": "The prompt used for generating the image."
-          },
-          "timings": {
-            "additionalProperties": {
-              "type": "number"
-            },
-            "title": "Timings",
-            "type": "object"
-          },
           "seed": {
             "title": "Seed",
             "type": "integer",
             "description": "\n            Seed of the generated Image. It will be the same value of the one passed in the\n            input or the randomly generated that was used in case none was passed.\n        "
           },
           "images": {
+            "title": "Images",
+            "type": "array",
+            "description": "The generated images",
             "examples": [
               [
                 {
@@ -220,42 +203,64 @@
                 }
               ]
             ],
-            "title": "Images",
-            "type": "array",
             "items": {
               "$ref": "#/components/schemas/ImageFile"
-            },
-            "description": "The generated images"
+            }
+          },
+          "timings": {
+            "title": "Timings",
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "has_nsfw_concepts": {
+            "title": "Has Nsfw Concepts",
+            "type": "array",
+            "description": "Whether the generated images contain NSFW concepts.",
+            "items": {
+              "type": "boolean"
+            }
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string",
+            "description": "The prompt used for generating the image."
           }
         }
       },
       "ImageSize": {
+        "title": "ImageSize",
+        "type": "object",
         "x-fal-order-properties": [
           "width",
           "height"
         ],
         "properties": {
-          "width": {
-            "default": 512,
-            "maximum": 14142,
-            "title": "Width",
-            "exclusiveMinimum": 0,
-            "type": "integer",
-            "description": "The width of the generated image."
-          },
           "height": {
-            "default": 512,
-            "maximum": 14142,
             "title": "Height",
-            "exclusiveMinimum": 0,
             "type": "integer",
-            "description": "The height of the generated image."
+            "default": 512,
+            "description": "The height of the generated image.",
+            "maximum": 14142,
+            "exclusiveMinimum": 0
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer",
+            "default": 512,
+            "description": "The width of the generated image.",
+            "maximum": 14142,
+            "exclusiveMinimum": 0
           }
-        },
-        "type": "object",
-        "title": "ImageSize"
+        }
       },
       "ImageFile": {
+        "title": "ImageFile",
+        "type": "object",
+        "required": [
+          "url"
+        ],
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -265,17 +270,35 @@
           "height"
         ],
         "properties": {
-          "height": {
-            "title": "Height",
+          "content_type": {
+            "title": "Content Type",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The height of the image"
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
+            ]
+          },
+          "file_name": {
+            "title": "File Name",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ]
           },
           "width": {
             "title": "Width",
@@ -289,25 +312,24 @@
             ],
             "description": "The width of the image"
           },
-          "content_type": {
-            "examples": [
-              "image/png"
-            ],
-            "title": "Content Type",
+          "height": {
+            "title": "Height",
             "anyOf": [
               {
-                "type": "string"
+                "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The mime type of the file."
+            "description": "The height of the image"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string",
+            "description": "The URL where the file can be downloaded from."
           },
           "file_size": {
-            "examples": [
-              4404019
-            ],
             "title": "File Size",
             "anyOf": [
               {
@@ -317,34 +339,12 @@
                 "type": "null"
               }
             ],
-            "description": "The size of the file in bytes."
-          },
-          "file_name": {
+            "description": "The size of the file in bytes.",
             "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "title": "File Name",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The name of the file. It will be auto-generated if not provided."
-          },
-          "url": {
-            "title": "Url",
-            "type": "string",
-            "description": "The URL where the file can be downloaded from."
+              4404019
+            ]
           }
-        },
-        "required": [
-          "url"
-        ],
-        "type": "object",
-        "title": "ImageFile"
+        }
       }
     }
   },

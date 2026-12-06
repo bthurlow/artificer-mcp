@@ -71,6 +71,10 @@
         ]
       },
       "CodeformerInput": {
+        "required": [
+          "image_url"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "image_url",
           "fidelity",
@@ -81,45 +85,21 @@
           "seed"
         ],
         "title": "CodeformerInput",
-        "required": [
-          "image_url"
-        ],
-        "type": "object",
         "properties": {
-          "image_url": {
-            "examples": [
-              "https://storage.googleapis.com/falserverless/model_tests/codeformer/codeformer_poor_1.jpeg"
-            ],
-            "title": "Image Url",
-            "type": "string",
-            "description": "URL of image to be used for relighting"
-          },
-          "upscale_factor": {
-            "default": 2,
-            "description": "Upscaling factor",
-            "title": "Upscale Factor",
-            "type": "number",
-            "minimum": 1
-          },
-          "aligned": {
-            "description": "Should faces etc should be aligned.",
-            "title": "Aligned",
-            "type": "boolean",
-            "default": false
+          "fidelity": {
+            "description": "Weight of the fidelity factor.",
+            "default": 0.5,
+            "title": "Fidelity",
+            "type": "number"
           },
           "face_upscale": {
             "description": "Should faces be upscaled",
+            "default": true,
             "title": "Face Upscale",
-            "type": "boolean",
-            "default": true
-          },
-          "only_center_face": {
-            "description": "Should only center face be restored",
-            "title": "Only Center Face",
-            "type": "boolean",
-            "default": false
+            "type": "boolean"
           },
           "seed": {
+            "description": "Random seed for reproducible generation.",
             "anyOf": [
               {
                 "type": "integer"
@@ -128,51 +108,76 @@
                 "type": "null"
               }
             ],
-            "title": "Seed",
-            "description": "Random seed for reproducible generation."
+            "title": "Seed"
           },
-          "fidelity": {
-            "description": "Weight of the fidelity factor.",
-            "title": "Fidelity",
-            "type": "number",
-            "default": 0.5
+          "upscale_factor": {
+            "description": "Upscaling factor",
+            "minimum": 1,
+            "default": 2,
+            "title": "Upscale Factor",
+            "type": "number"
+          },
+          "aligned": {
+            "description": "Should faces etc should be aligned.",
+            "default": false,
+            "title": "Aligned",
+            "type": "boolean"
+          },
+          "image_url": {
+            "description": "URL of image to be used for relighting",
+            "examples": [
+              "https://storage.googleapis.com/falserverless/model_tests/codeformer/codeformer_poor_1.jpeg"
+            ],
+            "title": "Image Url",
+            "type": "string"
+          },
+          "only_center_face": {
+            "description": "Should only center face be restored",
+            "default": false,
+            "title": "Only Center Face",
+            "type": "boolean"
           }
         }
       },
       "CodeformerOutput": {
-        "x-fal-order-properties": [
-          "image",
-          "seed"
-        ],
-        "title": "ConformerOutput",
         "required": [
           "image",
           "seed"
         ],
         "type": "object",
+        "x-fal-order-properties": [
+          "image",
+          "seed"
+        ],
+        "title": "ConformerOutput",
         "properties": {
           "seed": {
+            "description": "\n            Seed of the generated Image. It will be the same value of the one passed in the\n            input or the randomly generated that was used in case none was passed.\n        ",
             "title": "Seed",
-            "type": "integer",
-            "description": "\n            Seed of the generated Image. It will be the same value of the one passed in the\n            input or the randomly generated that was used in case none was passed.\n        "
+            "type": "integer"
           },
           "image": {
+            "$ref": "#/components/schemas/Image",
+            "description": "The generated image file info.",
             "examples": [
               {
-                "file_size": 423052,
                 "width": 512,
-                "file_name": "36d3ca4791a647678b2ff01a35c87f5a.png",
-                "height": 512,
+                "url": "https://storage.googleapis.com/falserverless/model_tests/codeformer/codeformer_restored_1.jpeg",
                 "content_type": "image/png",
-                "url": "https://storage.googleapis.com/falserverless/model_tests/codeformer/codeformer_restored_1.jpeg"
+                "height": 512,
+                "file_name": "36d3ca4791a647678b2ff01a35c87f5a.png",
+                "file_size": 423052
               }
-            ],
-            "$ref": "#/components/schemas/Image",
-            "description": "The generated image file info."
+            ]
           }
         }
       },
       "Image": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "description": "Represents an image file.",
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -181,17 +186,28 @@
           "width",
           "height"
         ],
-        "required": [
-          "url"
-        ],
         "title": "Image",
-        "type": "object",
         "properties": {
+          "width": {
+            "description": "The width of the image in pixels.",
+            "examples": [
+              1024
+            ],
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          },
           "file_size": {
+            "description": "The size of the file in bytes.",
             "examples": [
               4404019
             ],
-            "title": "File Size",
             "anyOf": [
               {
                 "type": "integer"
@@ -200,58 +216,13 @@
                 "type": "null"
               }
             ],
-            "description": "The size of the file in bytes."
-          },
-          "width": {
-            "examples": [
-              1024
-            ],
-            "title": "Width",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The width of the image in pixels."
-          },
-          "file_name": {
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "title": "File Name",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The name of the file. It will be auto-generated if not provided."
-          },
-          "height": {
-            "examples": [
-              1024
-            ],
-            "title": "Height",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The height of the image in pixels."
+            "title": "File Size"
           },
           "content_type": {
+            "description": "The mime type of the file.",
             "examples": [
               "image/png"
             ],
-            "title": "Content Type",
             "anyOf": [
               {
                 "type": "string"
@@ -260,15 +231,44 @@
                 "type": "null"
               }
             ],
-            "description": "The mime type of the file."
+            "title": "Content Type"
+          },
+          "height": {
+            "description": "The height of the image in pixels.",
+            "examples": [
+              1024
+            ],
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
           },
           "url": {
+            "description": "The URL where the file can be downloaded from.",
             "title": "Url",
-            "type": "string",
-            "description": "The URL where the file can be downloaded from."
+            "type": "string"
           }
-        },
-        "description": "Represents an image file."
+        }
       }
     }
   },

@@ -71,61 +71,58 @@
         ]
       },
       "H3MaxLipSyncImageToVideoInput": {
-        "title": "MaxLipSyncImageInput",
         "properties": {
-          "enable_safety_checker": {
-            "title": "Enable Safety Checker",
-            "description": "Enable content safety checks.",
-            "default": true,
-            "type": "boolean"
-          },
           "seed": {
+            "description": "Random seed; selected randomly if omitted.",
+            "title": "Seed",
             "anyOf": [
               {
-                "minimum": 0,
                 "maximum": 2147483647,
+                "minimum": 0,
                 "type": "integer"
               },
               {
                 "type": "null"
               }
-            ],
-            "description": "Random seed; selected randomly if omitted.",
-            "title": "Seed"
+            ]
+          },
+          "enable_transcription": {
+            "description": "Transcribe the supplied audio to guide lip synchronization. Turn this off if the audio has a lot of non-word sound, such as music, singing, laughter or noise, which the transcript may turn into words that were never spoken.",
+            "default": true,
+            "title": "Enable Transcription",
+            "type": "boolean"
+          },
+          "audio_url": {
+            "description": "Audio to synchronize the mouth movements to, at least 5 seconds long. Supports up to 15 minutes. The output video matches the supplied audio duration.",
+            "title": "Audio Url",
+            "type": "string"
+          },
+          "image_url": {
+            "description": "Image to animate. The aspect ratio must be between 0.4 and 2.5.",
+            "title": "Image Url",
+            "type": "string"
           },
           "resolution": {
-            "title": "Resolution",
             "description": "Output resolution. Uses the supported aspect ratio nearest the image.",
+            "type": "string",
+            "default": "768P",
+            "title": "Resolution",
             "enum": [
               "480P",
               "768P",
               "1080P",
               "2K"
-            ],
-            "default": "768P",
-            "type": "string"
+            ]
           },
-          "audio_url": {
-            "title": "Audio Url",
-            "description": "Audio to synchronize the mouth movements to, at least 5 seconds long. Supports up to 15 minutes. The output video matches the supplied audio duration.",
-            "type": "string"
-          },
-          "enable_transcription": {
-            "title": "Enable Transcription",
-            "description": "Transcribe the supplied audio to guide lip synchronization. Turn this off if the audio has a lot of non-word sound, such as music, singing, laughter or noise, which the transcript may turn into words that were never spoken.",
+          "enable_safety_checker": {
+            "description": "Enable content safety checks.",
             "default": true,
+            "title": "Enable Safety Checker",
             "type": "boolean"
-          },
-          "image_url": {
-            "title": "Image Url",
-            "description": "Image to animate. The aspect ratio must be between 0.4 and 2.5.",
-            "type": "string"
           }
         },
-        "required": [
-          "image_url",
-          "audio_url"
-        ],
+        "type": "object",
+        "title": "MaxLipSyncImageInput",
         "x-fal-order-properties": [
           "image_url",
           "audio_url",
@@ -134,26 +131,21 @@
           "seed",
           "enable_safety_checker"
         ],
-        "type": "object"
+        "required": [
+          "image_url",
+          "audio_url"
+        ]
       },
       "H3MaxLipSyncImageToVideoOutput": {
-        "title": "LipSyncOutput",
         "properties": {
-          "video": {
-            "description": "Lip-synced video with the supplied soundtrack.",
-            "$ref": "#/components/schemas/File"
-          },
           "seed": {
-            "title": "Seed",
             "description": "Random seed used for generation.",
+            "title": "Seed",
             "type": "integer"
           },
-          "duration": {
-            "title": "Duration",
-            "description": "Output duration in seconds.",
-            "type": "number"
-          },
           "timings": {
+            "description": "Timing breakdown in seconds. 'inference' is the DiT denoising time on the GPU backend, summed over every window this request generated. Null on routes that do not report backend timings.",
+            "title": "Timings",
             "anyOf": [
               {
                 "additionalProperties": {
@@ -164,63 +156,42 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "Timing breakdown in seconds. 'inference' is the DiT denoising time on the GPU backend, summed over every window this request generated. Null on routes that do not report backend timings.",
-            "title": "Timings"
+            ]
+          },
+          "video": {
+            "description": "Lip-synced video with the supplied soundtrack.",
+            "$ref": "#/components/schemas/File"
+          },
+          "duration": {
+            "description": "Output duration in seconds.",
+            "title": "Duration",
+            "type": "number"
           }
         },
-        "required": [
-          "video",
-          "seed",
-          "duration"
-        ],
+        "type": "object",
+        "title": "LipSyncOutput",
         "x-fal-order-properties": [
           "video",
           "seed",
           "duration",
           "timings"
         ],
-        "type": "object"
+        "required": [
+          "video",
+          "seed",
+          "duration"
+        ]
       },
       "File": {
-        "title": "File",
         "properties": {
-          "content_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The mime type of the file.",
-            "examples": [
-              "image/png"
-            ],
-            "title": "Content Type"
-          },
-          "file_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "title": "File Name"
-          },
           "url": {
-            "title": "Url",
             "description": "The URL where the file can be downloaded from.",
+            "title": "Url",
             "type": "string"
           },
           "file_size": {
+            "description": "The size of the file in bytes.",
+            "title": "File Size",
             "anyOf": [
               {
                 "type": "integer"
@@ -229,23 +200,52 @@
                 "type": "null"
               }
             ],
-            "description": "The size of the file in bytes.",
             "examples": [
               4404019
+            ]
+          },
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "title": "File Name",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "File Size"
+            "examples": [
+              "z9RV14K95DvU.png"
+            ]
+          },
+          "content_type": {
+            "description": "The mime type of the file.",
+            "title": "Content Type",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "image/png"
+            ]
           }
         },
-        "required": [
-          "url"
-        ],
+        "type": "object",
+        "title": "File",
         "x-fal-order-properties": [
           "url",
           "content_type",
           "file_name",
           "file_size"
         ],
-        "type": "object"
+        "required": [
+          "url"
+        ]
       }
     }
   },

@@ -71,6 +71,7 @@
         ]
       },
       "KlingVideoO3ProTextToVideoInput": {
+        "type": "object",
         "x-fal-order-properties": [
           "enable_safety_checker",
           "prompt",
@@ -81,46 +82,64 @@
           "shot_type"
         ],
         "title": "O3ProTextToVideoInput",
-        "type": "object",
         "properties": {
-          "shot_type": {
-            "description": "The type of multi-shot video generation. 'intelligent' lets the model automatically determine shot structure.",
-            "title": "Shot Type",
-            "type": "string",
-            "enum": [
-              "customize",
-              "intelligent"
-            ],
-            "default": "customize"
+          "enable_safety_checker": {
+            "description": "Disabling safety checks requires account authorization; unauthorized requests are always checked.",
+            "default": true,
+            "title": "Enable Safety Checker",
+            "type": "boolean"
           },
-          "generate_audio": {
-            "description": "Whether to generate native audio for the video.",
-            "type": "boolean",
-            "title": "Generate Audio",
-            "default": false
-          },
-          "multi_prompt": {
+          "prompt": {
             "examples": [
-              null
+              "A mecha lands on the ground to save the city, and says \"I'm here\", in anime style"
             ],
-            "title": "Multi Prompt",
             "anyOf": [
               {
-                "items": {
-                  "$ref": "#/components/schemas/KlingV3MultiPromptElement"
-                },
-                "type": "array"
+                "maxLength": 2500,
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "List of prompts for multi-shot video generation."
+            "description": "Text prompt for video generation. Required unless multi_prompt is provided.",
+            "title": "Prompt"
+          },
+          "generate_audio": {
+            "default": false,
+            "description": "Whether to generate native audio for the video.",
+            "title": "Generate Audio",
+            "type": "boolean"
+          },
+          "shot_type": {
+            "description": "The type of multi-shot video generation. 'intelligent' lets the model automatically determine shot structure.",
+            "enum": [
+              "customize",
+              "intelligent"
+            ],
+            "default": "customize",
+            "title": "Shot Type",
+            "type": "string"
+          },
+          "multi_prompt": {
+            "examples": [
+              null
+            ],
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/KlingV3MultiPromptElement"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "List of prompts for multi-shot video generation.",
+            "title": "Multi Prompt"
           },
           "duration": {
-            "description": "Video duration in seconds (3-15s).",
-            "type": "string",
-            "title": "Duration",
             "enum": [
               "3",
               "4",
@@ -136,88 +155,67 @@
               "14",
               "15"
             ],
-            "default": "5"
-          },
-          "enable_safety_checker": {
-            "description": "Disabling safety checks requires account authorization; unauthorized requests are always checked.",
-            "title": "Enable Safety Checker",
-            "type": "boolean",
-            "default": true
+            "default": "5",
+            "description": "Video duration in seconds (3-15s).",
+            "title": "Duration",
+            "type": "string"
           },
           "aspect_ratio": {
             "description": "Aspect ratio of the generated video.",
-            "title": "Aspect Ratio",
-            "type": "string",
             "enum": [
               "16:9",
               "9:16",
               "1:1"
             ],
-            "default": "16:9"
-          },
-          "prompt": {
-            "examples": [
-              "A mecha lands on the ground to save the city, and says \"I'm here\", in anime style"
-            ],
-            "title": "Prompt",
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 2500
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Text prompt for video generation. Required unless multi_prompt is provided."
+            "default": "16:9",
+            "title": "Aspect Ratio",
+            "type": "string"
           }
         }
       },
       "KlingVideoO3ProTextToVideoOutput": {
+        "required": [
+          "video"
+        ],
+        "type": "object",
+        "description": "Output for O3 video generation endpoints.",
         "x-fal-order-properties": [
           "video"
         ],
         "title": "O3ProTextToVideoOutput",
-        "type": "object",
-        "required": [
-          "video"
-        ],
         "properties": {
           "video": {
+            "$ref": "#/components/schemas/File",
+            "description": "The generated video.",
             "examples": [
               {
-                "file_size": 13096952,
+                "url": "https://v3b.fal.media/files/b/0a8d04e2/idOb9V-Q9ujlggPSKqsfS_output.mp4",
                 "content_type": "video/mp4",
                 "file_name": "output.mp4",
-                "url": "https://v3b.fal.media/files/b/0a8d04e2/idOb9V-Q9ujlggPSKqsfS_output.mp4"
+                "file_size": 13096952
               }
-            ],
-            "$ref": "#/components/schemas/File",
-            "description": "The generated video."
+            ]
           }
-        },
-        "description": "Output for O3 video generation endpoints."
+        }
       },
       "KlingV3MultiPromptElement": {
+        "required": [
+          "prompt"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "prompt",
           "duration"
         ],
         "title": "KlingV3MultiPromptElement",
-        "type": "object",
-        "required": [
-          "prompt"
-        ],
         "properties": {
           "prompt": {
+            "description": "The prompt for this shot.",
             "title": "Prompt",
-            "type": "string",
-            "description": "The prompt for this shot."
+            "type": "string"
           },
           "duration": {
             "description": "The duration of this shot in seconds",
-            "title": "Duration",
-            "type": "string",
             "enum": [
               "1",
               "2",
@@ -235,11 +233,17 @@
               "14",
               "15"
             ],
-            "default": "5"
+            "default": "5",
+            "title": "Duration",
+            "type": "string"
           }
         }
       },
       "File": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -247,16 +251,47 @@
           "file_size"
         ],
         "title": "File",
-        "type": "object",
-        "required": [
-          "url"
-        ],
         "properties": {
+          "url": {
+            "description": "The URL where the file can be downloaded from.",
+            "title": "Url",
+            "type": "string"
+          },
+          "content_type": {
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
+            ],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          },
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
+          },
           "file_size": {
+            "description": "The size of the file in bytes.",
             "examples": [
               4404019
             ],
-            "title": "File Size",
             "anyOf": [
               {
                 "type": "integer"
@@ -265,42 +300,7 @@
                 "type": "null"
               }
             ],
-            "description": "The size of the file in bytes."
-          },
-          "content_type": {
-            "examples": [
-              "image/png"
-            ],
-            "title": "Content Type",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The mime type of the file."
-          },
-          "file_name": {
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "title": "File Name",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The name of the file. It will be auto-generated if not provided."
-          },
-          "url": {
-            "title": "Url",
-            "type": "string",
-            "description": "The URL where the file can be downloaded from."
+            "title": "File Size"
           }
         }
       }

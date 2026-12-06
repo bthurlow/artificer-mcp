@@ -72,6 +72,10 @@
       },
       "Ltx2322bTextToVideoLoraInput": {
         "title": "LTX23LoRATextToVideoInput",
+        "required": [
+          "loras",
+          "prompt"
+        ],
         "x-fal-order-properties": [
           "prompt",
           "num_frames",
@@ -107,125 +111,22 @@
           "distill_lora_second_pass_scale"
         ],
         "properties": {
-          "loras": {
-            "description": "The LoRAs to use for the generation.",
-            "items": {
-              "$ref": "#/components/schemas/LoRAInput"
-            },
-            "title": "LoRAs",
-            "type": "array"
-          },
-          "enable_prompt_expansion": {
-            "default": true,
-            "description": "Whether to enable prompt expansion.",
-            "title": "Enable Prompt Expansion",
-            "type": "boolean"
-          },
-          "video_rescaling_scale": {
-            "default": 0.7,
-            "description": "The rescaling scale for the video. Controls the ratio between classifier-free guidance and spatiotemporal guidance.",
-            "maximum": 1,
-            "minimum": 0,
-            "title": "Video Rescaling Scale",
-            "type": "number"
-          },
-          "audio_cfg_scale": {
-            "default": 7,
-            "description": "The Classifier-Free Guidance (CFG) scale for the audio. Higher values result in more consistent and focused audio content.",
-            "maximum": 20,
-            "minimum": 1,
-            "title": "Audio CFG Scale",
-            "type": "number"
-          },
-          "use_multiscale": {
-            "default": true,
-            "description": "Whether to use multi-scale generation. If True, the model will generate the video at a smaller scale first, then use the smaller video to guide the generation of a video at or above your requested size. This results in better coherence and details.",
-            "title": "Use Multi-Scale",
-            "type": "boolean"
-          },
-          "distill_lora_second_pass_scale": {
-            "default": 0.5,
-            "description": "The scale of the distill LoRA to use for the second and subsequent passes.",
-            "maximum": 1,
-            "minimum": 0,
-            "title": "Distill Lora Second Pass Scale",
-            "type": "number"
-          },
-          "camera_lora_scale": {
-            "default": 1,
-            "description": "The scale of the camera LoRA to use. This allows you to control the camera movement of the generated video more accurately than just prompting the model to move the camera.",
-            "maximum": 1,
-            "minimum": 0,
-            "title": "Camera LoRA Scale",
-            "type": "number"
-          },
-          "generate_audio": {
-            "default": true,
-            "description": "Whether to generate audio for the video.",
-            "title": "Generate Audio",
-            "type": "boolean"
-          },
           "prompt": {
+            "title": "Prompt",
+            "description": "The prompt to generate the video from.",
             "examples": [
               "A cowboy walking through a dusty town at high noon, camera following from behind, cinematic depth, realistic lighting, western mood, 4K film grain."
             ],
-            "description": "The prompt to generate the video from.",
-            "title": "Prompt",
             "type": "string"
           },
-          "video_cfg_scale": {
-            "default": 3,
-            "description": "The Classifier-Free Guidance (CFG) scale for the video. Higher values result in more consistent and focused video content.",
-            "maximum": 20,
-            "minimum": 1,
-            "title": "Video CFG Scale",
-            "type": "number"
-          },
-          "num_inference_steps": {
-            "default": 40,
-            "description": "The number of inference steps to use.",
-            "maximum": 50,
-            "minimum": 8,
-            "title": "Number of Inference Steps",
-            "type": "integer"
-          },
-          "camera_lora": {
-            "examples": [
-              "none"
-            ],
-            "description": "The camera LoRA to use. This allows you to control the camera movement of the generated video more accurately than just prompting the model to move the camera.",
-            "default": "none",
-            "enum": [
-              "dolly_in",
-              "dolly_out",
-              "dolly_left",
-              "dolly_right",
-              "jib_up",
-              "jib_down",
-              "static",
-              "none"
-            ],
-            "title": "Camera LoRA",
-            "type": "string"
-          },
-          "distill_lora_first_pass_scale": {
-            "default": 0.2,
-            "description": "The scale of the distill LoRA to use for the first pass. Set to 0 to disable.",
-            "maximum": 1,
-            "minimum": 0,
-            "title": "Distill Lora First Pass Scale",
-            "type": "number"
-          },
-          "audio_stg_scale": {
-            "default": 0,
-            "description": "The Spatiotemporal Guidance (STG) scale for the audio. Higher values result in more consistent and focused audio content.",
-            "maximum": 20,
-            "minimum": 0,
-            "title": "Audio STG Scale",
-            "type": "number"
+          "use_multiscale": {
+            "title": "Use Multi-Scale",
+            "description": "Whether to use multi-scale generation. If True, the model will generate the video at a smaller scale first, then use the smaller video to guide the generation of a video at or above your requested size. This results in better coherence and details.",
+            "default": true,
+            "type": "boolean"
           },
           "video_quality": {
-            "default": "high",
+            "title": "Video Quality",
             "description": "The quality of the generated video.",
             "enum": [
               "low",
@@ -233,18 +134,58 @@
               "high",
               "maximum"
             ],
-            "title": "Video Quality",
+            "default": "high",
             "type": "string"
           },
-          "enable_safety_checker": {
-            "default": true,
-            "description": "Whether to enable the safety checker.",
-            "title": "Enable Safety Checker",
-            "type": "boolean"
+          "seed": {
+            "description": "The seed for the random number generator.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "video_output_type": {
+            "title": "Video Output Type",
+            "description": "The output type of the generated video.",
+            "enum": [
+              "X264 (.mp4)",
+              "VP9 (.webm)",
+              "PRORES4444 (.mov)",
+              "GIF (.gif)"
+            ],
+            "default": "X264 (.mp4)",
+            "type": "string"
+          },
+          "gradient_estimation_gamma": {
+            "title": "Gradient Estimation Gamma",
+            "maximum": 10,
+            "description": "The gamma of gradient estimation during denoising. Set to 0 to disable.",
+            "minimum": 0,
+            "default": 2,
+            "type": "number"
+          },
+          "distill_lora_second_pass_scale": {
+            "title": "Distill Lora Second Pass Scale",
+            "maximum": 1,
+            "description": "The scale of the distill LoRA to use for the second and subsequent passes.",
+            "minimum": 0,
+            "default": 0.5,
+            "type": "number"
+          },
+          "negative_prompt": {
+            "title": "Negative Prompt",
+            "description": "The negative prompt to generate the video from.",
+            "default": "news broadcast, 3d animation, computer graphics, pc game, console game, video game, cartoon, childish, watermark, logo, text, on screen text, subtitles, titles, signature, slowmo, static",
+            "type": "string"
           },
           "video_size": {
             "description": "The size of the generated video.",
-            "title": "Video Size",
+            "default": "landscape_16_9",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ImageSize"
@@ -261,203 +202,291 @@
                 "type": "string"
               }
             ],
-            "default": "landscape_16_9"
+            "title": "Video Size"
+          },
+          "video_rescaling_scale": {
+            "title": "Video Rescaling Scale",
+            "maximum": 1,
+            "description": "The rescaling scale for the video. Controls the ratio between classifier-free guidance and spatiotemporal guidance.",
+            "minimum": 0,
+            "default": 0.7,
+            "type": "number"
+          },
+          "video_cfg_scale": {
+            "title": "Video CFG Scale",
+            "maximum": 20,
+            "description": "The Classifier-Free Guidance (CFG) scale for the video. Higher values result in more consistent and focused video content.",
+            "minimum": 1,
+            "default": 3,
+            "type": "number"
+          },
+          "video_stg_scale": {
+            "title": "Video STG Scale",
+            "maximum": 20,
+            "description": "The Spatiotemporal Guidance (STG) scale for the video. Higher values result in more consistent and focused video content.",
+            "minimum": 0,
+            "default": 0,
+            "type": "number"
+          },
+          "audio_modality_scale": {
+            "title": "Audio Modality Scale",
+            "maximum": 10,
+            "description": "The modality scale for the audio. Controls the ratio between video and audio modalities.",
+            "minimum": 0,
+            "default": 3,
+            "type": "number"
+          },
+          "video_modality_scale": {
+            "title": "Video Modality Scale",
+            "maximum": 10,
+            "description": "The modality scale for the video. Controls the ratio between video and audio modalities.",
+            "minimum": 0,
+            "default": 3,
+            "type": "number"
+          },
+          "num_frames": {
+            "title": "Number of Frames",
+            "maximum": 481,
+            "description": "The number of frames to generate.",
+            "minimum": 9,
+            "default": 121,
+            "type": "integer"
+          },
+          "camera_lora_scale": {
+            "title": "Camera LoRA Scale",
+            "maximum": 1,
+            "description": "The scale of the camera LoRA to use. This allows you to control the camera movement of the generated video more accurately than just prompting the model to move the camera.",
+            "minimum": 0,
+            "default": 1,
+            "type": "number"
+          },
+          "sync_mode": {
+            "title": "Sync Mode",
+            "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history.",
+            "default": false,
+            "type": "boolean"
+          },
+          "generate_audio": {
+            "title": "Generate Audio",
+            "description": "Whether to generate audio for the video.",
+            "default": true,
+            "type": "boolean"
+          },
+          "camera_lora": {
+            "title": "Camera LoRA",
+            "description": "The camera LoRA to use. This allows you to control the camera movement of the generated video more accurately than just prompting the model to move the camera.",
+            "enum": [
+              "dolly_in",
+              "dolly_out",
+              "dolly_left",
+              "dolly_right",
+              "jib_up",
+              "jib_down",
+              "static",
+              "none"
+            ],
+            "default": "none",
+            "examples": [
+              "none"
+            ],
+            "type": "string"
           },
           "video_write_mode": {
-            "default": "balanced",
+            "title": "Video Write Mode",
             "description": "The write mode of the generated video.",
             "enum": [
               "fast",
               "balanced",
               "small"
             ],
-            "title": "Video Write Mode",
+            "default": "balanced",
             "type": "string"
           },
-          "seed": {
-            "description": "The seed for the random number generator.",
-            "title": "Seed",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
+          "enable_safety_checker": {
+            "title": "Enable Safety Checker",
+            "description": "Whether to enable the safety checker.",
+            "default": true,
+            "type": "boolean"
           },
-          "audio_modality_scale": {
-            "default": 3,
-            "description": "The modality scale for the audio. Controls the ratio between video and audio modalities.",
-            "maximum": 10,
+          "audio_rescaling_scale": {
+            "title": "Audio Rescaling Scale",
+            "maximum": 1,
+            "description": "The rescaling scale for the audio. Controls the ratio between classifier-free guidance and spatiotemporal guidance.",
             "minimum": 0,
-            "title": "Audio Modality Scale",
+            "default": 0.7,
             "type": "number"
-          },
-          "num_frames": {
-            "default": 121,
-            "description": "The number of frames to generate.",
-            "title": "Number of Frames",
-            "maximum": 481,
-            "minimum": 9,
-            "type": "integer"
           },
           "fps": {
-            "default": 24,
-            "description": "The frames per second of the generated video.",
-            "maximum": 60,
-            "minimum": 1,
             "title": "FPS",
+            "maximum": 60,
+            "description": "The frames per second of the generated video.",
+            "minimum": 1,
+            "default": 24,
             "type": "number"
           },
-          "video_stg_scale": {
-            "default": 0,
-            "description": "The Spatiotemporal Guidance (STG) scale for the video. Higher values result in more consistent and focused video content.",
+          "num_inference_steps": {
+            "title": "Number of Inference Steps",
+            "maximum": 50,
+            "description": "The number of inference steps to use.",
+            "minimum": 8,
+            "default": 40,
+            "type": "integer"
+          },
+          "audio_stg_scale": {
+            "title": "Audio STG Scale",
             "maximum": 20,
+            "description": "The Spatiotemporal Guidance (STG) scale for the audio. Higher values result in more consistent and focused audio content.",
             "minimum": 0,
-            "title": "Video STG Scale",
+            "default": 0,
             "type": "number"
+          },
+          "audio_cfg_scale": {
+            "title": "Audio CFG Scale",
+            "maximum": 20,
+            "description": "The Classifier-Free Guidance (CFG) scale for the audio. Higher values result in more consistent and focused audio content.",
+            "minimum": 1,
+            "default": 7,
+            "type": "number"
+          },
+          "loras": {
+            "items": {
+              "$ref": "#/components/schemas/LoRAInput"
+            },
+            "title": "LoRAs",
+            "description": "The LoRAs to use for the generation.",
+            "type": "array"
+          },
+          "scheduler": {
+            "title": "Scheduler",
+            "description": "The scheduler to use.",
+            "enum": [
+              "ltx2",
+              "linear_quadratic",
+              "beta"
+            ],
+            "default": "ltx2",
+            "examples": [
+              "ltx2"
+            ],
+            "type": "string"
           },
           "acceleration": {
-            "examples": [
-              "regular"
-            ],
+            "title": "Acceleration",
             "description": "The acceleration level to use.",
-            "default": "regular",
             "enum": [
               "none",
               "regular",
               "high",
               "full"
             ],
-            "title": "Acceleration",
+            "default": "regular",
+            "examples": [
+              "regular"
+            ],
             "type": "string"
           },
-          "audio_rescaling_scale": {
-            "default": 0.7,
-            "description": "The rescaling scale for the audio. Controls the ratio between classifier-free guidance and spatiotemporal guidance.",
+          "enable_prompt_expansion": {
+            "title": "Enable Prompt Expansion",
+            "description": "Whether to enable prompt expansion.",
+            "default": true,
+            "type": "boolean"
+          },
+          "distill_lora_first_pass_scale": {
+            "title": "Distill Lora First Pass Scale",
             "maximum": 1,
+            "description": "The scale of the distill LoRA to use for the first pass. Set to 0 to disable.",
             "minimum": 0,
-            "title": "Audio Rescaling Scale",
-            "type": "number"
-          },
-          "video_modality_scale": {
-            "default": 3,
-            "description": "The modality scale for the video. Controls the ratio between video and audio modalities.",
-            "maximum": 10,
-            "minimum": 0,
-            "title": "Video Modality Scale",
-            "type": "number"
-          },
-          "gradient_estimation_gamma": {
-            "default": 2,
-            "description": "The gamma of gradient estimation during denoising. Set to 0 to disable.",
-            "maximum": 10,
-            "minimum": 0,
-            "title": "Gradient Estimation Gamma",
+            "default": 0.2,
             "type": "number"
           },
           "use_restart_sampling": {
-            "default": false,
-            "description": "Whether to use restart sampling. This will inject a small amount of noise during each denoising step, which can help improve the quality of the generated video.",
             "title": "Use Restart Sampling",
-            "type": "boolean"
-          },
-          "negative_prompt": {
-            "default": "news broadcast, 3d animation, computer graphics, pc game, console game, video game, cartoon, childish, watermark, logo, text, on screen text, subtitles, titles, signature, slowmo, static",
-            "description": "The negative prompt to generate the video from.",
-            "title": "Negative Prompt",
-            "type": "string"
-          },
-          "sync_mode": {
+            "description": "Whether to use restart sampling. This will inject a small amount of noise during each denoising step, which can help improve the quality of the generated video.",
             "default": false,
-            "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history.",
-            "title": "Sync Mode",
             "type": "boolean"
-          },
-          "scheduler": {
-            "examples": [
-              "ltx2"
-            ],
-            "description": "The scheduler to use.",
-            "default": "ltx2",
-            "enum": [
-              "ltx2",
-              "linear_quadratic",
-              "beta"
-            ],
-            "title": "Scheduler",
-            "type": "string"
-          },
-          "video_output_type": {
-            "default": "X264 (.mp4)",
-            "description": "The output type of the generated video.",
-            "enum": [
-              "X264 (.mp4)",
-              "VP9 (.webm)",
-              "PRORES4444 (.mov)",
-              "GIF (.gif)"
-            ],
-            "title": "Video Output Type",
-            "type": "string"
           }
         },
-        "required": [
-          "loras",
-          "prompt"
-        ],
         "type": "object"
       },
       "Ltx2322bTextToVideoLoraOutput": {
         "title": "LTX23TextToVideoOutput",
+        "required": [
+          "video",
+          "seed",
+          "prompt"
+        ],
         "x-fal-order-properties": [
           "video",
           "seed",
           "prompt"
         ],
         "properties": {
-          "seed": {
-            "examples": [
-              149063119
-            ],
-            "description": "The seed used for the random number generator.",
-            "title": "Seed",
-            "type": "integer"
-          },
-          "prompt": {
-            "examples": [
-              "A cowboy walking through a dusty town at high noon, camera following from behind, cinematic depth, realistic lighting, western mood, 4K film grain."
-            ],
-            "description": "The prompt used for the generation.",
-            "title": "Prompt",
-            "type": "string"
-          },
           "video": {
+            "description": "The generated video.",
+            "$ref": "#/components/schemas/VideoFile",
             "examples": [
               {
                 "content_type": "video/mp4",
-                "width": 1248,
                 "duration": 6.44,
+                "file_name": "sdm0KfmenrlywesfzY1Y1_if6euPp1.mp4",
                 "height": 704,
                 "num_frames": 161,
-                "url": "https://v3b.fal.media/files/b/0a8824b1/sdm0KfmenrlywesfzY1Y1_if6euPp1.mp4",
-                "file_name": "sdm0KfmenrlywesfzY1Y1_if6euPp1.mp4",
-                "fps": 25
+                "width": 1248,
+                "fps": 25,
+                "url": "https://v3b.fal.media/files/b/0a8824b1/sdm0KfmenrlywesfzY1Y1_if6euPp1.mp4"
               }
+            ]
+          },
+          "prompt": {
+            "title": "Prompt",
+            "description": "The prompt used for the generation.",
+            "examples": [
+              "A cowboy walking through a dusty town at high noon, camera following from behind, cinematic depth, realistic lighting, western mood, 4K film grain."
             ],
-            "description": "The generated video.",
-            "$ref": "#/components/schemas/VideoFile"
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "description": "The seed used for the random number generator.",
+            "examples": [
+              149063119
+            ],
+            "type": "integer"
           }
         },
-        "required": [
-          "video",
-          "seed",
-          "prompt"
+        "type": "object"
+      },
+      "ImageSize": {
+        "title": "ImageSize",
+        "x-fal-order-properties": [
+          "width",
+          "height"
         ],
+        "properties": {
+          "height": {
+            "title": "Height",
+            "maximum": 14142,
+            "description": "The height of the generated image.",
+            "default": 512,
+            "exclusiveMinimum": 0,
+            "type": "integer"
+          },
+          "width": {
+            "title": "Width",
+            "maximum": 14142,
+            "description": "The width of the generated image.",
+            "default": 512,
+            "exclusiveMinimum": 0,
+            "type": "integer"
+          }
+        },
         "type": "object"
       },
       "LoRAInput": {
         "title": "LoRAInput",
+        "required": [
+          "path"
+        ],
         "description": "LoRA weight configuration.",
         "x-fal-order-properties": [
           "path",
@@ -465,9 +494,21 @@
           "scale"
         ],
         "properties": {
+          "path": {
+            "title": "Path",
+            "description": "URL, HuggingFace repo ID (owner/repo) to lora weights.",
+            "type": "string"
+          },
+          "scale": {
+            "title": "Scale",
+            "maximum": 4,
+            "description": "Scale factor for LoRA application (0.0 to 4.0).",
+            "minimum": 0,
+            "default": 1,
+            "type": "number"
+          },
           "weight_name": {
             "description": "Name of the LoRA weight. Only used if `path` is a HuggingFace repository, and is only required when the repository contains multiple LoRA weights.",
-            "title": "Weight Name",
             "anyOf": [
               {
                 "type": "string"
@@ -475,55 +516,17 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "scale": {
-            "default": 1,
-            "description": "Scale factor for LoRA application (0.0 to 4.0).",
-            "maximum": 4,
-            "minimum": 0,
-            "title": "Scale",
-            "type": "number"
-          },
-          "path": {
-            "description": "URL, HuggingFace repo ID (owner/repo) to lora weights.",
-            "title": "Path",
-            "type": "string"
+            ],
+            "title": "Weight Name"
           }
         },
-        "required": [
-          "path"
-        ],
-        "type": "object"
-      },
-      "ImageSize": {
-        "x-fal-order-properties": [
-          "width",
-          "height"
-        ],
-        "properties": {
-          "width": {
-            "default": 512,
-            "exclusiveMinimum": 0,
-            "description": "The width of the generated image.",
-            "maximum": 14142,
-            "title": "Width",
-            "type": "integer"
-          },
-          "height": {
-            "default": 512,
-            "exclusiveMinimum": 0,
-            "description": "The height of the generated image.",
-            "maximum": 14142,
-            "title": "Height",
-            "type": "integer"
-          }
-        },
-        "title": "ImageSize",
         "type": "object"
       },
       "VideoFile": {
         "title": "VideoFile",
+        "required": [
+          "url"
+        ],
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -537,11 +540,10 @@
         ],
         "properties": {
           "content_type": {
+            "description": "The mime type of the file.",
             "examples": [
               "image/png"
             ],
-            "description": "The mime type of the file.",
-            "title": "Content Type",
             "anyOf": [
               {
                 "type": "string"
@@ -549,50 +551,14 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "width": {
-            "description": "The width of the video",
-            "title": "Width",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "duration": {
-            "description": "The duration of the video",
-            "title": "Duration",
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "height": {
-            "description": "The height of the video",
-            "title": "Height",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            ],
+            "title": "Content Type"
           },
           "file_size": {
+            "description": "The size of the file in bytes.",
             "examples": [
               4404019
             ],
-            "description": "The size of the file in bytes.",
-            "title": "File Size",
             "anyOf": [
               {
                 "type": "integer"
@@ -600,43 +566,11 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "num_frames": {
-            "description": "The number of frames in the video",
-            "title": "Num Frames",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "url": {
-            "description": "The URL where the file can be downloaded from.",
-            "title": "Url",
-            "type": "string"
-          },
-          "file_name": {
-            "examples": [
-              "z9RV14K95DvU.png"
             ],
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "title": "File Name",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "title": "File Size"
           },
-          "fps": {
-            "description": "The FPS of the video",
-            "title": "Fps",
+          "duration": {
+            "description": "The duration of the video",
             "anyOf": [
               {
                 "type": "number"
@@ -644,12 +578,78 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "Duration"
+          },
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
+          },
+          "height": {
+            "description": "The height of the video",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "num_frames": {
+            "description": "The number of frames in the video",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Num Frames"
+          },
+          "width": {
+            "description": "The width of the video",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          },
+          "fps": {
+            "description": "The FPS of the video",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fps"
+          },
+          "url": {
+            "title": "Url",
+            "description": "The URL where the file can be downloaded from.",
+            "type": "string"
           }
         },
-        "required": [
-          "url"
-        ],
         "type": "object"
       }
     }

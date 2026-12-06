@@ -71,6 +71,12 @@
         ]
       },
       "Flux2Klein9bEditInput": {
+        "title": "KleinDistilledEditInput",
+        "type": "object",
+        "required": [
+          "prompt",
+          "image_urls"
+        ],
         "x-fal-order-properties": [
           "prompt",
           "seed",
@@ -82,52 +88,46 @@
           "output_format",
           "image_urls"
         ],
-        "title": "KleinDistilledEditInput",
-        "required": [
-          "prompt",
-          "image_urls"
-        ],
-        "type": "object",
         "properties": {
-          "sync_mode": {
-            "description": "If `True`, the media will be returned as a data URI. Output is not stored when this is True.",
-            "title": "Sync Mode",
-            "type": "boolean",
-            "default": false
+          "num_inference_steps": {
+            "title": "Number of Inference Steps",
+            "type": "integer",
+            "default": 4,
+            "description": "The number of inference steps to perform.",
+            "maximum": 8,
+            "minimum": 4
           },
           "output_format": {
-            "description": "The format of the generated image.",
             "title": "Output Format",
             "type": "string",
+            "default": "png",
             "enum": [
               "jpeg",
               "png",
               "webp"
             ],
-            "default": "png"
+            "description": "The format of the generated image."
           },
-          "prompt": {
-            "examples": [
-              "Turn this into a realistic image"
-            ],
-            "title": "Prompt",
-            "type": "string",
-            "description": "The prompt to edit the image."
+          "enable_safety_checker": {
+            "title": "Enable Safety Checker",
+            "type": "boolean",
+            "default": true,
+            "description": "If set to true, the safety checker will be enabled. Disabling it requires account authorization; unauthorized requests are always checked, and images flagged as unsafe are returned as black images."
           },
-          "num_inference_steps": {
-            "minimum": 4,
-            "description": "The number of inference steps to perform.",
-            "title": "Number of Inference Steps",
-            "type": "integer",
-            "maximum": 8,
-            "default": 4
+          "sync_mode": {
+            "title": "Sync Mode",
+            "type": "boolean",
+            "default": false,
+            "description": "If `True`, the media will be returned as a data URI. Output is not stored when this is True."
           },
           "image_size": {
+            "title": "Image Size",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ImageSize"
               },
               {
+                "type": "string",
                 "enum": [
                   "square_hd",
                   "square",
@@ -135,44 +135,51 @@
                   "portrait_16_9",
                   "landscape_4_3",
                   "landscape_16_9"
-                ],
-                "type": "string"
+                ]
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Image Size",
+            "description": "The size of the generated image. If not provided, uses the input image size.",
             "examples": [
               {
                 "height": 1152,
                 "width": 2016
               }
-            ],
-            "description": "The size of the generated image. If not provided, uses the input image size."
+            ]
           },
           "image_urls": {
+            "title": "Image URLs",
+            "type": "array",
+            "description": "The URLs of the images for editing. A maximum of 4 images are allowed.",
             "examples": [
               [
                 "https://v3b.fal.media/files/b/0a8a69d5/kkXxFfj1QeVtw35kxy5Py_1a7e3511-bd2c-46be-923a-8e6be2496f12.png"
               ]
             ],
-            "title": "Image URLs",
-            "type": "array",
             "items": {
               "type": "string"
-            },
-            "description": "The URLs of the images for editing. A maximum of 4 images are allowed."
+            }
           },
           "num_images": {
-            "minimum": 1,
-            "description": "The number of images to generate.",
             "title": "Number of Images",
             "type": "integer",
+            "default": 1,
+            "description": "The number of images to generate.",
             "maximum": 4,
-            "default": 1
+            "minimum": 1
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string",
+            "description": "The prompt to edit the image.",
+            "examples": [
+              "Turn this into a realistic image"
+            ]
           },
           "seed": {
+            "title": "Seed",
             "anyOf": [
               {
                 "type": "integer"
@@ -181,26 +188,13 @@
                 "type": "null"
               }
             ],
-            "title": "Seed",
             "description": "The seed to use for the generation. If not provided, a random seed will be used."
-          },
-          "enable_safety_checker": {
-            "description": "If set to true, the safety checker will be enabled. Disabling it requires account authorization; unauthorized requests are always checked, and images flagged as unsafe are returned as black images.",
-            "title": "Enable Safety Checker",
-            "type": "boolean",
-            "default": true
           }
         }
       },
       "Flux2Klein9bEditOutput": {
-        "x-fal-order-properties": [
-          "images",
-          "timings",
-          "seed",
-          "has_nsfw_concepts",
-          "prompt"
-        ],
         "title": "KleinT2IOutput",
+        "type": "object",
         "required": [
           "images",
           "timings",
@@ -208,28 +202,14 @@
           "has_nsfw_concepts",
           "prompt"
         ],
-        "type": "object",
+        "x-fal-order-properties": [
+          "images",
+          "timings",
+          "seed",
+          "has_nsfw_concepts",
+          "prompt"
+        ],
         "properties": {
-          "has_nsfw_concepts": {
-            "title": "Has Nsfw Concepts",
-            "type": "array",
-            "items": {
-              "type": "boolean"
-            },
-            "description": "Whether the generated images contain NSFW concepts."
-          },
-          "prompt": {
-            "title": "Prompt",
-            "type": "string",
-            "description": "The prompt used for generating the image."
-          },
-          "timings": {
-            "additionalProperties": {
-              "type": "number"
-            },
-            "title": "Timings",
-            "type": "object"
-          },
           "seed": {
             "title": "Seed",
             "type": "integer",
@@ -238,40 +218,65 @@
           "images": {
             "title": "Images",
             "type": "array",
+            "description": "The generated images",
             "items": {
               "$ref": "#/components/schemas/ImageFile"
-            },
-            "description": "The generated images"
+            }
+          },
+          "timings": {
+            "title": "Timings",
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "has_nsfw_concepts": {
+            "title": "Has Nsfw Concepts",
+            "type": "array",
+            "description": "Whether the generated images contain NSFW concepts.",
+            "items": {
+              "type": "boolean"
+            }
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string",
+            "description": "The prompt used for generating the image."
           }
         }
       },
       "ImageSize": {
+        "title": "ImageSize",
+        "type": "object",
         "x-fal-order-properties": [
           "width",
           "height"
         ],
         "properties": {
-          "width": {
-            "default": 512,
-            "maximum": 14142,
-            "title": "Width",
-            "exclusiveMinimum": 0,
-            "type": "integer",
-            "description": "The width of the generated image."
-          },
           "height": {
-            "default": 512,
-            "maximum": 14142,
             "title": "Height",
-            "exclusiveMinimum": 0,
             "type": "integer",
-            "description": "The height of the generated image."
+            "default": 512,
+            "description": "The height of the generated image.",
+            "maximum": 14142,
+            "exclusiveMinimum": 0
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer",
+            "default": 512,
+            "description": "The width of the generated image.",
+            "maximum": 14142,
+            "exclusiveMinimum": 0
           }
-        },
-        "type": "object",
-        "title": "ImageSize"
+        }
       },
       "ImageFile": {
+        "title": "ImageFile",
+        "type": "object",
+        "required": [
+          "url"
+        ],
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -281,17 +286,35 @@
           "height"
         ],
         "properties": {
-          "height": {
-            "title": "Height",
+          "content_type": {
+            "title": "Content Type",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The height of the image"
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
+            ]
+          },
+          "file_name": {
+            "title": "File Name",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ]
           },
           "width": {
             "title": "Width",
@@ -305,25 +328,24 @@
             ],
             "description": "The width of the image"
           },
-          "content_type": {
-            "examples": [
-              "image/png"
-            ],
-            "title": "Content Type",
+          "height": {
+            "title": "Height",
             "anyOf": [
               {
-                "type": "string"
+                "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The mime type of the file."
+            "description": "The height of the image"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string",
+            "description": "The URL where the file can be downloaded from."
           },
           "file_size": {
-            "examples": [
-              4404019
-            ],
             "title": "File Size",
             "anyOf": [
               {
@@ -333,34 +355,12 @@
                 "type": "null"
               }
             ],
-            "description": "The size of the file in bytes."
-          },
-          "file_name": {
+            "description": "The size of the file in bytes.",
             "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "title": "File Name",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The name of the file. It will be auto-generated if not provided."
-          },
-          "url": {
-            "title": "Url",
-            "type": "string",
-            "description": "The URL where the file can be downloaded from."
+              4404019
+            ]
           }
-        },
-        "required": [
-          "url"
-        ],
-        "type": "object",
-        "title": "ImageFile"
+        }
       }
     }
   },

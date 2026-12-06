@@ -71,6 +71,10 @@
         ]
       },
       "KlingVideoV3StandardImageToVideoInput": {
+        "required": [
+          "start_image_url"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "enable_safety_checker",
           "prompt",
@@ -85,62 +89,151 @@
           "cfg_scale"
         ],
         "title": "ImageToVideoV3StandardRequest",
-        "type": "object",
-        "required": [
-          "start_image_url"
-        ],
         "properties": {
+          "cfg_scale": {
+            "maximum": 1,
+            "description": "\n            The CFG (Classifier Free Guidance) scale is a measure of how close you want\n            the model to stick to your prompt.\n        ",
+            "minimum": 0,
+            "default": 0.5,
+            "title": "Cfg Scale",
+            "type": "number"
+          },
           "shot_type": {
             "description": "The type of multi-shot video generation. 'intelligent' lets the model automatically determine shot structure.",
-            "title": "Shot Type",
-            "type": "string",
             "enum": [
               "customize",
               "intelligent"
             ],
-            "default": "customize"
+            "default": "customize",
+            "title": "Shot Type",
+            "type": "string"
+          },
+          "start_image_url": {
+            "x-fal": {
+              "min_width": 300,
+              "max_aspect_ratio": 2.5,
+              "min_height": 300,
+              "timeout": 20,
+              "min_aspect_ratio": 0.4,
+              "max_file_size": 52428800
+            },
+            "examples": [
+              "https://storage.googleapis.com/falserverless/example_inputs/kling-v3/standard-i2v/start_image.png"
+            ],
+            "limit_description": "Max file size: 50.0MB, Min width: 300px, Min height: 300px, Min aspect ratio: 0.40, Max aspect ratio: 2.50, Timeout: 20.0s",
+            "description": "URL of the image to be used for the video",
+            "title": "Start Image Url",
+            "type": "string"
+          },
+          "generate_audio": {
+            "default": true,
+            "description": "Whether to generate native audio for the video. Supports Chinese and English voice output. Other languages are automatically translated to English. For English speech, use lowercase letters; for acronyms or proper nouns, use uppercase.",
+            "title": "Generate Audio",
+            "type": "boolean"
+          },
+          "end_image_url": {
+            "description": "URL of the image to be used for the end of the video",
+            "anyOf": [
+              {
+                "ui": {
+                  "field": "image"
+                },
+                "limit_description": "Max file size: 50.0MB, Min width: 300px, Min height: 300px, Min aspect ratio: 0.40, Max aspect ratio: 2.50, Timeout: 20.0s",
+                "type": "string",
+                "x-fal": {
+                  "min_width": 300,
+                  "max_aspect_ratio": 2.5,
+                  "min_height": 300,
+                  "timeout": 20,
+                  "min_aspect_ratio": 0.4,
+                  "max_file_size": 52428800
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Image Url"
+          },
+          "elements": {
+            "examples": [
+              [
+                {
+                  "frontal_image_url": "https://v3b.fal.media/files/b/0a8cfd5f/-kZL-ha3Iuelku5IHXC-A_glasses.png",
+                  "reference_image_urls": [
+                    "https://v3b.fal.media/files/b/0a8cfd62/psPCmzrD1y9vDgdyNfKAL_glasses_back.png"
+                  ]
+                },
+                {
+                  "video_url": "https://v3b.fal.media/files/b/0a8cfd66/b03SOiQvKLlFx_jqdNZ9z_child_video.mp4"
+                }
+              ]
+            ],
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/KlingV3ComboElementInput"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Elements (characters/objects) to include in the video. Each example can either be an image set (frontal + reference images) or a video. Reference in prompt as @Element1, @Element2, etc.",
+            "title": "Elements"
+          },
+          "enable_safety_checker": {
+            "description": "Disabling safety checks requires account authorization; unauthorized requests are always checked.",
+            "default": true,
+            "title": "Enable Safety Checker",
+            "type": "boolean"
           },
           "prompt": {
             "examples": [
               "Camera slowly orbits around the vase. Soft light shifts across the ceramic surface. The pampas grass sways gently. Shadows move elegantly. Smooth continuous motion, premium feel."
             ],
-            "title": "Prompt",
             "anyOf": [
               {
-                "type": "string",
-                "maxLength": 2500
+                "maxLength": 2500,
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Text prompt for video generation. Either prompt or multi_prompt must be provided, but not both."
+            "description": "Text prompt for video generation. Either prompt or multi_prompt must be provided, but not both.",
+            "title": "Prompt"
           },
           "multi_prompt": {
             "examples": [
               null
             ],
-            "title": "Multi Prompt",
             "anyOf": [
               {
+                "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/KlingV3MultiPromptElement"
-                },
-                "type": "array"
+                }
               },
               {
                 "type": "null"
               }
             ],
-            "description": "List of prompts for multi-shot video generation. If provided, divides the video into multiple shots."
+            "description": "List of prompts for multi-shot video generation. If provided, divides the video into multiple shots.",
+            "title": "Multi Prompt"
+          },
+          "negative_prompt": {
+            "maxLength": 2500,
+            "default": "blur, distort, and low quality",
+            "title": "Negative Prompt",
+            "type": "string"
           },
           "duration": {
             "description": "The duration of the generated video in seconds",
             "examples": [
               "12"
             ],
-            "type": "string",
-            "title": "Duration",
             "enum": [
               "3",
               "4",
@@ -156,149 +249,158 @@
               "14",
               "15"
             ],
-            "default": "5"
-          },
-          "start_image_url": {
-            "examples": [
-              "https://storage.googleapis.com/falserverless/example_inputs/kling-v3/standard-i2v/start_image.png"
-            ],
-            "limit_description": "Max file size: 50.0MB, Min width: 300px, Min height: 300px, Min aspect ratio: 0.40, Max aspect ratio: 2.50, Timeout: 20.0s",
-            "type": "string",
-            "x-fal": {
-              "max_aspect_ratio": 2.5,
-              "min_aspect_ratio": 0.4,
-              "min_height": 300,
-              "timeout": 20,
-              "min_width": 300,
-              "max_file_size": 52428800
-            },
-            "title": "Start Image Url",
-            "description": "URL of the image to be used for the video"
-          },
-          "elements": {
-            "examples": [
-              [
-                {
-                  "reference_image_urls": [
-                    "https://v3b.fal.media/files/b/0a8cfd62/psPCmzrD1y9vDgdyNfKAL_glasses_back.png"
-                  ],
-                  "frontal_image_url": "https://v3b.fal.media/files/b/0a8cfd5f/-kZL-ha3Iuelku5IHXC-A_glasses.png"
-                },
-                {
-                  "video_url": "https://v3b.fal.media/files/b/0a8cfd66/b03SOiQvKLlFx_jqdNZ9z_child_video.mp4"
-                }
-              ]
-            ],
-            "title": "Elements",
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/KlingV3ComboElementInput"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Elements (characters/objects) to include in the video. Each example can either be an image set (frontal + reference images) or a video. Reference in prompt as @Element1, @Element2, etc."
-          },
-          "cfg_scale": {
-            "minimum": 0,
-            "description": "\n            The CFG (Classifier Free Guidance) scale is a measure of how close you want\n            the model to stick to your prompt.\n        ",
-            "title": "Cfg Scale",
-            "type": "number",
-            "maximum": 1,
-            "default": 0.5
-          },
-          "generate_audio": {
-            "description": "Whether to generate native audio for the video. Supports Chinese and English voice output. Other languages are automatically translated to English. For English speech, use lowercase letters; for acronyms or proper nouns, use uppercase.",
-            "type": "boolean",
-            "title": "Generate Audio",
-            "default": true
-          },
-          "negative_prompt": {
-            "title": "Negative Prompt",
-            "type": "string",
-            "maxLength": 2500,
-            "default": "blur, distort, and low quality"
-          },
-          "enable_safety_checker": {
-            "description": "Disabling safety checks requires account authorization; unauthorized requests are always checked.",
-            "title": "Enable Safety Checker",
-            "type": "boolean",
-            "default": true
-          },
-          "end_image_url": {
-            "anyOf": [
-              {
-                "limit_description": "Max file size: 50.0MB, Min width: 300px, Min height: 300px, Min aspect ratio: 0.40, Max aspect ratio: 2.50, Timeout: 20.0s",
-                "type": "string",
-                "x-fal": {
-                  "max_aspect_ratio": 2.5,
-                  "min_aspect_ratio": 0.4,
-                  "min_height": 300,
-                  "timeout": 20,
-                  "min_width": 300,
-                  "max_file_size": 52428800
-                },
-                "ui": {
-                  "field": "image"
-                }
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "End Image Url",
-            "description": "URL of the image to be used for the end of the video"
+            "default": "5",
+            "title": "Duration",
+            "type": "string"
           }
         }
       },
       "KlingVideoV3StandardImageToVideoOutput": {
+        "required": [
+          "video"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "video"
         ],
         "title": "ImageToVideoV3StandardOutput",
-        "type": "object",
-        "required": [
-          "video"
-        ],
         "properties": {
           "video": {
+            "$ref": "#/components/schemas/File",
+            "description": "The generated video",
             "examples": [
               {
-                "file_size": 3149129,
+                "url": "https://storage.googleapis.com/falserverless/example_outputs/kling-v3/standard-i2v/out.mp4",
                 "content_type": "video/mp4",
                 "file_name": "out.mp4",
-                "url": "https://storage.googleapis.com/falserverless/example_outputs/kling-v3/standard-i2v/out.mp4"
+                "file_size": 3149129
+              }
+            ]
+          }
+        }
+      },
+      "KlingV3ComboElementInput": {
+        "type": "object",
+        "x-fal-order-properties": [
+          "frontal_image_url",
+          "reference_image_urls",
+          "video_url",
+          "voice_id"
+        ],
+        "title": "KlingV3ComboElementInput",
+        "properties": {
+          "frontal_image_url": {
+            "description": "The frontal image of the element (main view).",
+            "anyOf": [
+              {
+                "ui": {
+                  "field": "image"
+                },
+                "limit_description": "Max file size: 50.0MB, Min width: 300px, Min height: 300px, Min aspect ratio: 0.40, Max aspect ratio: 2.50, Timeout: 20.0s",
+                "type": "string",
+                "x-fal": {
+                  "min_width": 300,
+                  "max_aspect_ratio": 2.5,
+                  "min_height": 300,
+                  "timeout": 20,
+                  "min_aspect_ratio": 0.4,
+                  "max_file_size": 52428800
+                }
+              },
+              {
+                "type": "null"
               }
             ],
-            "$ref": "#/components/schemas/File",
-            "description": "The generated video"
+            "title": "Frontal Image Url"
+          },
+          "video_url": {
+            "description": "The video URL of the element. A request can only have one element with a video.",
+            "anyOf": [
+              {
+                "ui": {
+                  "field": "video"
+                },
+                "limit_description": "Max file size: 200.0MB, Min width: 720px, Min height: 720px, Max width: 2160px, Max height: 2160px, Min duration: 3.0s, Max duration: 10.05s, Min FPS: 24.0, Max FPS: 60.0, Timeout: 30.0s",
+                "type": "string",
+                "x-fal": {
+                  "min_duration": 3,
+                  "max_width": 2160,
+                  "max_file_size": 209715200,
+                  "min_height": 720,
+                  "timeout": 30,
+                  "max_fps": 60,
+                  "min_fps": 24,
+                  "max_height": 2160,
+                  "max_duration": 10.05,
+                  "min_width": 720
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Url"
+          },
+          "voice_id": {
+            "description": "The voice ID for this element. The voice will be binded to the element and references to this element will use the binded voice. Get voice IDs from the following endpoint: https://fal.ai/models/fal-ai/kling-video/create-voice",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Id"
+          },
+          "reference_image_urls": {
+            "description": "Additional reference images from different angles. 1-3 images supported. At least one image is required.",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "_fal_ui_field": "image",
+                  "ui": {
+                    "field": "image"
+                  },
+                  "limit_description": "Max file size: 50.0MB, Min width: 300px, Min height: 300px, Min aspect ratio: 0.40, Max aspect ratio: 2.50, Timeout: 20.0s",
+                  "type": "string",
+                  "x-fal": {
+                    "min_width": 300,
+                    "max_aspect_ratio": 2.5,
+                    "min_height": 300,
+                    "timeout": 20,
+                    "min_aspect_ratio": 0.4,
+                    "max_file_size": 52428800
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Image Urls"
           }
         }
       },
       "KlingV3MultiPromptElement": {
+        "required": [
+          "prompt"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "prompt",
           "duration"
         ],
         "title": "KlingV3MultiPromptElement",
-        "type": "object",
-        "required": [
-          "prompt"
-        ],
         "properties": {
           "prompt": {
+            "description": "The prompt for this shot.",
             "title": "Prompt",
-            "type": "string",
-            "description": "The prompt for this shot."
+            "type": "string"
           },
           "duration": {
             "description": "The duration of this shot in seconds",
-            "title": "Duration",
-            "type": "string",
             "enum": [
               "1",
               "2",
@@ -316,101 +418,35 @@
               "14",
               "15"
             ],
-            "default": "5"
+            "default": "5",
+            "title": "Duration",
+            "type": "string"
           }
         }
       },
-      "KlingV3ComboElementInput": {
-        "x-fal-order-properties": [
-          "frontal_image_url",
-          "reference_image_urls",
-          "video_url",
-          "voice_id"
+      "File": {
+        "required": [
+          "url"
         ],
-        "title": "KlingV3ComboElementInput",
         "type": "object",
+        "x-fal-order-properties": [
+          "url",
+          "content_type",
+          "file_name",
+          "file_size"
+        ],
+        "title": "File",
         "properties": {
-          "reference_image_urls": {
-            "anyOf": [
-              {
-                "items": {
-                  "limit_description": "Max file size: 50.0MB, Min width: 300px, Min height: 300px, Min aspect ratio: 0.40, Max aspect ratio: 2.50, Timeout: 20.0s",
-                  "type": "string",
-                  "x-fal": {
-                    "max_aspect_ratio": 2.5,
-                    "min_aspect_ratio": 0.4,
-                    "min_height": 300,
-                    "timeout": 20,
-                    "min_width": 300,
-                    "max_file_size": 52428800
-                  },
-                  "ui": {
-                    "field": "image"
-                  },
-                  "_fal_ui_field": "image"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reference Image Urls",
-            "description": "Additional reference images from different angles. 1-3 images supported. At least one image is required."
+          "url": {
+            "description": "The URL where the file can be downloaded from.",
+            "title": "Url",
+            "type": "string"
           },
-          "video_url": {
-            "anyOf": [
-              {
-                "limit_description": "Max file size: 200.0MB, Min width: 720px, Min height: 720px, Max width: 2160px, Max height: 2160px, Min duration: 3.0s, Max duration: 10.05s, Min FPS: 24.0, Max FPS: 60.0, Timeout: 30.0s",
-                "type": "string",
-                "x-fal": {
-                  "max_file_size": 209715200,
-                  "max_fps": 60,
-                  "min_width": 720,
-                  "min_fps": 24,
-                  "max_width": 2160,
-                  "min_duration": 3,
-                  "min_height": 720,
-                  "timeout": 30,
-                  "max_duration": 10.05,
-                  "max_height": 2160
-                },
-                "ui": {
-                  "field": "video"
-                }
-              },
-              {
-                "type": "null"
-              }
+          "content_type": {
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
             ],
-            "title": "Video Url",
-            "description": "The video URL of the element. A request can only have one element with a video."
-          },
-          "frontal_image_url": {
-            "anyOf": [
-              {
-                "limit_description": "Max file size: 50.0MB, Min width: 300px, Min height: 300px, Min aspect ratio: 0.40, Max aspect ratio: 2.50, Timeout: 20.0s",
-                "type": "string",
-                "x-fal": {
-                  "max_aspect_ratio": 2.5,
-                  "min_aspect_ratio": 0.4,
-                  "min_height": 300,
-                  "timeout": 20,
-                  "min_width": 300,
-                  "max_file_size": 52428800
-                },
-                "ui": {
-                  "field": "image"
-                }
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Frontal Image Url",
-            "description": "The frontal image of the element (main view)."
-          },
-          "voice_id": {
             "anyOf": [
               {
                 "type": "string"
@@ -419,29 +455,28 @@
                 "type": "null"
               }
             ],
-            "title": "Voice Id",
-            "description": "The voice ID for this element. The voice will be binded to the element and references to this element will use the binded voice. Get voice IDs from the following endpoint: https://fal.ai/models/fal-ai/kling-video/create-voice"
-          }
-        }
-      },
-      "File": {
-        "x-fal-order-properties": [
-          "url",
-          "content_type",
-          "file_name",
-          "file_size"
-        ],
-        "title": "File",
-        "type": "object",
-        "required": [
-          "url"
-        ],
-        "properties": {
+            "title": "Content Type"
+          },
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
+          },
           "file_size": {
+            "description": "The size of the file in bytes.",
             "examples": [
               4404019
             ],
-            "title": "File Size",
             "anyOf": [
               {
                 "type": "integer"
@@ -450,42 +485,7 @@
                 "type": "null"
               }
             ],
-            "description": "The size of the file in bytes."
-          },
-          "content_type": {
-            "examples": [
-              "image/png"
-            ],
-            "title": "Content Type",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The mime type of the file."
-          },
-          "file_name": {
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "title": "File Name",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The name of the file. It will be auto-generated if not provided."
-          },
-          "url": {
-            "title": "Url",
-            "type": "string",
-            "description": "The URL where the file can be downloaded from."
+            "title": "File Size"
           }
         }
       }

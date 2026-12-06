@@ -1,6 +1,6 @@
 # Seedance 2.5 Text to Video
 
-> Dreamina Seedance 2.5 generates native 30-second single-shot video at up to 720p from a single text prompt, reasoning about the whole shot at once so motion, lighting, and subject identity stay coherent from first frame to last.
+> Dreamina Seedance 2.5 generates native 30-second single-shot video at up to 4K from a single text prompt, reasoning about the whole shot at once so motion, lighting, and subject identity stay coherent from first frame to last.
 
 
 ## Overview
@@ -15,7 +15,7 @@
 
 ## Pricing
 
-For 480p, your request will cost roughly **$0.2205** per second of generated video, for 720p, you will be charged roughly **$0.4730** per second of generated video, and for 1080p, roughly **$1.164** per second of generated video. Your request will cost **$0.0214** per 1,000 tokens for 480p and 720p video and roughly **$0.0234** per 1,000 tokens for 1080p. The number of tokens is roughly given by (height of output video * width of output video * (input video duration + output video duration) * 24) / 1024.
+For 480p, your request will cost roughly **$0.2205** per second of generated video, for 720p, you will be charged roughly **$0.4730** per second of generated video, for 1080p, roughly **$1.164** per second of generated video, and for 4K, roughly **$1.840** per second of generated video. Your request will cost **$0.0214** per 1,000 tokens for 480p and 720p video, roughly **$0.0234** per 1,000 tokens for 1080p and **$0.0094** per 1,000 tokens for 4K. The number of tokens is roughly given by (height of output video * width of output video * (input video duration + output video duration) * 24) / 1024.
 
 For more details, see [fal.ai pricing](https://fal.ai/pricing).
 
@@ -35,12 +35,12 @@ The API accepts the following input parameters:
   - Examples: "An octopus finds a football in the ocean and excitedly calls its octopus friends to come and play. Cut scene to an octopus football game under the sea."
 
 - **`resolution`** (`ResolutionEnum`, _optional_):
-  Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality. Default value: `"720p"`
+  Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality. Default value: `"720p"`
   - Default: `"720p"`
-  - Options: `"480p"`, `"720p"`, `"1080p"`
+  - Options: `"480p"`, `"720p"`, `"1080p"`, `"4k"`
 
 - **`draft`** (`boolean`, _optional_):
-  Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p within 14 days.
+  Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p or 4k within 14 days.
   - Default: `false`
 
 - **`duration`** (`DurationEnum`, _optional_):
@@ -64,10 +64,20 @@ The API accepts the following input parameters:
   - Examples: "standard"
 
 - **`codec`** (`CodecEnum`, _optional_):
-  'auto' retains default video codec behaviour; 'H264' uses H.264; 'H265' uses H.265. Default value: `"auto"`
+  'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively. Default value: `"auto"`
   - Default: `"auto"`
   - Options: `"auto"`, `"H264"`, `"H265"`
   - Examples: "auto", "H264", "H265"
+
+- **`output_format`** (`OutputFormatEnum`, _optional_):
+  Output video format. 'mp4' is broadly compatible with browsers, mobile devices and media players. 'mov' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players. Default value: `"mp4"`
+  - Default: `"mp4"`
+  - Options: `"mp4"`, `"mov"`
+  - Examples: "mp4", "mov"
+
+- **`return_last_frame`** (`boolean`, _optional_):
+  If true, also return the last frame of the generated video as an image.
+  - Default: `false`
 
 - **`end_user_id`** (`string`, _optional_):
   The unique user ID of the end user.
@@ -92,7 +102,8 @@ The API accepts the following input parameters:
   "aspect_ratio": "auto",
   "generate_audio": true,
   "bitrate_mode": "standard",
-  "codec": "auto"
+  "codec": "auto",
+  "output_format": "mp4"
 }
 ```
 
@@ -110,7 +121,10 @@ The API returns the following output format:
   - Examples: 42
 
 - **`draft_id`** (`string`, _optional_):
-  The draft ID, or null when draft mode is disabled. Complete this draft within 14 days (7 days for US drafts) using the same account.
+  The draft ID, or null when draft mode is disabled. Complete this draft within 14 days using the same account.
+
+- **`last_frame`** (`File`, _optional_):
+  The last frame of the generated video, when return_last_frame is true.
 
 
 

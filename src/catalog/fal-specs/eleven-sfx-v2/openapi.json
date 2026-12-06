@@ -71,18 +71,34 @@
         ]
       },
       "ElevenlabsSoundEffectsV2Input": {
+        "required": [
+          "text"
+        ],
         "title": "SoundEffectRequestV2",
+        "x-fal-order-properties": [
+          "text",
+          "enable_safety_checker",
+          "duration_seconds",
+          "prompt_influence",
+          "output_format",
+          "loop"
+        ],
+        "type": "object",
         "properties": {
           "enable_safety_checker": {
             "description": "Check input content for safety. Disabling requires account authorization.",
-            "title": "Enable Safety Checker",
             "default": true,
-            "type": "boolean"
+            "type": "boolean",
+            "title": "Enable Safety Checker"
+          },
+          "loop": {
+            "description": "Whether to create a sound effect that loops smoothly.",
+            "default": false,
+            "type": "boolean",
+            "title": "Loop"
           },
           "output_format": {
             "description": "Output format of the generated audio. Formatted as codec_sample_rate_bitrate.",
-            "title": "Output Format",
-            "default": "mp3_44100_128",
             "enum": [
               "mp3_22050_32",
               "mp3_44100_32",
@@ -104,27 +120,20 @@
               "opus_48000_128",
               "opus_48000_192"
             ],
-            "type": "string"
+            "default": "mp3_44100_128",
+            "type": "string",
+            "title": "Output Format"
           },
-          "loop": {
-            "description": "Whether to create a sound effect that loops smoothly.",
-            "title": "Loop",
-            "default": false,
-            "type": "boolean"
-          },
-          "text": {
-            "description": "The text describing the sound effect to generate",
-            "title": "Text",
-            "examples": [
-              "Spacious braam suitable for high-impact movie trailer moments",
-              "A gentle wind chime tinkling in a soft breeze"
-            ],
-            "maxLength": 450,
-            "type": "string"
+          "prompt_influence": {
+            "maximum": 1,
+            "description": "How closely to follow the prompt (0-1). Higher values mean less variation.",
+            "minimum": 0,
+            "default": 0.3,
+            "type": "number",
+            "title": "Prompt Influence"
           },
           "duration_seconds": {
             "description": "Duration in seconds (0.5-22). If None, optimal duration will be determined from prompt.",
-            "title": "Duration Seconds",
             "anyOf": [
               {
                 "maximum": 22,
@@ -134,93 +143,58 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "Duration Seconds"
           },
-          "prompt_influence": {
-            "description": "How closely to follow the prompt (0-1). Higher values mean less variation.",
-            "title": "Prompt Influence",
-            "maximum": 1,
-            "minimum": 0,
-            "default": 0.3,
-            "type": "number"
+          "text": {
+            "maxLength": 450,
+            "description": "The text describing the sound effect to generate",
+            "examples": [
+              "Spacious braam suitable for high-impact movie trailer moments",
+              "A gentle wind chime tinkling in a soft breeze"
+            ],
+            "type": "string",
+            "title": "Text"
           }
-        },
-        "required": [
-          "text"
-        ],
-        "x-fal-order-properties": [
-          "text",
-          "enable_safety_checker",
-          "duration_seconds",
-          "prompt_influence",
-          "output_format",
-          "loop"
-        ],
-        "type": "object"
+        }
       },
       "ElevenlabsSoundEffectsV2Output": {
-        "description": "Output format for generated sound effects",
+        "required": [
+          "audio"
+        ],
         "title": "SoundEffectOutput",
+        "description": "Output format for generated sound effects",
+        "x-fal-order-properties": [
+          "audio"
+        ],
+        "type": "object",
         "properties": {
           "audio": {
+            "$ref": "#/components/schemas/File",
             "description": "The generated sound effect audio file in MP3 format",
             "examples": [
               {
                 "url": "https://v3.fal.media/files/lion/WgnO-jy6WduosuG_Ibobx_sound_effect.mp3"
               }
-            ],
-            "$ref": "#/components/schemas/File"
+            ]
           }
-        },
-        "required": [
-          "audio"
-        ],
-        "x-fal-order-properties": [
-          "audio"
-        ],
-        "type": "object"
+        }
       },
       "File": {
+        "required": [
+          "url"
+        ],
         "title": "File",
+        "x-fal-order-properties": [
+          "url",
+          "content_type",
+          "file_name",
+          "file_size"
+        ],
+        "type": "object",
         "properties": {
-          "content_type": {
-            "description": "The mime type of the file.",
-            "title": "Content Type",
-            "examples": [
-              "image/png"
-            ],
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "file_name": {
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "title": "File Name",
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "url": {
-            "description": "The URL where the file can be downloaded from.",
-            "title": "Url",
-            "type": "string"
-          },
           "file_size": {
             "description": "The size of the file in bytes.",
-            "title": "File Size",
             "examples": [
               4404019
             ],
@@ -231,19 +205,45 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "File Size"
+          },
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
+          },
+          "content_type": {
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
+            ],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          },
+          "url": {
+            "description": "The URL where the file can be downloaded from.",
+            "type": "string",
+            "title": "Url"
           }
-        },
-        "required": [
-          "url"
-        ],
-        "x-fal-order-properties": [
-          "url",
-          "content_type",
-          "file_name",
-          "file_size"
-        ],
-        "type": "object"
+        }
       }
     }
   },

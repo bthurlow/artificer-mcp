@@ -71,33 +71,67 @@
         ]
       },
       "ChatterboxTextToSpeechMultilingualInput": {
+        "type": "object",
         "title": "ChatterboxMultilingualRequest",
+        "required": [
+          "text"
+        ],
+        "x-fal-order-properties": [
+          "text",
+          "enable_safety_checker",
+          "voice",
+          "custom_audio_language",
+          "exaggeration",
+          "temperature",
+          "cfg_scale",
+          "seed"
+        ],
         "properties": {
-          "enable_safety_checker": {
-            "title": "Enable Safety Checker",
-            "description": "Check input content for safety. Disabling requires account authorization.",
-            "default": true,
-            "type": "boolean"
+          "text": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Text",
+            "description": "The text to be converted to speech (maximum 300 characters). Supports 23 languages including English, French, German, Spanish, Italian, Portuguese, Hindi, Arabic, Chinese, Japanese, Korean, and more.",
+            "examples": [
+              "Last month, we reached a new milestone with two billion views on our YouTube channel.",
+              "Le mois dernier, nous avons atteint un nouveau jalon avec deux milliards de vues sur notre chaîne YouTube."
+            ]
           },
           "cfg_scale": {
-            "title": "CFG Scale",
-            "description": "Configuration/pace weight controlling generation guidance (0.0-1.0). Use 0.0 for language transfer to mitigate accent inheritance.",
             "maximum": 1,
-            "minimum": 0,
+            "type": "number",
+            "title": "CFG Scale",
             "default": 0.5,
-            "type": "number"
+            "description": "Configuration/pace weight controlling generation guidance (0.0-1.0). Use 0.0 for language transfer to mitigate accent inheritance.",
+            "minimum": 0
           },
-          "temperature": {
-            "title": "Temperature",
-            "description": "Controls randomness and variation in generation (0.05-2.0). Higher values create more varied speech patterns.",
+          "enable_safety_checker": {
+            "type": "boolean",
+            "title": "Enable Safety Checker",
+            "default": true,
+            "description": "Check input content for safety. Disabling requires account authorization."
+          },
+          "exaggeration": {
             "maximum": 2,
-            "minimum": 0.05,
-            "default": 0.8,
-            "type": "number"
+            "type": "number",
+            "title": "Exaggeration",
+            "default": 0.5,
+            "description": "Controls speech expressiveness and emotional intensity (0.25-2.0). 0.5 is neutral, higher values increase expressiveness. Extreme values may be unstable.",
+            "minimum": 0.25
+          },
+          "seed": {
+            "title": "Seed",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Random seed for reproducible results. Set to 0 for random generation, or provide a specific number for consistent outputs."
           },
           "voice": {
-            "title": "Voice",
-            "description": "Language code for synthesis, or a reference audio URL with custom_audio_language selected. Invalid reference audio is rejected with a non-billable 422 error.",
             "examples": [
               "english",
               "arabic",
@@ -123,22 +157,21 @@
               "turkish",
               "chinese"
             ],
+            "type": "string",
+            "title": "Voice",
             "default": "english",
-            "type": "string"
+            "description": "Language code for synthesis, or a reference audio URL with custom_audio_language selected. Invalid reference audio is rejected with a non-billable 422 error."
           },
-          "text": {
-            "title": "Text",
-            "description": "The text to be converted to speech (maximum 300 characters). Supports 23 languages including English, French, German, Spanish, Italian, Portuguese, Hindi, Arabic, Chinese, Japanese, Korean, and more.",
-            "examples": [
-              "Last month, we reached a new milestone with two billion views on our YouTube channel.",
-              "Le mois dernier, nous avons atteint un nouveau jalon avec deux milliards de vues sur notre chaîne YouTube."
-            ],
-            "maxLength": 300,
-            "type": "string"
+          "temperature": {
+            "maximum": 2,
+            "type": "number",
+            "title": "Temperature",
+            "default": 0.8,
+            "description": "Controls randomness and variation in generation (0.05-2.0). Higher values create more varied speech patterns.",
+            "minimum": 0.05
           },
           "custom_audio_language": {
             "title": "Custom Audio Language",
-            "description": "If using a custom audio URL, specify the language of the audio here. Ignored if voice is not a custom url.",
             "anyOf": [
               {
                 "enum": [
@@ -171,119 +204,35 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "seed": {
-            "title": "Seed",
-            "description": "Random seed for reproducible results. Set to 0 for random generation, or provide a specific number for consistent outputs.",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "exaggeration": {
-            "title": "Exaggeration",
-            "description": "Controls speech expressiveness and emotional intensity (0.25-2.0). 0.5 is neutral, higher values increase expressiveness. Extreme values may be unstable.",
-            "maximum": 2,
-            "minimum": 0.25,
-            "default": 0.5,
-            "type": "number"
+            ],
+            "description": "If using a custom audio URL, specify the language of the audio here. Ignored if voice is not a custom url."
           }
-        },
-        "required": [
-          "text"
-        ],
-        "x-fal-order-properties": [
-          "text",
-          "enable_safety_checker",
-          "voice",
-          "custom_audio_language",
-          "exaggeration",
-          "temperature",
-          "cfg_scale",
-          "seed"
-        ],
-        "type": "object"
+        }
       },
       "ChatterboxTextToSpeechMultilingualOutput": {
+        "type": "object",
         "title": "ChatterboxMultilingualOutput",
+        "required": [
+          "audio"
+        ],
+        "x-fal-order-properties": [
+          "audio"
+        ],
         "properties": {
           "audio": {
+            "$ref": "#/components/schemas/File",
             "description": "The generated multilingual speech audio file",
             "examples": [
               {
                 "url": "https://v3.fal.media/files/example/multilingual_speech_output.wav"
               }
-            ],
-            "$ref": "#/components/schemas/File"
+            ]
           }
-        },
-        "required": [
-          "audio"
-        ],
-        "x-fal-order-properties": [
-          "audio"
-        ],
-        "type": "object"
+        }
       },
       "File": {
+        "type": "object",
         "title": "File",
-        "properties": {
-          "url": {
-            "title": "Url",
-            "description": "The URL where the file can be downloaded from.",
-            "type": "string"
-          },
-          "file_name": {
-            "title": "File Name",
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "content_type": {
-            "title": "Content Type",
-            "description": "The mime type of the file.",
-            "examples": [
-              "image/png"
-            ],
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "file_size": {
-            "title": "File Size",
-            "description": "The size of the file in bytes.",
-            "examples": [
-              4404019
-            ],
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
         "required": [
           "url"
         ],
@@ -293,7 +242,58 @@
           "file_name",
           "file_size"
         ],
-        "type": "object"
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "The URL where the file can be downloaded from."
+          },
+          "file_name": {
+            "title": "File Name",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ]
+          },
+          "content_type": {
+            "title": "Content Type",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
+            ]
+          },
+          "file_size": {
+            "title": "File Size",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The size of the file in bytes.",
+            "examples": [
+              4404019
+            ]
+          }
+        }
       }
     }
   },

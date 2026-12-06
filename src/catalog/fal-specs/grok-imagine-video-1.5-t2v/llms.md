@@ -48,11 +48,14 @@ The API accepts the following input parameters:
 - **`aspect_ratio`** (`AspectRatioEnum`, _optional_):
   Aspect ratio of the generated video. Default value: `"16:9"`
   - Default: `"16:9"`
-  - Options: `"16:9"`, `"4:3"`, `"3:2"`, `"1:1"`, `"2:3"`, `"3:4"`, `"9:16"`
+  - Options: `"16:9"`, `"4:3"`, `"3:2"`, `"1:1"`, `"2:3"`, `"3:4"`, `"9:16"`, `"21:9"`, `"5:2"`
 
 - **`enable_safety_checker`** (`boolean`, _optional_):
   Authorized callers may set false to request relaxed screening. Default value: `true`
   - Default: `true`
+
+- **`generate_audio`** (`boolean`, _optional_):
+  Whether to generate audio. When unset, xAI's default applies (audio included).
 
 
 
@@ -83,7 +86,7 @@ The API returns the following output format:
 
 - **`video`** (`VideoFile`, _required_):
   The generated video.
-  - Examples: {"content_type":"video/mp4","duration":6.041667,"width":1280,"height":720,"num_frames":145,"url":"https://v3b.fal.media/files/b/0a8b90e4/RUAbFYlssdqnbjNLmE8qP_IX7BNYGP.mp4","file_name":"RUAbFYlssdqnbjNLmE8qP_IX7BNYGP.mp4","fps":24}
+  - Examples: {"url":"https://v3b.fal.media/files/b/0a8b90e4/RUAbFYlssdqnbjNLmE8qP_IX7BNYGP.mp4","duration":6.041667,"num_frames":145,"height":720,"content_type":"video/mp4","width":1280,"fps":24,"file_name":"RUAbFYlssdqnbjNLmE8qP_IX7BNYGP.mp4"}
 
 
 
@@ -92,14 +95,14 @@ The API returns the following output format:
 ```json
 {
   "video": {
-    "content_type": "video/mp4",
-    "duration": 6.041667,
-    "width": 1280,
-    "height": 720,
-    "num_frames": 145,
     "url": "https://v3b.fal.media/files/b/0a8b90e4/RUAbFYlssdqnbjNLmE8qP_IX7BNYGP.mp4",
-    "file_name": "RUAbFYlssdqnbjNLmE8qP_IX7BNYGP.mp4",
-    "fps": 24
+    "duration": 6.041667,
+    "num_frames": 145,
+    "height": 720,
+    "content_type": "video/mp4",
+    "width": 1280,
+    "fps": 24,
+    "file_name": "RUAbFYlssdqnbjNLmE8qP_IX7BNYGP.mp4"
   }
 }
 ```

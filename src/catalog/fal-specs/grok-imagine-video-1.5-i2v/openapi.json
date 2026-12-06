@@ -72,94 +72,166 @@
       },
       "GrokImagineVideoV15ImageToVideoInput": {
         "title": "XAIImageToVideoV15Input",
+        "required": [
+          "prompt",
+          "image_url"
+        ],
+        "type": "object",
         "description": "``grok-imagine-video-1.5`` image-to-video (no ``aspect_ratio``).\n\nWidens ``resolution`` to add the 1080p tier supported by the 1.5 model\n(the standard model remains 480p/720p only).",
         "x-fal-order-properties": [
           "prompt",
           "duration",
           "resolution",
           "image_url",
+          "end_image_url",
+          "keyframes",
+          "generate_audio",
           "enable_safety_checker"
         ],
         "properties": {
+          "end_image_url": {
+            "title": "End Image URL",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "URL of an image to pin as the exact last frame. Supported on Grok Imagine Video 1.5 (not Lite). Billed as an additional input image."
+          },
+          "generate_audio": {
+            "title": "Generate Audio",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether to generate audio. When unset, xAI's default applies (audio included)."
+          },
+          "enable_safety_checker": {
+            "title": "Enable Safety Checker",
+            "type": "boolean",
+            "default": true,
+            "description": "Authorized callers may set false to request relaxed screening."
+          },
+          "duration": {
+            "maximum": 15,
+            "type": "integer",
+            "title": "Duration",
+            "default": 6,
+            "description": "Video duration in seconds.",
+            "minimum": 1
+          },
+          "image_url": {
+            "title": "Image URL",
+            "type": "string",
+            "description": "URL of the input image for video generation.",
+            "examples": [
+              "https://v3b.fal.media/files/b/0a8b90e0/BFLE9VDlZqsryU-UA3BoD_image_004.png"
+            ]
+          },
+          "prompt": {
+            "title": "Prompt",
+            "maxLength": 4096,
+            "type": "string",
+            "description": "Text description of desired changes or motion in the video.",
+            "examples": [
+              "Medieval knight in ornate armor walking through a mystical forest, bioluminescent plants pulsing with light, ancient stone ruins overgrown with glowing vines, over-the-shoulder camera, dark fantasy aesthetic, volumetric fog and Lumen lighting"
+            ]
+          },
+          "keyframes": {
+            "title": "Keyframes",
+            "anyOf": [
+              {
+                "maxItems": 4,
+                "items": {
+                  "$ref": "#/components/schemas/XAIVideoKeyframe"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Up to 4 images pinned at exact times strictly inside the clip. Supported on Grok Imagine Video 1.5 (not Lite). Each is billed as an additional input image."
+          },
           "resolution": {
-            "title": "Resolution",
-            "description": "Resolution of the output video.",
-            "default": "720p",
             "enum": [
               "480p",
               "720p",
               "1080p"
             ],
-            "type": "string"
-          },
-          "enable_safety_checker": {
-            "default": true,
-            "description": "Authorized callers may set false to request relaxed screening.",
-            "title": "Enable Safety Checker",
-            "type": "boolean"
-          },
-          "duration": {
-            "minimum": 1,
-            "description": "Video duration in seconds.",
-            "default": 6,
-            "maximum": 15,
-            "title": "Duration",
-            "type": "integer"
-          },
-          "prompt": {
-            "examples": [
-              "Medieval knight in ornate armor walking through a mystical forest, bioluminescent plants pulsing with light, ancient stone ruins overgrown with glowing vines, over-the-shoulder camera, dark fantasy aesthetic, volumetric fog and Lumen lighting"
-            ],
-            "description": "Text description of desired changes or motion in the video.",
-            "maxLength": 4096,
-            "title": "Prompt",
-            "type": "string"
-          },
-          "image_url": {
-            "examples": [
-              "https://v3b.fal.media/files/b/0a8b90e0/BFLE9VDlZqsryU-UA3BoD_image_004.png"
-            ],
-            "description": "URL of the input image for video generation.",
-            "title": "Image URL",
-            "type": "string"
+            "title": "Resolution",
+            "type": "string",
+            "default": "720p",
+            "description": "Resolution of the output video."
           }
-        },
-        "required": [
-          "prompt",
-          "image_url"
-        ],
-        "type": "object"
+        }
       },
       "GrokImagineVideoV15ImageToVideoOutput": {
         "title": "XAIImageToVideoOutput",
+        "required": [
+          "video"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "video"
         ],
         "properties": {
           "video": {
+            "$ref": "#/components/schemas/VideoFile",
+            "description": "The generated video.",
             "examples": [
               {
-                "content_type": "video/mp4",
-                "duration": 6.041667,
-                "width": 1280,
-                "height": 720,
-                "num_frames": 145,
                 "url": "https://v3b.fal.media/files/b/0a8b90e0/0Ci1dviuSnEyUZzBUq-_5_nu7MrAAa.mp4",
-                "file_name": "0Ci1dviuSnEyUZzBUq-_5_nu7MrAAa.mp4",
-                "fps": 24
+                "duration": 6.041667,
+                "num_frames": 145,
+                "height": 720,
+                "content_type": "video/mp4",
+                "width": 1280,
+                "fps": 24,
+                "file_name": "0Ci1dviuSnEyUZzBUq-_5_nu7MrAAa.mp4"
               }
-            ],
-            "description": "The generated video.",
-            "$ref": "#/components/schemas/VideoFile"
+            ]
           }
-        },
+        }
+      },
+      "XAIVideoKeyframe": {
+        "title": "XAIVideoKeyframe",
         "required": [
-          "video"
+          "image_url",
+          "timestamp"
         ],
-        "type": "object"
+        "type": "object",
+        "x-fal-order-properties": [
+          "image_url",
+          "timestamp"
+        ],
+        "properties": {
+          "image_url": {
+            "title": "Image URL",
+            "type": "string",
+            "description": "URL of the image to pin at `timestamp`."
+          },
+          "timestamp": {
+            "title": "Timestamp",
+            "type": "number",
+            "description": "Time in seconds at which the image is pinned. Must be strictly between 0 and the video duration.",
+            "exclusiveMinimum": 0
+          }
+        }
       },
       "VideoFile": {
         "title": "VideoFile",
+        "required": [
+          "url"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -172,62 +244,12 @@
           "num_frames"
         ],
         "properties": {
-          "content_type": {
-            "examples": [
-              "image/png"
-            ],
-            "description": "The mime type of the file.",
-            "title": "Content Type",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "duration": {
-            "description": "The duration of the video",
-            "title": "Duration",
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "width": {
-            "description": "The width of the video",
-            "title": "Width",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "height": {
-            "description": "The height of the video",
-            "title": "Height",
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
+          "url": {
+            "title": "Url",
+            "type": "string",
+            "description": "The URL where the file can be downloaded from."
           },
           "file_size": {
-            "examples": [
-              4404019
-            ],
-            "description": "The size of the file in bytes.",
             "title": "File Size",
             "anyOf": [
               {
@@ -236,10 +258,25 @@
               {
                 "type": "null"
               }
+            ],
+            "description": "The size of the file in bytes.",
+            "examples": [
+              4404019
             ]
           },
+          "duration": {
+            "title": "Duration",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The duration of the video"
+          },
           "num_frames": {
-            "description": "The number of frames in the video",
             "title": "Num Frames",
             "anyOf": [
               {
@@ -248,19 +285,23 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "url": {
-            "description": "The URL where the file can be downloaded from.",
-            "title": "Url",
-            "type": "string"
-          },
-          "file_name": {
-            "examples": [
-              "z9RV14K95DvU.png"
             ],
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "title": "File Name",
+            "description": "The number of frames in the video"
+          },
+          "height": {
+            "title": "Height",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The height of the video"
+          },
+          "content_type": {
+            "title": "Content Type",
             "anyOf": [
               {
                 "type": "string"
@@ -268,10 +309,25 @@
               {
                 "type": "null"
               }
+            ],
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
             ]
           },
+          "width": {
+            "title": "Width",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The width of the video"
+          },
           "fps": {
-            "description": "The FPS of the video",
             "title": "Fps",
             "anyOf": [
               {
@@ -280,13 +336,25 @@
               {
                 "type": "null"
               }
+            ],
+            "description": "The FPS of the video"
+          },
+          "file_name": {
+            "title": "File Name",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
             ]
           }
-        },
-        "required": [
-          "url"
-        ],
-        "type": "object"
+        }
       }
     }
   },

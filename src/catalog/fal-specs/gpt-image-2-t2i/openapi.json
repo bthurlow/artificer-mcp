@@ -71,11 +71,6 @@
         ]
       },
       "GptImage2Input": {
-        "type": "object",
-        "required": [
-          "prompt"
-        ],
-        "title": "TextToImageRequest",
         "x-fal-order-properties": [
           "prompt",
           "image_size",
@@ -88,74 +83,9 @@
           "enable_safety_checker"
         ],
         "properties": {
-          "output_format": {
-            "enum": [
-              "jpeg",
-              "png",
-              "webp"
-            ],
-            "type": "string",
-            "description": "Output format for the images",
-            "title": "Output Format",
-            "default": "png"
-          },
-          "prompt": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Prompt",
-            "description": "The prompt for image generation",
-            "examples": [
-              "create a realistic image taken with iphone at these coordinates 41°43′32″N 49°56′49″W 15 April 1912"
-            ],
-            "maxLength": 32000
-          },
-          "quality": {
-            "enum": [
-              "auto",
-              "low",
-              "medium",
-              "high"
-            ],
-            "type": "string",
-            "default": "high",
-            "title": "Quality",
-            "description": "Quality for the generated image. Use 'auto' to let the model pick the best quality for the prompt."
-          },
-          "background": {
-            "enum": [
-              "auto",
-              "transparent",
-              "opaque"
-            ],
-            "type": "string",
-            "description": "Background for the generated image",
-            "title": "Background",
-            "default": "auto"
-          },
-          "num_images": {
-            "maximum": 10,
-            "type": "integer",
-            "description": "Number of images to generate",
-            "title": "Number of Images",
-            "default": 1,
-            "minimum": 1,
-            "examples": [
-              1
-            ]
-          },
-          "sync_mode": {
-            "type": "boolean",
-            "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history.",
-            "title": "Sync Mode",
-            "default": false
-          },
-          "enable_safety_checker": {
-            "type": "boolean",
-            "description": "Authorized callers may set false to request relaxed screening.",
-            "title": "Enable Safety Checker",
-            "default": true
-          },
           "image_size": {
+            "description": "The size of the generated image. Supports preset names, explicit {width, height}, or 'auto' to let the model pick the best size. Concrete sizes must have both dimensions as multiples of 16, max edge 3840px, aspect ratio <= 3:1, total pixels between 655,360 and 8,294,400.",
+            "default": "landscape_4_3",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ImageSize"
@@ -173,89 +103,154 @@
                 "type": "string"
               }
             ],
-            "title": "Image Size",
-            "default": "landscape_4_3",
-            "description": "The size of the generated image. Supports preset names, explicit {width, height}, or 'auto' to let the model pick the best size. Concrete sizes must have both dimensions as multiples of 16, max edge 3840px, aspect ratio <= 3:1, total pixels between 655,360 and 8,294,400."
+            "title": "Image Size"
+          },
+          "output_format": {
+            "description": "Output format for the images",
+            "enum": [
+              "jpeg",
+              "png",
+              "webp"
+            ],
+            "default": "png",
+            "type": "string",
+            "title": "Output Format"
+          },
+          "background": {
+            "description": "Background for the generated image",
+            "enum": [
+              "auto",
+              "transparent",
+              "opaque"
+            ],
+            "default": "auto",
+            "type": "string",
+            "title": "Background"
+          },
+          "enable_safety_checker": {
+            "description": "Authorized callers may set false to request relaxed screening.",
+            "default": true,
+            "type": "boolean",
+            "title": "Enable Safety Checker"
+          },
+          "quality": {
+            "description": "Quality for the generated image. Use 'auto' to let the model pick the best quality for the prompt.",
+            "enum": [
+              "auto",
+              "low",
+              "medium",
+              "high"
+            ],
+            "default": "high",
+            "type": "string",
+            "title": "Quality"
+          },
+          "num_images": {
+            "minimum": 1,
+            "default": 1,
+            "description": "Number of images to generate",
+            "type": "integer",
+            "maximum": 10,
+            "examples": [
+              1
+            ],
+            "title": "Number of Images"
+          },
+          "sync_mode": {
+            "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history.",
+            "default": false,
+            "type": "boolean",
+            "title": "Sync Mode"
           },
           "output_compression": {
+            "description": "Compression level from 0 to 100. Only supported when output_format is 'jpeg' or 'webp'.",
             "anyOf": [
               {
-                "maximum": 100,
+                "minimum": 0,
                 "type": "integer",
-                "minimum": 0
+                "maximum": 100
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Output Compression",
-            "description": "Compression level from 0 to 100. Only supported when output_format is 'jpeg' or 'webp'."
+            "title": "Output Compression"
+          },
+          "prompt": {
+            "minLength": 1,
+            "description": "The prompt for image generation",
+            "type": "string",
+            "maxLength": 32000,
+            "examples": [
+              "create a realistic image taken with iphone at these coordinates 41°43′32″N 49°56′49″W 15 April 1912"
+            ],
+            "title": "Prompt"
           }
-        }
+        },
+        "required": [
+          "prompt"
+        ],
+        "type": "object",
+        "title": "TextToImageRequest"
       },
       "GptImage2Output": {
-        "type": "object",
-        "required": [
-          "images"
-        ],
-        "title": "ImageResponse",
         "x-fal-order-properties": [
           "images"
         ],
         "properties": {
           "images": {
-            "type": "array",
             "description": "The generated images.",
-            "title": "Images",
             "items": {
               "$ref": "#/components/schemas/ImageFile"
             },
+            "type": "array",
             "examples": [
               [
                 {
+                  "height": 1024,
                   "width": 1024,
-                  "url": "https://v3b.fal.media/files/b/0a869129/EnWrO3XWjPE0nxBDpaQrj.png",
                   "file_name": "EnWrO3XWjPE0nxBDpaQrj.png",
-                  "content_type": "image/png",
-                  "height": 1024
+                  "url": "https://v3b.fal.media/files/b/0a869129/EnWrO3XWjPE0nxBDpaQrj.png",
+                  "content_type": "image/png"
                 }
               ]
-            ]
-          }
-        }
-      },
-      "ImageSize": {
-        "type": "object",
-        "properties": {
-          "width": {
-            "maximum": 14142,
-            "exclusiveMinimum": 0,
-            "type": "integer",
-            "description": "The width of the generated image.",
-            "title": "Width",
-            "default": 512
-          },
-          "height": {
-            "maximum": 14142,
-            "exclusiveMinimum": 0,
-            "type": "integer",
-            "description": "The height of the generated image.",
-            "title": "Height",
-            "default": 512
+            ],
+            "title": "Images"
           }
         },
-        "title": "ImageSize",
+        "required": [
+          "images"
+        ],
+        "type": "object",
+        "title": "ImageResponse"
+      },
+      "ImageSize": {
         "x-fal-order-properties": [
           "width",
           "height"
-        ]
+        ],
+        "properties": {
+          "width": {
+            "description": "The width of the generated image.",
+            "default": 512,
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 14142,
+            "title": "Width"
+          },
+          "height": {
+            "description": "The height of the generated image.",
+            "default": 512,
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 14142,
+            "title": "Height"
+          }
+        },
+        "type": "object",
+        "title": "ImageSize"
       },
       "ImageFile": {
-        "type": "object",
-        "required": [
-          "url"
-        ],
-        "title": "ImageFile",
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -265,7 +260,8 @@
           "height"
         ],
         "properties": {
-          "width": {
+          "height": {
+            "description": "The height of the image",
             "anyOf": [
               {
                 "type": "integer"
@@ -274,15 +270,57 @@
                 "type": "null"
               }
             ],
-            "title": "Width",
-            "description": "The width of the image"
+            "title": "Height"
+          },
+          "content_type": {
+            "description": "The mime type of the file.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "image/png"
+            ],
+            "title": "Content Type"
+          },
+          "width": {
+            "description": "The width of the image",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          },
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "z9RV14K95DvU.png"
+            ],
+            "title": "File Name"
           },
           "url": {
-            "type": "string",
             "description": "The URL where the file can be downloaded from.",
+            "type": "string",
             "title": "Url"
           },
           "file_size": {
+            "description": "The size of the file in bytes.",
             "anyOf": [
               {
                 "type": "integer"
@@ -291,55 +329,17 @@
                 "type": "null"
               }
             ],
-            "title": "File Size",
-            "description": "The size of the file in bytes.",
             "examples": [
               4404019
-            ]
-          },
-          "file_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
             ],
-            "title": "File Name",
-            "description": "The name of the file. It will be auto-generated if not provided.",
-            "examples": [
-              "z9RV14K95DvU.png"
-            ]
-          },
-          "content_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Content Type",
-            "description": "The mime type of the file.",
-            "examples": [
-              "image/png"
-            ]
-          },
-          "height": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Height",
-            "description": "The height of the image"
+            "title": "File Size"
           }
-        }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "title": "ImageFile"
       }
     }
   },

@@ -71,6 +71,11 @@
         ]
       },
       "KlingVideoV25TurboStandardImageToVideoInput": {
+        "required": [
+          "prompt",
+          "image_url"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "enable_safety_checker",
           "prompt",
@@ -80,94 +85,93 @@
           "cfg_scale"
         ],
         "title": "ImageToVideoV25StandardRequest",
-        "type": "object",
-        "required": [
-          "prompt",
-          "image_url"
-        ],
         "properties": {
+          "enable_safety_checker": {
+            "description": "Authorized callers may set false to request relaxed screening.",
+            "default": true,
+            "title": "Enable Safety Checker",
+            "type": "boolean"
+          },
           "prompt": {
+            "maxLength": 2500,
             "examples": [
               "Fine grains of salt drift across the flats in a slow, low wind, streaming past the figure's feet. The figure's robe ripples. Light crawls down the face of the monolith as the sun rises millimeter by millimeter — a slow wash of coral replacing indigo. The figure tilts their head upward. Camera creeps forward almost imperceptibly. Monumental, spiritual, glacial."
             ],
             "title": "Prompt",
-            "type": "string",
-            "maxLength": 2500
+            "type": "string"
+          },
+          "negative_prompt": {
+            "maxLength": 2500,
+            "default": "blur, distort, and low quality",
+            "title": "Negative Prompt",
+            "type": "string"
+          },
+          "cfg_scale": {
+            "maximum": 1,
+            "description": "\n            The CFG (Classifier Free Guidance) scale is a measure of how close you want\n            the model to stick to your prompt.\n        ",
+            "minimum": 0,
+            "default": 0.5,
+            "title": "Cfg Scale",
+            "type": "number"
           },
           "duration": {
-            "description": "The duration of the generated video in seconds",
-            "type": "string",
-            "title": "Duration",
             "enum": [
               "5",
               "10"
             ],
-            "default": "5"
-          },
-          "enable_safety_checker": {
-            "description": "Authorized callers may set false to request relaxed screening.",
-            "title": "Enable Safety Checker",
-            "type": "boolean",
-            "default": true
-          },
-          "cfg_scale": {
-            "minimum": 0,
-            "description": "\n            The CFG (Classifier Free Guidance) scale is a measure of how close you want\n            the model to stick to your prompt.\n        ",
-            "title": "Cfg Scale",
-            "type": "number",
-            "maximum": 1,
-            "default": 0.5
-          },
-          "negative_prompt": {
-            "title": "Negative Prompt",
-            "type": "string",
-            "maxLength": 2500,
-            "default": "blur, distort, and low quality"
+            "default": "5",
+            "description": "The duration of the generated video in seconds",
+            "title": "Duration",
+            "type": "string"
           },
           "image_url": {
+            "x-fal": {
+              "min_width": 300,
+              "max_aspect_ratio": 2.5,
+              "min_height": 300,
+              "timeout": 20,
+              "min_aspect_ratio": 0.4,
+              "max_file_size": 10485760
+            },
             "examples": [
               "https://v3b.fal.media/files/b/0a975417/w4qtfMTu-mh_KUgHIZNAH__4BUACOxwlMAEVXDfeYbj_2UxyAg3W.jpg"
             ],
             "limit_description": "Max file size: 10.0MB, Min width: 300px, Min height: 300px, Min aspect ratio: 0.40, Max aspect ratio: 2.50, Timeout: 20.0s",
-            "type": "string",
-            "x-fal": {
-              "max_aspect_ratio": 2.5,
-              "min_aspect_ratio": 0.4,
-              "min_height": 300,
-              "timeout": 20,
-              "min_width": 300,
-              "max_file_size": 10485760
-            },
+            "description": "URL of the image to be used for the video",
             "title": "Image Url",
-            "description": "URL of the image to be used for the video"
+            "type": "string"
           }
         }
       },
       "KlingVideoV25TurboStandardImageToVideoOutput": {
+        "required": [
+          "video"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "video"
         ],
         "title": "ImageToVideoV25StandardOutput",
-        "type": "object",
-        "required": [
-          "video"
-        ],
         "properties": {
           "video": {
+            "$ref": "#/components/schemas/File",
+            "description": "The generated video",
             "examples": [
               {
-                "file_size": 16536912,
+                "url": "https://v3b.fal.media/files/b/0a97541e/EiyjY6_Fjf7XPgR7nUli5_output.mp4",
                 "content_type": "video/mp4",
                 "file_name": "output.mp4",
-                "url": "https://v3b.fal.media/files/b/0a97541e/EiyjY6_Fjf7XPgR7nUli5_output.mp4"
+                "file_size": 16536912
               }
-            ],
-            "$ref": "#/components/schemas/File",
-            "description": "The generated video"
+            ]
           }
         }
       },
       "File": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
         "x-fal-order-properties": [
           "url",
           "content_type",
@@ -175,16 +179,47 @@
           "file_size"
         ],
         "title": "File",
-        "type": "object",
-        "required": [
-          "url"
-        ],
         "properties": {
+          "url": {
+            "description": "The URL where the file can be downloaded from.",
+            "title": "Url",
+            "type": "string"
+          },
+          "content_type": {
+            "description": "The mime type of the file.",
+            "examples": [
+              "image/png"
+            ],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          },
+          "file_name": {
+            "description": "The name of the file. It will be auto-generated if not provided.",
+            "examples": [
+              "z9RV14K95DvU.png"
+            ],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
+          },
           "file_size": {
+            "description": "The size of the file in bytes.",
             "examples": [
               4404019
             ],
-            "title": "File Size",
             "anyOf": [
               {
                 "type": "integer"
@@ -193,42 +228,7 @@
                 "type": "null"
               }
             ],
-            "description": "The size of the file in bytes."
-          },
-          "content_type": {
-            "examples": [
-              "image/png"
-            ],
-            "title": "Content Type",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The mime type of the file."
-          },
-          "file_name": {
-            "examples": [
-              "z9RV14K95DvU.png"
-            ],
-            "title": "File Name",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The name of the file. It will be auto-generated if not provided."
-          },
-          "url": {
-            "title": "Url",
-            "type": "string",
-            "description": "The URL where the file can be downloaded from."
+            "title": "File Size"
           }
         }
       }
