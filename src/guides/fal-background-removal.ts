@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const FAL_BACKGROUND_REMOVAL_GUIDE = `# fal Background Removal & Segmentation (grouped) — Prompt Guide
 
@@ -59,11 +58,10 @@ fal_generate_image({
 `;
 
 export function registerFalBackgroundRemovalPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'fal_background_removal_prompt_guide',
-    'Grouped guide for fal background removal, matting and segmentation models (BiRefNet 2, Pixelcut, FeynoBG, Bria extract-object, SAM 3.1): the ML alternative to the local background-remove tool for soft or photographic edges. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: FAL_BACKGROUND_REMOVAL_GUIDE }] }),
+    'Grouped guide for fal background removal, matting and segmentation models (BiRefNet 2, Pixelcut, FeynoBG, Bria extract-object, SAM 3.1): the ML alternative to the local background-remove tool for soft or photographic edges. Ends with live model status, prices and options from fal; no generation, no cost.',
+    FAL_BACKGROUND_REMOVAL_GUIDE,
   );
 }

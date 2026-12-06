@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const SPECIALIZED_VIDEO_GUIDE = `# Specialized Video Models — Prompt Guide
 
@@ -49,11 +48,10 @@ Per-model fal pages — search at https://fal.ai/explore for the exact slug.
 `;
 
 export function registerSpecializedVideoPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'specialized_video_prompt_guide',
-    'Reference guide for specialized fal video models — Ovi (joint audio+video). One model per niche. Also records the retired routes, none with a replacement: TransPixar (alpha channel), Lyra-2 Zoom (pseudo-3D zoom), MultiShot Master (narrative multi-shot), SkyReels (human-centric i2v) and Infinity Star (autoregressive). No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: SPECIALIZED_VIDEO_GUIDE }] }),
+    'Reference guide for specialized fal video models — Ovi (joint audio+video). One model per niche. Also records the retired routes, none with a replacement: TransPixar (alpha channel), Lyra-2 Zoom (pseudo-3D zoom), MultiShot Master (narrative multi-shot), SkyReels (human-centric i2v) and Infinity Star (autoregressive). Ends with live model status, prices and options from fal; no generation, no cost.',
+    SPECIALIZED_VIDEO_GUIDE,
   );
 }

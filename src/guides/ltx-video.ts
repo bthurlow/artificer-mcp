@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const LTX_GUIDE = `# Lightricks LTX Video — Prompt Guide
 
@@ -116,11 +115,13 @@ Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; i
 `;
 
 export function registerLtxVideoPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'ltx_video_prompt_guide',
-    'Reference guide for Lightricks LTX Video — full lineage including LTX-2.3 / LTX-2.3-22b / LTX-2 / LTX-2-19b / LTX legacy. 31 routes spanning closed-tier and open-weights with LoRA support. Cheapest path to 1080p+ with audio. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: LTX_GUIDE }] }),
+    'Reference guide for Lightricks LTX Video — full lineage including LTX-2.3 / LTX-2.3-22b / LTX-2 / LTX-2-19b / LTX legacy. 31 routes spanning closed-tier and open-weights with LoRA support. Cheapest path to 1080p+ with audio. Ends with live model status, prices and options from fal; no generation, no cost.',
+    LTX_GUIDE,
+    {
+      families: ['ltx'],
+    },
   );
 }

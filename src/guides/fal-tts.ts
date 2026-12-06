@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const FAL_TTS_GUIDE = `# fal Text-to-Speech (grouped) — Prompt Guide
 
@@ -76,11 +75,10 @@ fal_generate_speech({
 `;
 
 export function registerFalTtsPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'fal_tts_prompt_guide',
-    'Grouped guide for fal text-to-speech models without a family guide (Qwen Audio 3 / Qwen 3 TTS, xAI, Inworld, Chatterbox Multilingual, ByteDance Seed Speech): which input keys each takes and how they map onto fal_generate_speech. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: FAL_TTS_GUIDE }] }),
+    'Grouped guide for fal text-to-speech models without a family guide (Qwen Audio 3 / Qwen 3 TTS, xAI, Inworld, Chatterbox Multilingual, ByteDance Seed Speech): which input keys each takes and how they map onto fal_generate_speech. Ends with live model status, prices and options from fal; no generation, no cost.',
+    FAL_TTS_GUIDE,
   );
 }

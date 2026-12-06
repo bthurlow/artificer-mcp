@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const ELEVENLABS_SPEECH_GUIDE = `# ElevenLabs Speech (fal-hosted TTS) Prompt Guide
 
@@ -77,11 +76,13 @@ Multilingual v2 with an explicit \`language_code\` is the reliable path. Without
 `;
 
 export function registerElevenlabsSpeechPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'elevenlabs_speech_prompt_guide',
-    'Prompt guidance for ElevenLabs TTS on fal — covers Turbo v2.5, Multilingual v2, and Eleven v3. 20+ prebuilt voices, stability / similarity / style / speed knobs, previous_text / next_text continuity hints, language_code for multilingual paths. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: ELEVENLABS_SPEECH_GUIDE }] }),
+    'Prompt guidance for ElevenLabs TTS on fal — covers Turbo v2.5, Multilingual v2, and Eleven v3. 20+ prebuilt voices, stability / similarity / style / speed knobs, previous_text / next_text continuity hints, language_code for multilingual paths. Ends with live model status, prices and options from fal; no generation, no cost.',
+    ELEVENLABS_SPEECH_GUIDE,
+    {
+      families: ['elevenlabs/tts'],
+    },
   );
 }

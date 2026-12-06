@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const VEED_FABRIC_GUIDE = `# veed/fabric-1.0 (Image-to-Video, Audio-Driven) Prompt Guide
 
@@ -66,13 +65,13 @@ No Google route — veed is fal-hosted only.
 `;
 
 export function registerVeedFabricPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'veed_fabric_prompt_guide',
-    'Get structured prompt guidance for veed/fabric-1.0 (fal). Audio-driven talking head at 480p (fast preview) or 720p. Covers the resolution requirement, exact-audio-match behavior, lack of prompt parameter, and when to pick veed over Wan or Kling. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({
-      content: [{ type: 'text', text: VEED_FABRIC_GUIDE }],
-    }),
+    'Get structured prompt guidance for veed/fabric-1.0 (fal). Audio-driven talking head at 480p (fast preview) or 720p. Covers the resolution requirement, exact-audio-match behavior, lack of prompt parameter, and when to pick veed over Wan or Kling. Ends with live model status, prices and options from fal; no generation, no cost.',
+    VEED_FABRIC_GUIDE,
+    {
+      families: ['veed/fabric'],
+    },
   );
 }

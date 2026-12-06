@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const HAPPY_HORSE_GUIDE = `# Alibaba Happy Horse — Prompt Guide
 
@@ -67,11 +66,13 @@ Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; i
 `;
 
 export function registerHappyHorsePromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'happy_horse_prompt_guide',
-    'Reference guide for Alibaba Happy Horse — talking-head with native audio + multilingual lip-sync (Mandarin, Cantonese, Japanese, Korean, English). t2v / i2v / reference variants. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: HAPPY_HORSE_GUIDE }] }),
+    'Reference guide for Alibaba Happy Horse — talking-head with native audio + multilingual lip-sync (Mandarin, Cantonese, Japanese, Korean, English). t2v / i2v / reference variants. Ends with live model status, prices and options from fal; no generation, no cost.',
+    HAPPY_HORSE_GUIDE,
+    {
+      families: ['happy-horse'],
+    },
   );
 }

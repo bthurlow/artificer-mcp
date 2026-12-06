@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const VEO_GUIDE = `# Veo Video Generation — Prompt Guide
 
@@ -153,13 +152,13 @@ All fal slugs route through \`fal_generate_video\` with \`FAL_KEY\`. The Veo 3.1
 `;
 
 export function registerVeoPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'veo_video_prompt_guide',
-    'Reference guide for the Veo video family on fal (Veo 3.1 Pro/Fast/Lite across t2v/i2v/reference-to-video/first-last-frame, Veo 3 Pro/Fast t2v+i2v). Covers tier selection, native-audio dialogue patterns, the per-modality wire-key quirks (image_urls array for ref, first_frame_url+last_frame_url for FLF), input requirements, and example prompts. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({
-      content: [{ type: 'text', text: VEO_GUIDE }],
-    }),
+    'Reference guide for the Veo video family on fal (Veo 3.1 Pro/Fast/Lite across t2v/i2v/reference-to-video/first-last-frame, Veo 3 Pro/Fast t2v+i2v). Covers tier selection, native-audio dialogue patterns, the per-modality wire-key quirks (image_urls array for ref, first_frame_url+last_frame_url for FLF), input requirements, and example prompts. Ends with live model status, prices and options from fal; no generation, no cost.',
+    VEO_GUIDE,
+    {
+      families: ['veo'],
+    },
   );
 }

@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const FAL_LIPSYNC_GUIDE = `# fal Lip-Sync & Audio-Driven Performance (grouped) — Prompt Guide
 
@@ -85,11 +84,10 @@ fal_generate_video({
 `;
 
 export function registerFalLipsyncPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'fal_lipsync_prompt_guide',
-    'Grouped guide for fal lip-sync and audio-driven performance models: still + audio → video (OmniHuman 1.5, MiniMax H3 Max lip-sync, Sync-3 avatar, Wan 2.2 S2V) and video + audio re-sync (Sync-3, Sync React-1, Kling, VEED, Heygen). Includes singing advice: isolated vocal stem, phrase chunking, duets. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: FAL_LIPSYNC_GUIDE }] }),
+    'Grouped guide for fal lip-sync and audio-driven performance models: still + audio → video (OmniHuman 1.5, MiniMax H3 Max lip-sync, Sync-3 avatar, Wan 2.2 S2V) and video + audio re-sync (Sync-3, Sync React-1, Kling, VEED, Heygen). Includes singing advice: isolated vocal stem, phrase chunking, duets. Ends with live model status, prices and options from fal; no generation, no cost.',
+    FAL_LIPSYNC_GUIDE,
   );
 }

@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const TTS_GUIDE = `# Gemini TTS prompt guide
 
@@ -122,13 +121,13 @@ Fal hosts alternative TTS providers (ElevenLabs, OpenAI-compatible voices) — t
 `;
 
 export function registerGeminiTtsPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'gemini_tts_prompt_guide',
-    'Get structured prompt guidance for Gemini TTS (gemini_generate_speech). Covers 30 prebuilt voices, model tiers, style directives, inline audio tags, and multi-speaker patterns with official doc links. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({
-      content: [{ type: 'text', text: TTS_GUIDE }],
-    }),
+    'Get structured prompt guidance for Gemini TTS (gemini_generate_speech). Covers 30 prebuilt voices, model tiers, style directives, inline audio tags, and multi-speaker patterns with official doc links. Ends with live model status, prices and options from fal; no generation, no cost.',
+    TTS_GUIDE,
+    {
+      families: ['gemini'],
+    },
   );
 }

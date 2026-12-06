@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const ELEVENLABS_SFX_GUIDE = `# ElevenLabs Sound Effects v2 Prompt Guide
 
@@ -88,11 +87,13 @@ Keep prompts under ~15 words. Long prompts don't help SFX the way they help musi
 `;
 
 export function registerElevenlabsSfxPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'elevenlabs_sfx_prompt_guide',
-    'Prompt guidance for ElevenLabs Sound Effects v2 on fal. Short descriptive SFX up to 22s. Covers duration_seconds, prompt_influence, loop:true for ambient beds, output format choices, and prompt anatomy (object + material + action verb + environment). No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: ELEVENLABS_SFX_GUIDE }] }),
+    'Prompt guidance for ElevenLabs Sound Effects v2 on fal. Short descriptive SFX up to 22s. Covers duration_seconds, prompt_influence, loop:true for ambient beds, output format choices, and prompt anatomy (object + material + action verb + environment). Ends with live model status, prices and options from fal; no generation, no cost.',
+    ELEVENLABS_SFX_GUIDE,
+    {
+      families: ['elevenlabs/sound-effects'],
+    },
   );
 }

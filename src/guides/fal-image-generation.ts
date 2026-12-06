@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const FAL_IMAGE_GENERATION_GUIDE = `# fal Image Generation (grouped) — Prompt Guide
 
@@ -142,11 +141,10 @@ fal_generate_image({
 `;
 
 export function registerFalImageGenerationPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'fal_image_generation_prompt_guide',
-    'Grouped guide for fal text-to-image models (Seedream 5, GPT Image 2/2.5, FLUX.2, Recraft 4.1 raster + vector, Ideogram 4, Qwen Image 3/Max, Grok Imagine 2, Krea 2, Meta Muse, Luma Uni-1, Hunyuan Image 3, Kling Image, HiDream O1, Z-Image, Wan 2.6, Bria FIBO): which size knob each takes and how to choose an output format. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: FAL_IMAGE_GENERATION_GUIDE }] }),
+    'Grouped guide for fal text-to-image models (Seedream 5, GPT Image 2/2.5, FLUX.2, Recraft 4.1 raster + vector, Ideogram 4, Qwen Image 3/Max, Grok Imagine 2, Krea 2, Meta Muse, Luma Uni-1, Hunyuan Image 3, Kling Image, HiDream O1, Z-Image, Wan 2.6, Bria FIBO): which size knob each takes and how to choose an output format. Ends with live model status, prices and options from fal; no generation, no cost.',
+    FAL_IMAGE_GENERATION_GUIDE,
   );
 }

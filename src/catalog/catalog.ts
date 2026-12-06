@@ -378,6 +378,46 @@ const falModelInfoSchema = z.object({
   limit: z.number().int().min(1).max(100).default(20).describe('Most search results to return.'),
 });
 
+/** One catalog route a prompt guide covers. */
+export interface GuideRoute {
+  slug: string;
+  capability: string;
+  provider: string;
+  tool: string;
+  model: string;
+}
+
+/**
+ * The routes whose entries name this prompt guide, in catalog order, and
+ * every fal endpoint id the catalog holds (under any guide).
+ */
+export function guideRoutes(
+  data: CatalogData,
+  guide: string,
+): { routes: GuideRoute[]; catalogued: Set<string> } {
+  const routes: GuideRoute[] = [];
+  const catalogued = new Set<string>();
+  for (const cap of CAPABILITIES) {
+    for (const entries of Object.values(data[cap] ?? {})) {
+      for (const e of entries) {
+        for (const r of e.access_routes) {
+          if (r.provider === 'fal') catalogued.add(r.model);
+          if (e.prompt_guide === guide) {
+            routes.push({
+              slug: e.slug,
+              capability: cap,
+              provider: r.provider,
+              tool: r.tool,
+              model: r.model,
+            });
+          }
+        }
+      }
+    }
+  }
+  return { routes, catalogued };
+}
+
 export interface FalModelInfoParams {
   model?: string;
   query?: string;

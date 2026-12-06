@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const FAL_IMAGE_EDIT_GUIDE = `# fal Image Edit (grouped) — Prompt Guide
 
@@ -155,11 +154,10 @@ fal_generate_image({
 `;
 
 export function registerFalImageEditPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'fal_image_edit_prompt_guide',
-    "Grouped guide for fal image edit models: instruction and multi-reference edits, layerize, outpaint/reframe, background replacement, object removal, inpainting and virtual try-on, with each model's image input key (image_urls vs image_url vs model-specific keys). No API call — pure reference.",
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: FAL_IMAGE_EDIT_GUIDE }] }),
+    "Grouped guide for fal image edit models: instruction and multi-reference edits, layerize, outpaint/reframe, background replacement, object removal, inpainting and virtual try-on, with each model's image input key (image_urls vs image_url vs model-specific keys). Ends with live model status, prices and options from fal; no generation, no cost.",
+    FAL_IMAGE_EDIT_GUIDE,
   );
 }

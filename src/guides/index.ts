@@ -60,8 +60,9 @@ import { registerBrandSpecTool } from './brand-spec.js';
  * a file here and one import/register call below. See
  * `docs/conventions/prompt-guides.md` for the guide format spec.
  *
- * These are pure reference tools — no side effects, no API calls.
- * They return structured markdown to help compose effective prompts.
+ * These are read-only reference tools: no generation, no cost. They return
+ * structured markdown to help compose effective prompts, ending with a
+ * "Current models" section read live from fal (see `register-guide.ts`).
  */
 export function registerGuideTools(server: McpServer): void {
   // Image

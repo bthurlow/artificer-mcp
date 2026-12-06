@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const MINIMAX_VOICE_CLONE_GUIDE = `# MiniMax Voice Clone Prompt Guide
 
@@ -96,11 +95,10 @@ Capture \`custom_voice_id\` from the response and use it in subsequent \`fal_gen
 `;
 
 export function registerMinimaxVoiceClonePromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'minimax_voice_clone_prompt_guide',
-    'Prompt guidance for MiniMax Voice Clone on fal. Clone a voice from a 10s+ audio sample and get back a custom_voice_id reusable with MiniMax TTS. Covers sample requirements, preview-text option, 7-day retention rule, and the downstream flow for using the cloned voice. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: MINIMAX_VOICE_CLONE_GUIDE }] }),
+    'Prompt guidance for MiniMax Voice Clone on fal. Clone a voice from a 10s+ audio sample and get back a custom_voice_id reusable with MiniMax TTS. Covers sample requirements, preview-text option, 7-day retention rule, and the downstream flow for using the cloned voice. Ends with live model status, prices and options from fal; no generation, no cost.',
+    MINIMAX_VOICE_CLONE_GUIDE,
   );
 }

@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const MINIMAX_MUSIC_GUIDE = `# MiniMax Music 2.6 (Song Generation) Prompt Guide
 
@@ -274,11 +273,13 @@ MiniMax's direct API additionally exposes a \`music-cover\` model (re-sings an e
 `;
 
 export function registerMinimaxMusicPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'minimax_music_prompt_guide',
-    'Prompt guidance for MiniMax Music 2.6 on fal. Full songs with synthetic vocals and structured lyrics. Covers prompt anatomy (Key/BPM prefix + genre + vocals + instrumentation + references + mood), the 14 bracket structure tags, why parentheses get sung, duet/vocal routing limits and the Path A prose-duet pattern, duration as a distribution (batch-and-select), seed caveats, the ## ## accompaniment wrapper, and the nested audio_setting.format knob for WAV. Documents observed behavior that diverges from MiniMax official docs. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: MINIMAX_MUSIC_GUIDE }] }),
+    'Prompt guidance for MiniMax Music 2.6 on fal. Full songs with synthetic vocals and structured lyrics. Covers prompt anatomy (Key/BPM prefix + genre + vocals + instrumentation + references + mood), the 14 bracket structure tags, why parentheses get sung, duet/vocal routing limits and the Path A prose-duet pattern, duration as a distribution (batch-and-select), seed caveats, the ## ## accompaniment wrapper, and the nested audio_setting.format knob for WAV. Documents observed behavior that diverges from MiniMax official docs. Ends with live model status, prices and options from fal; no generation, no cost.',
+    MINIMAX_MUSIC_GUIDE,
+    {
+      families: ['minimax-music', 'minimax/music'],
+    },
   );
 }

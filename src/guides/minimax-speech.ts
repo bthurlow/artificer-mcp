@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const MINIMAX_SPEECH_GUIDE = `# MiniMax Speech 2.8 HD Prompt Guide
 
@@ -97,11 +96,13 @@ Other MiniMax speech variants on fal (Speech 2.8 Turbo, 2.6 HD, 2.6 Turbo, 02 HD
 `;
 
 export function registerMinimaxSpeechPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'minimax_speech_prompt_guide',
-    'Prompt guidance for MiniMax Speech 2.8 HD on fal. Single-voice TTS with 38-language multilingual coverage, inline <#x#> pause markers, interjection tags. Key quirk: uses `prompt` (via extra_params) not `text`. Set output_format:"url" for artificer download flow. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: MINIMAX_SPEECH_GUIDE }] }),
+    'Prompt guidance for MiniMax Speech 2.8 HD on fal. Single-voice TTS with 38-language multilingual coverage, inline <#x#> pause markers, interjection tags. Key quirk: uses `prompt` (via extra_params) not `text`. Set output_format:"url" for artificer download flow. Ends with live model status, prices and options from fal; no generation, no cost.',
+    MINIMAX_SPEECH_GUIDE,
+    {
+      families: ['minimax/speech'],
+    },
   );
 }

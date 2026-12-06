@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const OMNI_GUIDE = `# Gemini Omni Flash (video) — Prompt Guide
 
@@ -124,11 +123,13 @@ Note \`ai.google.dev/gemini-api/docs/video\` covers **Veo**, not Omni. Reading i
 `;
 
 export function registerOmniVideoPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'gemini_omni_video_prompt_guide',
-    'Prompt guidance for Google Gemini Omni Flash video generation. Covers the task modes (text/image/reference-to-video, first-to-last-frame, edit and extend of an input video or a previous result), resolution (360p-4k, upscaled above 720p), stateful conversational editing via previous_interaction_id, the 3-15s / 720p / 24fps / 16:9-9:16 limits, native audio (speech/music/SFX, always on with no off switch — steer via prompt or strip downstream), unsupported features (no system instructions, no structured output, no audio input), ~$0.07/s (720p, 1.2) pricing, and when to pick Omni vs Veo vs MiniMax H3. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: OMNI_GUIDE }] }),
+    'Prompt guidance for Google Gemini Omni Flash video generation. Covers the task modes (text/image/reference-to-video, first-to-last-frame, edit and extend of an input video or a previous result), resolution (360p-4k, upscaled above 720p), stateful conversational editing via previous_interaction_id, the 3-15s / 720p / 24fps / 16:9-9:16 limits, native audio (speech/music/SFX, always on with no off switch — steer via prompt or strip downstream), unsupported features (no system instructions, no structured output, no audio input), ~$0.07/s (720p, 1.2) pricing, and when to pick Omni vs Veo vs MiniMax H3. Ends with live model status, prices and options from fal; no generation, no cost.',
+    OMNI_GUIDE,
+    {
+      families: ['gemini-omni'],
+    },
   );
 }

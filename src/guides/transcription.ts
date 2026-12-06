@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const TRANSCRIPTION_GUIDE = `# fal Transcription (ASR) Prompt Guide
 
@@ -158,11 +157,10 @@ align_text_to_audio({
 `;
 
 export function registerTranscriptionPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'transcription_prompt_guide',
-    'Reference guide for fal-hosted speech-to-text (ASR) models — covers all seven fal STT routes, model selection criteria, per-model wire-key quirks (scribe expects language_code, whisper expects language, etc.), normalized response shape, and example calls. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: TRANSCRIPTION_GUIDE }] }),
+    'Reference guide for fal-hosted speech-to-text (ASR) models — covers all seven fal STT routes, model selection criteria, per-model wire-key quirks (scribe expects language_code, whisper expects language, etc.), normalized response shape, and example calls. Ends with live model status, prices and options from fal; no generation, no cost.',
+    TRANSCRIPTION_GUIDE,
   );
 }

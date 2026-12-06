@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const KLING_GUIDE = `# Kling Video — Prompt Guide (non-avatar)
 
@@ -192,13 +191,13 @@ Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; i
 `;
 
 export function registerKlingVideoPromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'kling_video_prompt_guide',
-    'Reference guide for the full non-avatar Kling video catalog on fal (v2.5-turbo / v2.6 / v3 / O1 / O3, across Pro / Standard / Turbo / 4k tiers and t2v / i2v / reference-to-video / first-last-frame modalities). Covers tier selection, the per-version wire-key inconsistencies (image_url vs start_image_url vs image_urls / elements), multi-shot via multi_prompt, native-audio defaults, and example prompts. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({
-      content: [{ type: 'text', text: KLING_GUIDE }],
-    }),
+    'Reference guide for the full non-avatar Kling video catalog on fal (v2.5-turbo / v2.6 / v3 / O1 / O3, across Pro / Standard / Turbo / 4k tiers and t2v / i2v / reference-to-video / first-last-frame modalities). Covers tier selection, the per-version wire-key inconsistencies (image_url vs start_image_url vs image_urls / elements), multi-shot via multi_prompt, native-audio defaults, and example prompts. Ends with live model status, prices and options from fal; no generation, no cost.',
+    KLING_GUIDE,
+    {
+      families: ['kling-video'],
+    },
   );
 }

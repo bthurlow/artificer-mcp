@@ -1,6 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerTool } from '../utils/register.js';
-import { z } from 'zod';
+import { registerPromptGuide } from './register-guide.js';
 
 const ASS_KARAOKE_GUIDE = `# ASS Karaoke Captions Prompt Guide
 
@@ -135,11 +134,10 @@ The intermediate transcript and ASS files are pure data — they can live in tem
 `;
 
 export function registerAssKaraokePromptGuide(server: McpServer): void {
-  registerTool<Record<string, never>>(
+  registerPromptGuide(
     server,
     'ass_karaoke_prompt_guide',
-    'Reference guide for `build_ass_karaoke` — covers ASS color literal format (`&HAABBGGRR` with inverted alpha), karaoke override tag semantics (`\\k` vs `\\kf` vs `\\ko`), phrase-grouping rules, sizing presets for 9:16 / 16:9 / 1:1, why forced-alignment ASR (Scribe v2) is preferred over Whisper for karaoke timing, and common pitfalls. No API call — pure reference.',
-    z.object({}).shape,
-    async () => ({ content: [{ type: 'text', text: ASS_KARAOKE_GUIDE }] }),
+    'Reference guide for `build_ass_karaoke` — covers ASS color literal format (`&HAABBGGRR` with inverted alpha), karaoke override tag semantics (`\\k` vs `\\kf` vs `\\ko`), phrase-grouping rules, sizing presets for 9:16 / 16:9 / 1:1, why forced-alignment ASR (Scribe v2) is preferred over Whisper for karaoke timing, and common pitfalls. Ends with live model status, prices and options from fal; no generation, no cost.',
+    ASS_KARAOKE_GUIDE,
   );
 }
