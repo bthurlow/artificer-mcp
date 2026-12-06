@@ -36,6 +36,10 @@ export interface LiveModel {
   description?: string;
   /** fal's lifecycle status: "active", "deprecated", … */
   status: string;
+  /** When fal published the endpoint (ISO), if it says. */
+  publishedAt?: string;
+  /** fal's group key for variants of one model release (e.g. "sd25flash"), if any. */
+  group?: string;
   /** ISO date fal retires (or retired) the endpoint, if announced. */
   retiresAt: string | null;
   /** The endpoint fal re-routes to, if it names one. */
@@ -144,6 +148,8 @@ interface RawModel {
     category?: string;
     description?: string;
     status?: string;
+    date?: string;
+    group?: { key?: string };
   };
   retires_at?: string | null;
   replacement?: string | { endpoint_id?: string } | null;
@@ -160,6 +166,8 @@ export function toLiveModel(raw: RawModel): LiveModel | null {
     category: raw.metadata?.category,
     description: raw.metadata?.description,
     status: raw.metadata?.status ?? 'unknown',
+    ...(raw.metadata?.date ? { publishedAt: raw.metadata.date } : {}),
+    ...(raw.metadata?.group?.key ? { group: raw.metadata.group.key } : {}),
     retiresAt: raw.retires_at ?? null,
     replacement: typeof rep === 'string' ? rep : (rep?.endpoint_id ?? null),
   };

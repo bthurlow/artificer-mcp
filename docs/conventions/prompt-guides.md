@@ -164,8 +164,10 @@ names the guide:
 - retirement warnings for routes fal has deprecated, scheduled to retire
   or no longer lists;
 - with `families` set, active endpoints in fal's catalog that contain one
-  of the family fragments, share a category with the guide's models, and
-  aren't in artificer's catalog: candidates for a newer version.
+  of the family fragments, share a category with the guide's models,
+  aren't in artificer's catalog, and were published after the guide's
+  newest model: newer versions. The fal model check (CONTRIBUTING) files
+  the same list as `new-model` issues.
 
 Set `families` (endpoint-id fragments such as `'vidu'` or
 `'kling-video/ai-avatar'`) on single-family guides. Leave it unset on

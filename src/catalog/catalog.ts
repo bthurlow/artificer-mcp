@@ -83,7 +83,7 @@ interface CatalogEntry {
   access_routes: AccessRoute[];
 }
 
-type CatalogData = {
+export type CatalogData = {
   $schema_version?: string;
   notes?: string;
 } & Partial<Record<Capability, Record<string, CatalogEntry[]>>>;
@@ -261,6 +261,24 @@ export function collectFalModels(data: CatalogData, capability?: Capability): st
     }
   }
   return [...ids];
+}
+
+/** Every fal route in the catalog with its slug and prompt guide, in catalog order. */
+export function falRoutes(
+  data: CatalogData,
+): Array<{ slug: string; model: string; guide: string | null }> {
+  const out: Array<{ slug: string; model: string; guide: string | null }> = [];
+  for (const cap of CAPABILITIES) {
+    for (const entries of Object.values(data[cap] ?? {})) {
+      for (const e of entries) {
+        for (const r of e.access_routes) {
+          if (r.provider === 'fal')
+            out.push({ slug: e.slug, model: r.model, guide: e.prompt_guide });
+        }
+      }
+    }
+  }
+  return out;
 }
 
 const catalogSchema = z.object({

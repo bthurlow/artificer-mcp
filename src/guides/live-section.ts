@@ -25,7 +25,8 @@ export interface GuideLiveOptions {
    * Endpoint-id fragments naming this guide's model family, e.g. `vidu` or
    * `kling-video/ai-avatar`. fal is searched for each, and active endpoints
    * that contain it, share a category with the guide's models and aren't
-   * in artificer's catalog are listed as possible newer versions. Leave
+   * in artificer's catalog, published after the guide's newest model, are
+   * listed as newer versions. Leave
    * unset for guides that group unrelated vendors.
    */
   families?: string[];
@@ -96,13 +97,31 @@ function priceCell(p: LivePrice | null | undefined): string {
   return process.env['FAL_KEY'] ? 'n/a' : 'set FAL_KEY';
 }
 
-/** Possible newer versions: same family and category, active, not catalogued. */
-async function familyCandidates(
+/**
+ * Newer models of a guide's family: active fal endpoints that contain one
+ * of the family fragments, share a category with the guide's listed models,
+ * aren't catalogued, and were published after the newest of the guide's
+ * models. The date cut keeps out old versions the catalog skipped on
+ * purpose (MiniMax Music 1.5 next to our 2.6). Shared with the model check
+ * (`scripts/fal-model-check.ts`).
+ */
+export async function familyCandidates(
   families: string[],
-  categories: Set<string>,
+  guideModels: LiveModel[],
   catalogued: Set<string>,
-  search: typeof searchLiveModels,
+  search: (opts: { query: string; limit: number }) => Promise<LiveModel[]>,
 ): Promise<{ found: LiveModel[]; failed: boolean }> {
+  const categories = new Set(
+    guideModels.map((m) => m.category).filter((c): c is string => c !== undefined),
+  );
+  const dates = guideModels
+    .map((m) => m.publishedAt)
+    .filter((d): d is string => d !== undefined)
+    .map((d) => Date.parse(d))
+    .filter((t) => !Number.isNaN(t));
+  const cutoff = dates.length > 0 ? Math.max(...dates) : undefined;
+  const isNewer = (m: LiveModel): boolean =>
+    cutoff === undefined || m.publishedAt === undefined || Date.parse(m.publishedAt) > cutoff;
   const results = await Promise.allSettled(
     families.map((f) => search({ query: f.replace(/[/-]+/g, ' '), limit: 50 })),
   );
@@ -119,7 +138,8 @@ async function familyCandidates(
         m.status === 'active' &&
         m.endpointId.toLowerCase().includes(fragment) &&
         !catalogued.has(m.endpointId) &&
-        (categories.size === 0 || (m.category !== undefined && categories.has(m.category)))
+        (categories.size === 0 || (m.category !== undefined && categories.has(m.category))) &&
+        isNewer(m)
       ) {
         seen.set(m.endpointId, m);
       }
@@ -182,13 +202,11 @@ export async function currentModelsSection(
     const m = models.get(id);
     return m !== undefined && m !== null;
   });
-  const categories = new Set(
-    listed.map((id) => models.get(id)?.category).filter((c): c is string => c !== undefined),
-  );
+  const guideModels = listed.map((id) => models.get(id) as LiveModel);
   const [schemas, family] = await Promise.all([
     (deps.schemas ?? getModelSchemas)(listed).catch(() => new Map<string, unknown>()),
     options.families && options.families.length > 0
-      ? familyCandidates(options.families, categories, catalogued, deps.search ?? searchLiveModels)
+      ? familyCandidates(options.families, guideModels, catalogued, deps.search ?? searchLiveModels)
       : Promise.resolve({ found: [] as LiveModel[], failed: false }),
   ]);
 
@@ -236,7 +254,7 @@ export async function currentModelsSection(
     const shown = family.found.slice(0, MAX_CANDIDATES);
     out.push(
       '',
-      `**In fal's catalog but not artificer's** (${family.found.length}): possibly newer versions of this family. This guide hasn't been checked against them; look one up with \`fal_model_info\`, and run it through \`${fal[0].tool}\` with \`model\` set to its endpoint id.`,
+      `**Newer on fal, not in artificer's catalog** (${family.found.length}): models of this family published after the newest one above. This guide hasn't been checked against them; look one up with \`fal_model_info\`, and run it through \`${fal[0].tool}\` with \`model\` set to its endpoint id.`,
       ...shown.map((m) => `- \`${m.endpointId}\`${m.displayName ? `: ${m.displayName}` : ''}`),
     );
     if (family.found.length > shown.length) {

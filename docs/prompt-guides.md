@@ -6,7 +6,7 @@ A guide's prose covers what changes slowly: how to prompt the model, its quirks,
 
 - each of the guide's catalog routes with fal's status, its current price (needs `FAL_KEY`), and its main options (duration, resolution, aspect ratio and the like, with defaults);
 - **retirement warnings** for any route fal has deprecated, scheduled for retirement or stopped listing;
-- for single-family guides, **models in fal's catalog but not artificer's**: active endpoints of the same family and category that the catalog doesn't have yet, often a newer version. The guide's prose hasn't been checked against them, but they run through the same transport tool with `model` set to the endpoint id.
+- for single-family guides, **newer models on fal that artificer's catalog doesn't have**: active endpoints of the same family and category, published after the guide's newest model. The guide's prose hasn't been checked against them, but they run through the same transport tool with `model` set to the endpoint id.
 
 The live section overrides any price or status the prose mentions. If fal can't be reached, or `ARTIFICER_FAL_LIVE=off`, the section says so and the prose still comes back.
 

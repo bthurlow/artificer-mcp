@@ -44,6 +44,17 @@ artificer reads fal's model data live, through fal's Platform APIs (`src/catalog
 
 So there are no spec snapshots to sync. `models.json` holds only what fal doesn't publish: our slugs, capability and sub-class, prompt guide, and the `cost` description last copied from fal's model page. The catalog rule: a fal route is removed as soon as fal marks it deprecated or retired, or gives it a retirement date (see UPGRADING 0.16.0).
 
+### The fal model check
+
+`yarn fal:check` compares the catalog and guides with fal's live catalog (a dry run: it only prints). It finds:
+
+- **routes to drop** (label `guide-update`): any catalog route fal has deprecated, scheduled to retire, or stopped listing;
+- **new models** (label `new-model`): a model release in a guided family (each guide's `families`), published after the guide's newest model, that the catalog doesn't have. A release's variants (t2v, i2v, reference…) are one finding.
+
+The **fal Model Check** workflow (Actions → run manually; there is no schedule) runs it with `--file-issues`: one issue per finding in the **fal catalog upkeep** milestone, filed by `bthurlow-release-bot`. A finding that already has an issue there, open or closed, is skipped, so close a `new-model` issue as "not planned" to decline the model for good. Its `dry_run` input lists the findings in the run summary without filing. Working the milestone means: drop or swap the routes the `guide-update` issues name, and for each `new-model` issue, decide, then add the model to `models.json` and its guide (inputs and price from `fal_model_info`).
+
+The check runs without `FAL_KEY` (fal's keyless rate limit makes it take a few minutes); add a `FAL_KEY` repository secret to make it faster.
+
 ## Tests
 
 - `yarn test:unit` — fast, no external calls. Runs on every `yarn ci`.

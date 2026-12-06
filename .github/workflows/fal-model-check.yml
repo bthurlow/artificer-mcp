@@ -1,0 +1,65 @@
+name: fal Model Check
+
+# Compares the catalog and prompt guides with fal's live model catalog and
+# files one issue per finding in the "fal catalog upkeep" milestone:
+#
+#   - guide-update: a catalog route fal has deprecated, scheduled to retire,
+#     or stopped listing (the catalog rule says drop it);
+#   - new-model: a model release in a guided family, published after the
+#     guide's newest model, that the catalog doesn't have.
+#
+# A finding that already has an issue in the milestone, open or closed, is
+# skipped, so closing an issue as "not planned" settles it for good.
+# Logic: src/catalog/model-check.ts; runner: scripts/fal-model-check.ts.
+# Locally: `yarn fal:check` (dry run) or `yarn fal:check --file-issues`.
+
+on:
+  # Manual only. A weekly schedule stays off until it's asked for.
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'List findings in the run summary without filing issues'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fal-model-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check fal models
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Issues are filed as bthurlow-release-bot, not GITHUB_TOKEN (same app
+      # and secrets as release.yml), with only the permission it needs.
+      - uses: actions/create-github-app-token@v3
+        id: app-token
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-issues: write
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: yarn
+      - run: yarn install --immutable
+
+      - name: Run the model check
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          # Optional: with a FAL_KEY secret, fal's rate limit is higher and
+          # the run is faster. Without one the script spaces its calls out.
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            yarn fal:check
+          else
+            yarn fal:check --file-issues
+          fi

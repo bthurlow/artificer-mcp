@@ -102,6 +102,18 @@ Add to your MCP config:
 
 Per-call `model` args always win over env overrides.
 
+### fal integration and the fal MCP
+
+The `fal_*` tools call fal directly with `FAL_KEY`; they take local paths and `gs://` URIs like every other tool, and write their output where you ask. Model data comes live from fal's own catalog: `model_catalog` lists artificer's curated models with fal's current status and price, `fal_model_info` looks up or searches any fal model (status, retirement, every input), and each `*_prompt_guide` ends with a live "Current models" section. Any active fal endpoint runs through the transport tools by passing its id as `model`.
+
+We recommend also adding **fal's official MCP server** next to artificer, for discovery: its `recommend_model` and `search_models` tools are fal's own model guidance across their whole catalog. It is a remote server that signs in with your fal account (OAuth, no API key). In Claude Code:
+
+```bash
+claude mcp add --transport http --scope user fal https://mcp.fal.ai/mcp-relay
+```
+
+then sign in with `/mcp`. Other clients: [fal's MCP setup guide](https://fal.ai/docs/documentation/setting-up/mcp). Use it to choose a model, then run it through artificer, which keeps the parts the fal MCP can't do: reading local and `gs://` inputs, writing outputs to your storage, prompt guides, brand defaults, and the post-processing and workflow tools. The two don't overlap in tool names.
+
 ### npx
 
 ```bash
