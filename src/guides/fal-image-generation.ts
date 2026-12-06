@@ -5,7 +5,7 @@ import { z } from 'zod';
 const FAL_IMAGE_GENERATION_GUIDE = `# fal Image Generation (grouped) — Prompt Guide
 
 ## What's in this guide
-Text-to-image models on fal, through \`fal_generate_image\`: Seedream 5, GPT Image 2 / 2.5, FLUX.2, Recraft 4.1 (raster and vector), Ideogram 4 (plus v3 transparent), Qwen Image 3 / Max, MAI Image 2.5, Grok Imagine Image 2, Krea 2, Meta Muse, Luma Uni-1, Hunyuan Image 3, Kling Image, HiDream O1, Z-Image Turbo, Wan 2.6 and Bria FIBO.
+Text-to-image models on fal, through \`fal_generate_image\`: Seedream 5, GPT Image 2 / 2.5, FLUX.2, Recraft 4.1 (raster and vector), Ideogram 4 (plus v3 transparent), Qwen Image 3 / Max, Grok Imagine Image 2, Krea 2, Meta Muse, Luma Uni-1, Hunyuan Image 3, Kling Image, HiDream O1, Z-Image Turbo, Wan 2.6 and Bria FIBO.
 
 Covered elsewhere: Nano Banana, on Google and on fal (\`gemini_nanobanana_prompt_guide\`); editing an existing image (\`fal_image_edit_prompt_guide\`).
 
@@ -36,8 +36,6 @@ Covered elsewhere: Nano Banana, on Google and on fal (\`gemini_nanobanana_prompt
 | \`ideogram-4-tiling-t2i\` | Ideogram V4.0q Tiling generates seamless, edge-matching textures and patterns that repeat infinitely in any direction, ideal for backgrounds, surfaces, and w… | **\`prompt\`**, \`mask_url\`, \`image_url\`, \`output_format\`, \`image_size\`, \`num_images\`, \`sync_mode\` (+7 more) |
 | \`ideogram-3-transparent-t2i\` | Generate images with transparent backgrounds using Ideogram Transparent model | **\`prompt\`**, \`aspect_ratio\`, \`num_images\`, \`sync_mode\` (+4 more) |
 | \`qwen-image-3-t2i\` | Generates images from a text prompt at resolutions up to 2048×2048, with automatic prompt rewriting and prompt-guided resolution selection, building on Qwen'… | **\`prompt\`**, \`image_size\`, \`output_format\`, \`sync_mode\`, \`num_images\` (+4 more) |
-| \`mai-image-2.5-t2i\` | MAI-Image-2.5 is Microsoft's photorealistic image generation and editing model that turns text prompts or uploaded images into high-quality, design-ready vis… | **\`prompt\`**, \`output_format\`, \`sync_mode\`, \`aspect_ratio\`, \`num_images\` |
-| \`mai-image-2.5-pro-t2i\` | Generate high-fidelity, design-ready images with precise typography, strong prompt alignment, and rich visual detail using Microsoft's flagship MAI Image 2.5… | **\`prompt\`**, \`num_images\`, \`aspect_ratio\`, \`output_format\`, \`sync_mode\` |
 | \`grok-imagine-image-2-t2i\` | Generate images from text using xAi's Grok Imagine 2.0 model. | **\`prompt\`**, \`sync_mode\`, \`output_format\`, \`num_images\`, \`aspect_ratio\`, \`resolution\` (+1 more) |
 | \`krea-2-large-t2i\` | Generate high-fidelity images from text with Krea 2 Large, supporting aspect ratio, creativity, seed controls, and optional style references. | **\`prompt\`**, \`aspect_ratio\` (+5 more) |
 | \`krea-2-medium-t2i\` | Generate high-quality images from text with Krea 2 Medium, supporting aspect ratio, creativity controls, seeds, and optional style references. | **\`prompt\`**, \`aspect_ratio\` (+5 more) |
@@ -123,8 +121,6 @@ fal_generate_image({
 | \`ideogram-4-tiling-t2i\` | \`ideogram/v4/tiling\` |
 | \`ideogram-3-transparent-t2i\` | \`fal-ai/ideogram/v3/generate-transparent\` |
 | \`qwen-image-3-t2i\` | \`alibaba/qwen-image-3/text-to-image\` |
-| \`mai-image-2.5-t2i\` | \`microsoft/mai-image-2.5\` |
-| \`mai-image-2.5-pro-t2i\` | \`microsoft/mai-image-2.5-pro\` |
 | \`grok-imagine-image-2-t2i\` | \`xai/grok-imagine-image/v2.0/text-to-image\` |
 | \`krea-2-large-t2i\` | \`krea/v2/large/text-to-image\` |
 | \`krea-2-medium-t2i\` | \`krea/v2/medium/text-to-image\` |
@@ -149,7 +145,7 @@ export function registerFalImageGenerationPromptGuide(server: McpServer): void {
   registerTool<Record<string, never>>(
     server,
     'fal_image_generation_prompt_guide',
-    'Grouped guide for fal text-to-image models (Seedream 5, GPT Image 2/2.5, FLUX.2, Recraft 4.1 raster + vector, Ideogram 4, Qwen Image 3/Max, MAI Image 2.5, Grok Imagine 2, Krea 2, Meta Muse, Luma Uni-1, Hunyuan Image 3, Kling Image, HiDream O1, Z-Image, Wan 2.6, Bria FIBO): which size knob each takes and how to choose an output format. No API call — pure reference.',
+    'Grouped guide for fal text-to-image models (Seedream 5, GPT Image 2/2.5, FLUX.2, Recraft 4.1 raster + vector, Ideogram 4, Qwen Image 3/Max, Grok Imagine 2, Krea 2, Meta Muse, Luma Uni-1, Hunyuan Image 3, Kling Image, HiDream O1, Z-Image, Wan 2.6, Bria FIBO): which size knob each takes and how to choose an output format. No API call — pure reference.',
     z.object({}).shape,
     async () => ({ content: [{ type: 'text', text: FAL_IMAGE_GENERATION_GUIDE }] }),
   );

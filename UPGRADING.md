@@ -9,6 +9,59 @@ because they landed under a commit type it hides.
 
 ---
 
+## 0.15.x → 0.16.0
+
+### 56 fal routes removed; 8 prompt guides removed
+
+The catalog now follows one rule: **a route goes as soon as fal marks it deprecated or retired**, not when its endpoint finally 404s. Deprecated routes always end in retirement, and many are silently re-routed to a different model first, so dropping them early keeps callers off routes that are about to change under them.
+
+**8 prompt guide tools are gone**, because every model they covered was removed: `bytedance_lynx_prompt_guide`, `decart_lucy_prompt_guide`, `dia_dialogue_prompt_guide`, `hunyuan_video_prompt_guide`, `kandinsky_video_prompt_guide`, `legacy_video_prompt_guide`, `marey_prompt_guide` and `pika_prompt_guide`. A caller that lists tools by name must drop them.
+
+**22 routes retired by fal (their endpoints 404):** `wan-2.1-t2v`, `wan-2.1-i2v`, `pika-2.2-t2v`, `ltx-video-v095-t2v`, `hunyuan-video-t2v`, `hunyuan-video-1.5-t2v`, `hunyuan-video-1.5-i2v`, `kandinsky-5-t2v`, `kandinsky-5-distill-t2v`, `infinity-star-t2v`, `fast-svd-t2v`, `fast-svd-lcm-t2v`, `fast-svd-lcm-i2v`, `bytedance-lynx-i2v`, `ai-avatar-multi-lipsync`, `wan-vace-video-edit`, `mai-image-2.5-t2i`, `mai-image-2.5-pro-t2i`, `mai-image-2.5-edit`, `mai-image-2.5-pro-edit`, `dia`, `nemotron-asr-multilingual`.
+
+**34 routes deprecated or retired in fal's live catalog:**
+
+| Slug | Status | Note |
+|------|--------|------|
+| `kling-2.1-master-t2v` | deprecated |  |
+| `kling-2.1-master-i2v` | deprecated |  |
+| `kling-2-master-t2v` | deprecated |  |
+| `kling-2-master-i2v` | deprecated |  |
+| `seedance-1.5-pro-t2v` | retired 2026-11-11 | fal re-routes to `minimax/h3-max/text-to-video` |
+| `seedance-1.5-pro-i2v` | retired 2026-11-11 | fal re-routes to `minimax/h3-max/image-to-video` |
+| `marey-t2v` | retired 2026-11-30 | fal re-routes to `minimax/h3-max/text-to-video` |
+| `marey-i2v` | retired 2026-11-30 | fal re-routes to `minimax/h3-max/image-to-video` |
+| `kling-2.1-pro-i2v` | deprecated |  |
+| `kling-2.1-std-i2v` | deprecated |  |
+| `kling-1.6-pro-t2v` | deprecated |  |
+| `kling-1.6-pro-i2v` | deprecated |  |
+| `kling-1.6-std-t2v` | deprecated |  |
+| `kling-1.6-std-i2v` | deprecated |  |
+| `kling-1.5-pro-t2v` | deprecated |  |
+| `kling-1.5-pro-i2v` | deprecated |  |
+| `kling-1-std-t2v` | deprecated |  |
+| `kling-1-std-i2v` | deprecated |  |
+| `seedance-1-pro-t2v` | deprecated |  |
+| `seedance-1-pro-i2v` | deprecated |  |
+| `seedance-1-pro-fast-t2v` | deprecated |  |
+| `seedance-1-pro-fast-i2v` | deprecated |  |
+| `seedance-1-lite-t2v` | deprecated |  |
+| `seedance-1-lite-i2v` | deprecated |  |
+| `seedance-1-lite-ref` | deprecated |  |
+| `pika-2.1-t2v` | retired 2026-10-29 | fal re-routes to `minimax/h3-max/text-to-video` |
+| `pika-2.1-i2v` | retired 2026-10-29 | fal re-routes to `minimax/h3-max/image-to-video` |
+| `pika-2-turbo-t2v` | retired 2026-10-29 | fal re-routes to `minimax/h3-max/text-to-video` |
+| `pika-2-turbo-i2v` | retired 2026-10-29 | fal re-routes to `minimax/h3-max/image-to-video` |
+| `decart-lucy-i2v` | deprecated, retires 2026-12-27 |  |
+| `infinitalk-lipsync` | deprecated |  |
+| `infinitalk-v2v-lipsync` | deprecated |  |
+| `flashvsr-video-upscale` | deprecated |  |
+| `lucy-edit-pro` | retired 2026-11-05 |  |
+
+Where fal gives no replacement, pick a current model in the same family with `model_catalog`: Kling 2.5 Turbo or 3.0 for old Kling tiers, Seedance 2.0 / 2.5 for Seedance 1.x, the remaining lipsync and video-upscale routes for InfiniTalk and FlashVSR. A route still answering doesn't mean it serves the model you asked for: the re-routed ones above bill and behave as their replacement.
+
+---
+
 ## 0.14.x → 0.15.0
 
 ### TTS default is now `gemini-3.8-flash-tts`

@@ -7,7 +7,7 @@ const FAL_DIALOGUE_GUIDE = `# fal Multi-Speaker Dialogue (grouped) — Prompt Gu
 ## What's in this guide
 Multi-speaker script-to-speech on fal without a family guide: VibeVoice 7B. Runs through \`fal_generate_speech\`.
 
-Covered elsewhere: ElevenLabs dialogue (\`elevenlabs_dialogue_prompt_guide\`), Dia (\`dia_dialogue_prompt_guide\`), single-voice TTS (\`fal_tts_prompt_guide\`).
+Covered elsewhere: ElevenLabs dialogue (\`elevenlabs_dialogue_prompt_guide\`), single-voice TTS (\`fal_tts_prompt_guide\`).
 
 ## Picking a model
 | Slug | Model | Key inputs (from the fal spec) |

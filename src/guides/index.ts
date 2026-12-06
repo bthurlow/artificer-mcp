@@ -14,7 +14,6 @@ import { registerElevenlabsSfxPromptGuide } from './elevenlabs-sfx.js';
 import { registerMinimaxSpeechPromptGuide } from './minimax-speech.js';
 import { registerMinimaxVoiceClonePromptGuide } from './minimax-voice-clone.js';
 import { registerMinimaxMusicPromptGuide } from './minimax-music.js';
-import { registerDiaDialoguePromptGuide } from './dia-dialogue.js';
 import { registerLyria2PromptGuide } from './lyria2.js';
 import { registerStableAudioPromptGuide } from './stable-audio.js';
 import { registerCassetteSfxPromptGuide } from './cassette-sfx.js';
@@ -23,22 +22,15 @@ import { registerAssKaraokePromptGuide } from './ass-karaoke.js';
 import { registerLumaRayPromptGuide } from './luma-ray.js';
 import { registerKlingVideoPromptGuide } from './kling-video.js';
 import { registerSeedancePromptGuide } from './seedance.js';
-import { registerMareyPromptGuide } from './marey.js';
 import { registerHailuoPromptGuide } from './hailuo.js';
 import { registerMinimaxVideoPromptGuide } from './minimax-video.js';
-import { registerPikaPromptGuide } from './pika.js';
 import { registerPixversePromptGuide } from './pixverse.js';
 import { registerLtxVideoPromptGuide } from './ltx-video.js';
-import { registerHunyuanVideoPromptGuide } from './hunyuan-video.js';
 import { registerViduPromptGuide } from './vidu.js';
-import { registerKandinskyVideoPromptGuide } from './kandinsky-video.js';
 import { registerGrokImaginePromptGuide } from './grok-imagine.js';
-import { registerDecartLucyPromptGuide } from './decart-lucy.js';
 import { registerLongcatPromptGuide } from './longcat-video.js';
 import { registerSpecializedVideoPromptGuide } from './specialized-video.js';
-import { registerLegacyVideoPromptGuide } from './legacy-video.js';
 import { registerHappyHorsePromptGuide } from './happy-horse.js';
-import { registerBytedanceLynxPromptGuide } from './bytedance-lynx.js';
 import { registerFalMusicPromptGuide } from './fal-music.js';
 import { registerFalTtsPromptGuide } from './fal-tts.js';
 import { registerFalSfxPromptGuide } from './fal-sfx.js';
@@ -92,7 +84,6 @@ export function registerGuideTools(server: McpServer): void {
   registerMinimaxSpeechPromptGuide(server);
   registerMinimaxVoiceClonePromptGuide(server);
   registerMinimaxMusicPromptGuide(server);
-  registerDiaDialoguePromptGuide(server);
   registerLyria2PromptGuide(server);
   registerStableAudioPromptGuide(server);
   registerCassetteSfxPromptGuide(server);
@@ -103,26 +94,19 @@ export function registerGuideTools(server: McpServer): void {
   registerLumaRayPromptGuide(server);
   registerKlingVideoPromptGuide(server);
   registerSeedancePromptGuide(server);
-  registerMareyPromptGuide(server);
 
   // Video — general (mid-tier + niche)
   registerHailuoPromptGuide(server);
   registerMinimaxVideoPromptGuide(server);
-  registerPikaPromptGuide(server);
   registerPixversePromptGuide(server);
   registerLtxVideoPromptGuide(server);
-  registerHunyuanVideoPromptGuide(server);
   registerViduPromptGuide(server);
-  registerKandinskyVideoPromptGuide(server);
   registerGrokImaginePromptGuide(server);
-  registerDecartLucyPromptGuide(server);
   registerLongcatPromptGuide(server);
   registerSpecializedVideoPromptGuide(server);
-  registerLegacyVideoPromptGuide(server);
 
   // Video — talking-head (audio-driven / lip-sync / character-id)
   registerHappyHorsePromptGuide(server);
-  registerBytedanceLynxPromptGuide(server);
   // Grouped guides for the 2026-09-24 fal audio catalog refresh.
   registerFalMusicPromptGuide(server);
   registerFalTtsPromptGuide(server);

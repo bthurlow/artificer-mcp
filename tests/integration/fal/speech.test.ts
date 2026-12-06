@@ -63,22 +63,6 @@ describe.skipIf(!ENABLED)('fal_generate_speech — live integration', () => {
   );
 
   it(
-    'Dia — dialogue with [S1]/[S2] tags produces multi-speaker audio',
-    async () => {
-      const output = join(scratch, 'dia.mp3');
-      const { result, payload } = await invoke({
-        model: 'fal-ai/dia-tts',
-        text: '[S1] Welcome to the show. [S2] Glad to be here. [S1] Let us dive in. (pauses) What is the biggest mistake? [S2] Doubling ingredient cost.',
-        output,
-      });
-      expect(result.isError).toBeUndefined();
-      expect(payload.audio.uri).toBe(output);
-      expect((await stat(output)).size).toBeGreaterThan(10_000);
-    },
-    90_000,
-  );
-
-  it(
     'MiniMax Speech 2.8 HD — extra_params.prompt + output_format:"url" works',
     async () => {
       const output = join(scratch, 'minimax.mp3');

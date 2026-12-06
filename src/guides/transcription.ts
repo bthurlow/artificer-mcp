@@ -127,9 +127,6 @@ All seven models route through \`fal_transcribe\` with \`FAL_KEY\` in env. Catal
 | Wizper | \`fal-ai/wizper\` |
 | fal STT | \`fal-ai/speech-to-text\` |
 | fal STT Turbo | \`fal-ai/speech-to-text/turbo\` |
-| NVIDIA Nemotron ASR (multilingual) | \`nvidia/nemotron-asr-multilingual/asr\` |
-
-**Nemotron ASR** (slug \`nemotron-asr-multilingual\`, added 2026-09-24, $0.008 per minute) returns \`{ output, partial }\`, the same shape as fal STT: \`text\` only, with no word or segment timing. Use Scribe v2 when you need timing.
 
 ## When you already know the words: forced alignment
 If you have the exact text (lyrics, a TTS script, a voiceover script), don't transcribe it; **align** it with \`align_text_to_audio\` (catalog \`transcription.alignment\`, slug \`elevenlabs-forced-alignment\`). ASR can mishear proper nouns, technical terms and sung lyrics. Forced alignment times *your* words, so the text is always right, and only the timing comes from the audio.
