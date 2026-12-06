@@ -4,6 +4,11 @@ Deferred work with enough context that someone picking it up in 3 months knows w
 
 Completed items move to [docs/history/completed-todos.md](docs/history/completed-todos.md). Numbers are never reused.
 
+**Tracked elsewhere:**
+
+- **fal catalog upkeep** (routes fal deprecates or retires, new models in guided families) lives in the GitHub milestone [fal catalog upkeep](https://github.com/bthurlow/artificer-mcp/milestone/1), not here. The **fal Model Check** workflow files one issue per finding there every Monday (labels `guide-update` / `new-model`), skipping anything already filed, open or closed. Close a `new-model` issue as "not planned" to decline that model for good. Details: CONTRIBUTING, "The fal model check".
+- **Automation identity:** workflows that push, open PRs or file issues (release-please, the model check) run as the `bthurlow-release-bot` GitHub App (secrets `RELEASE_APP_CLIENT_ID` / `RELEASE_APP_PRIVATE_KEY`), never `GITHUB_TOKEN`, so the PRs they open get their CI checks.
+
 ---
 
 ## 1. Evaluation harness generalization
@@ -172,19 +177,11 @@ From btmusic's 2026-11-06 video-model cost review. Checked against fal's own pag
 - **Knobs the guide omits** (from the t2v schema): `duration` 1–15 integer (default 5); `resolution` enum `360p/540p/720p/1080p` (default 720p); `aspect_ratio` enum `16:9, 4:3, 1:1, 3:4, 9:16, 2:3, 3:2, 21:9`; `generate_multi_clip_switch` ("multi-clip generation with dynamic camera changes"); `style` (anime, 3d_animation, clay, comic, cyberpunk); `negative_prompt` (≤2048 bytes); `seed`; `thinking_type` (enabled/disabled/auto prompt optimization); `enable_safety_checker` (default true).
 - **Not stated by fal:** whether 1080p is native or upscaled, the frame rate, watermarking, extend's billing for input seconds, and the i2v/transition/extend duration ranges (their schemas weren't fetched). Find out on the first live calls and record the results in the guide.
 
-**Fix shape:** add `pixverse-v6-transition` (FLF) and `pixverse-v6-extend` catalog routes from the synced specs. Rewrite the V6 rows of the guide: audio switch, the price table, the transition/extend modes, and a note that V6 has no reference/identity-image endpoint (so it isn't a substitute for Kling O3 ref on identity-critical shots). Re-sync `src/catalog/fal-specs/` for the V6 slugs.
+**Fix shape:** add `pixverse-v6-transition` (FLF) and `pixverse-v6-extend` catalog routes, with inputs from `fal_model_info` (both endpoints are still active on fal as of 2026-12-06). Rewrite the V6 rows of the guide: the audio switch, the transition/extend modes, and a note that V6 has no reference/identity-image endpoint (so it isn't a substitute for Kling O3 ref on identity-critical shots). Prices no longer belong in the prose: the guide's live "Current models" section shows them.
+
+**Why the model check doesn't cover this:** transition and extend were published with V6 itself (2026-03-29), so they aren't newer than the guide's newest model. The check does track the newer PixVerse V6 Max and C1 releases.
 
 **Trigger:** low. btmusic reviewed V6 on 2026-11-06 and won't use it: i2v is start-frame only, and `transition` is a scene-to-scene effect rather than within-shot FLF control. The fix is guide accuracy, so the next caller isn't misled.
-
----
-
-## 30. Kling 4.0: not in the catalog (NEW, filed 2026-11-06)
-
-**What:** Kuaishou's Kling 4.0 launched publicly in mid-October 2026; fal's endpoints reportedly opened 2026-10-24 to 2026-10-28 (third-party sources disagree on the date). It isn't in `model_catalog`. Reported (third-party, **unverified against fal's spec**): native 1080p, single takes up to 30s, and **first + middle + last frame control**. fal pricing per those sources: $0.157/s at 720p and $0.235/s at 1080p ($0.094/s and $0.141/s for video-input runs, billed on input + output seconds with a 2× output minimum). **Kling 4.0 Flash** is a separate, cheaper model: 720p only, 3–20s, first frame only on i2v, about $0.094/s.
-
-**Fix shape:** confirm the fal endpoint IDs, inputs (especially the middle-frame field name) and prices from fal's model pages and OpenAPI specs before seeding. Don't take IDs from the third-party pages. Add routes, and extend `kling_video_prompt_guide` with a Kling 4.0 section (multi-keyframe usage, 30s cap, price vs O3).
-
-**Trigger:** low. btmusic's 2026-11-06 review kept Kling O3 as the chaining tier, since 4.0 is about 2× O3 Pro per second. It becomes worth wiring when a music video needs a long single take where middle-frame control could replace a multi-clip chain.
 
 ---
 
