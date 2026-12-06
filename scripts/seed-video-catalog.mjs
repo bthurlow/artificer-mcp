@@ -238,33 +238,7 @@ const general = [
   falEntry('wan-2.5-t2v', 'fal-ai/wan-25-preview/text-to-video', 'wan_video_prompt_guide'),
   falEntry('wan-2.5-i2v', 'fal-ai/wan-25-preview/image-to-video', 'wan_video_prompt_guide'),
 
-  // Wan 2.2 A14B (open weights)
-  falEntry('wan-2.2-a14b-t2v', 'fal-ai/wan/v2.2-a14b/text-to-video', 'wan_video_prompt_guide'),
-  falEntry(
-    'wan-2.2-a14b-turbo-t2v',
-    'fal-ai/wan/v2.2-a14b/text-to-video/turbo',
-    'wan_video_prompt_guide',
-  ),
-  falEntry(
-    'wan-2.2-a14b-lora-t2v',
-    'fal-ai/wan/v2.2-a14b/text-to-video/lora',
-    'wan_video_prompt_guide',
-  ),
-  falEntry('wan-2.2-a14b-i2v', 'fal-ai/wan/v2.2-a14b/image-to-video', 'wan_video_prompt_guide'),
-  falEntry(
-    'wan-2.2-a14b-turbo-i2v',
-    'fal-ai/wan/v2.2-a14b/image-to-video/turbo',
-    'wan_video_prompt_guide',
-  ),
-
-  // Wan 2.2 5B (smaller open)
-  falEntry('wan-2.2-5b-t2v', 'fal-ai/wan/v2.2-5b/text-to-video', 'wan_video_prompt_guide'),
-  falEntry(
-    'wan-2.2-5b-fastvideo-t2v',
-    'fal-ai/wan/v2.2-5b/text-to-video/fast-wan',
-    'wan_video_prompt_guide',
-  ),
-  falEntry('wan-2.2-5b-i2v', 'fal-ai/wan/v2.2-5b/image-to-video', 'wan_video_prompt_guide'),
+  // Wan 2.2 (A14B and 5B) removed — fal retires them 2027-01-04 (0.16.0).
 
   // Wan 2.1 (compact pricing)
   // wan-2.1-1.3b-t2v removed — fal endpoint 404 as of 2026-04-28 sync.

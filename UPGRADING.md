@@ -11,9 +11,9 @@ because they landed under a commit type it hides.
 
 ## 0.15.x → 0.16.0
 
-### 56 fal routes removed; 8 prompt guides removed
+### 70 fal routes removed (2 replaced by their successors); 8 prompt guides removed
 
-The catalog now follows one rule: **a route goes as soon as fal marks it deprecated or retired**, not when its endpoint finally 404s. Deprecated routes always end in retirement, and many are silently re-routed to a different model first, so dropping them early keeps callers off routes that are about to change under them.
+The catalog now follows one rule: **a route goes as soon as fal marks it deprecated or retired, or gives it a retirement date**, not when its endpoint finally 404s. Deprecated and scheduled routes always end in retirement, and many are silently re-routed to a different model first, so dropping them early keeps callers off routes that are about to change under them. `model_catalog` applies the same rule live: a route fal has deprecated, scheduled to retire or stopped listing is hidden (`include_unavailable: true` shows it with fal's notice).
 
 **8 prompt guide tools are gone**, because every model they covered was removed: `bytedance_lynx_prompt_guide`, `decart_lucy_prompt_guide`, `dia_dialogue_prompt_guide`, `hunyuan_video_prompt_guide`, `kandinsky_video_prompt_guide`, `legacy_video_prompt_guide`, `marey_prompt_guide` and `pika_prompt_guide`. A caller that lists tools by name must drop them.
 
@@ -57,6 +57,19 @@ The catalog now follows one rule: **a route goes as soon as fal marks it depreca
 | `infinitalk-v2v-lipsync` | deprecated |  |
 | `flashvsr-video-upscale` | deprecated |  |
 | `lucy-edit-pro` | retired 2026-11-05 |  |
+
+**14 routes fal has scheduled to retire** (still active on fal until the date):
+
+| Slug | Retires | Now |
+|------|---------|-----|
+| `mirelo-sfx-1.6` | 2026-12-15 | **Replaced by `mirelo-sfx-2.0`** (`mirelo-ai/sfx2.0/text-to-audio`). Its text input is `prompt` (1.6 took `text_prompt`), there is no `ambience` mode, and it bills per sample with 2 by default: pass `num_samples: 1`. |
+| `eleven-sfx-v2` | 2027-02-01 | **Replaced by `eleven-sfx-v3`** (`elevenlabs/sound-effects/v3`). Same inputs; up to 30 s instead of 22 s. |
+| `lucy-restyle` | 2026-12-27 | Removed; fal names no replacement. |
+| `wan-2.2-a14b-t2v`, `wan-2.2-a14b-turbo-t2v`, `wan-2.2-a14b-lora-t2v`, `wan-2.2-a14b-i2v`, `wan-2.2-a14b-turbo-i2v`, `wan-2.2-5b-t2v`, `wan-2.2-5b-fastvideo-t2v`, `wan-2.2-5b-i2v` | 2027-01-04 | Removed; fal re-routes to MiniMax H3 Max / H3 Max Turbo (`minimax_video_prompt_guide`). Within Wan, use 2.6 Flash i2v or Wan 3.0. No Wan LoRA route remains: use the LTX-2.3 LoRA routes. |
+| `wan-2.2-speech-to-video-lipsync` | 2027-01-04 | Removed; fal re-routes to `minimax/h3-max/lip-sync/image-to-video` (catalogued as `minimax-h3-max-lipsync`). |
+| `wan-2.2-vace-inpaint`, `wan-2.2-vace-outpaint` | 2027-01-04 | Removed; fal re-routes to MiniMax H3 Max insert-video / reframe-video. For a new aspect ratio, `luma-ray-3.2-reframe`. |
+
+**Mirelo SFX through `fal_generate_music` now works.** Mirelo returns one file per sample (`audio` is a list), which the tool used to reject with "`audio.url` missing"; it now writes the first sample.
 
 Where fal gives no replacement, pick a current model in the same family with `model_catalog`: Kling 2.5 Turbo or 3.0 for old Kling tiers, Seedance 2.0 / 2.5 for Seedance 1.x, the remaining lipsync and video-upscale routes for InfiniTalk and FlashVSR. A route still answering doesn't mean it serves the model you asked for: the re-routed ones above bill and behave as their replacement.
 

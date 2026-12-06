@@ -217,6 +217,14 @@ describe('fal-live', () => {
     expect(liveNotice({ ...m, retiresAt: '2026-12-27T00:00:00Z', replacement: null }, now)).toBe(
       'fal lists this endpoint as deprecated; retires 2026-12-27.',
     );
+    // Still active, but scheduled to retire.
+    const active = { ...m, status: 'active', retiresAt: '2027-01-04T08:00:00Z' };
+    expect(liveNotice(active, now)).toBe(
+      'fal has scheduled this endpoint to retire on 2027-01-04; fal names b as its replacement.',
+    );
+    expect(liveNotice({ ...active, replacement: null }, now)).toBe(
+      'fal has scheduled this endpoint to retire on 2027-01-04.',
+    );
   });
 });
 
@@ -242,6 +250,14 @@ describe('applyLive', () => {
     expect(applyLive({ ...route, model: 'gone' }, { models, prices }).deprecated).toContain(
       'no longer lists',
     );
+  });
+
+  it('hides an active route fal has scheduled to retire', () => {
+    const models = new Map([
+      ['a', toLiveModel(raw('a', 'active', { retires_at: '2099-01-01T00:00:00Z' }))],
+    ]);
+    const out = applyLive(route, { models, prices: new Map() });
+    expect(out.deprecated).toBe('fal has scheduled this endpoint to retire on 2099-01-01.');
   });
 
   it('leaves unchecked, active and non-fal routes alone', () => {

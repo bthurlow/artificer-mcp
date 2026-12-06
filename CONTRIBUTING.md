@@ -42,7 +42,7 @@ Upgrading `@fal-ai/client` is not a routine dependency bump. The SDK is on the c
 
 artificer reads fal's model data live, through fal's Platform APIs (`src/catalog/fal-live.ts`): status, retirement date and replacement from `GET https://api.fal.ai/v1/models`, input schemas from the same endpoint with `expand=openapi-3.0`, and prices from `/v1/models/pricing` (needs `FAL_KEY`). Lookups are cached for an hour and fall back silently to `models.json` when fal can't be reached. `ARTIFICER_FAL_LIVE=off` turns them off; the unit tests set it, so they never touch the network.
 
-So there are no spec snapshots to sync. `models.json` holds only what fal doesn't publish: our slugs, capability and sub-class, prompt guide, and the `cost` description last copied from fal's model page. The catalog rule: a fal route is removed as soon as fal marks it deprecated or retired (see UPGRADING 0.16.0).
+So there are no spec snapshots to sync. `models.json` holds only what fal doesn't publish: our slugs, capability and sub-class, prompt guide, and the `cost` description last copied from fal's model page. The catalog rule: a fal route is removed as soon as fal marks it deprecated or retired, or gives it a retirement date (see UPGRADING 0.16.0).
 
 ## Tests
 

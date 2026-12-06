@@ -138,8 +138,8 @@ interface FilterOptions {
 
 /**
  * A fal route with fal's live status and price applied. A model fal marks
- * anything but active, or no longer lists, becomes deprecated with fal's
- * own notice, so the usual filter hides it.
+ * anything but active, schedules to retire, or no longer lists, becomes
+ * deprecated with fal's own notice, so the usual filter hides it.
  */
 export function applyLive(route: AccessRoute, live: LiveOverlay | undefined): AccessRoute {
   if (!live || route.provider !== 'fal') return route;
@@ -148,7 +148,9 @@ export function applyLive(route: AccessRoute, live: LiveOverlay | undefined): Ac
     const m = live.models.get(route.model) ?? null;
     if (m === null) {
       out.deprecated = 'fal no longer lists this endpoint; it is retired.';
-    } else if (m.status !== 'active') {
+    } else if (m.status !== 'active' || m.retiresAt) {
+      // A scheduled retirement counts too: the route is on its way out, and
+      // dropping it early keeps callers ahead of the cut-off.
       out.deprecated = liveNotice(m, live.now);
     }
   }
@@ -285,7 +287,7 @@ export function registerCatalogTools(server: McpServer): void {
   registerTool<ModelCatalogParams>(
     server,
     'model_catalog',
-    "List available media-generation models grouped by capability and sub-class. Returns logical model slugs, prompt guide tool names, and access routes (provider + transport tool + wire-level model id + cost, plus `price` from fal's live pricing when FAL_KEY is set). Music entries also carry `vocals` (\"vocal_capable\" or \"instrumental_only\") — the sub-class says what a model is for, `vocals` says whether it can sing. Call this first when you need to pick a model for a task; then call the relevant prompt_guide, then the access route's transport tool. fal routes are checked against fal's live catalog: any fal marks deprecated or no longer lists is excluded (deprecated routes often silently serve a different model). Use `include_unavailable: true` to see those, with fal's notice, plus models whose API keys aren't configured. For a fal model not listed here, use `fal_model_info` to search fal's full catalog; any fal endpoint runs through the transport tools.",
+    "List available media-generation models grouped by capability and sub-class. Returns logical model slugs, prompt guide tool names, and access routes (provider + transport tool + wire-level model id + cost, plus `price` from fal's live pricing when FAL_KEY is set). Music entries also carry `vocals` (\"vocal_capable\" or \"instrumental_only\") — the sub-class says what a model is for, `vocals` says whether it can sing. Call this first when you need to pick a model for a task; then call the relevant prompt_guide, then the access route's transport tool. fal routes are checked against fal's live catalog: any fal marks deprecated, schedules to retire or no longer lists is excluded (deprecated routes often silently serve a different model). Use `include_unavailable: true` to see those, with fal's notice, plus models whose API keys aren't configured. For a fal model not listed here, use `fal_model_info` to search fal's full catalog; any fal endpoint runs through the transport tools.",
     catalogSchema.shape,
     async ({ capability, include_unavailable }) => {
       const load = await loadCatalog();
@@ -506,7 +508,7 @@ export async function falModelInfo(
       display_name: m.displayName,
       category: m.category,
       status: m.status,
-      ...(m.status !== 'active' ? { notice: liveNotice(m) } : {}),
+      ...(m.status !== 'active' || m.retiresAt ? { notice: liveNotice(m) } : {}),
       retires_at: m.retiresAt,
       replacement: m.replacement,
       description: m.description,

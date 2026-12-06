@@ -4,11 +4,11 @@ import { registerPromptGuide } from './register-guide.js';
 const CASSETTE_SFX_GUIDE = `# Cassette AI Sound Effects Generator Prompt Guide
 
 ## What this model is best for
-Fast sound-effect generation with flat-per-call pricing. Use when you want predictable cost regardless of clip length, or when ElevenLabs SFX's 22-second cap isn't enough — Cassette goes up to 30 seconds.
+Fast sound-effect generation with flat-per-call pricing. Use when you want predictable cost regardless of clip length, up to 30 seconds.
 
 ## Known strengths
-- **Flat $0.01 per generation** regardless of duration (vs ElevenLabs SFX's $0.002/second). At 5+ seconds Cassette becomes cheaper.
-- **30-second max duration** (vs ElevenLabs SFX's 22-second cap) — slightly longer ambient beds possible in one call.
+- **Flat price per generation** regardless of duration, where ElevenLabs SFX bills per second, so Cassette gets cheaper as clips get longer (compare the live prices).
+- **30-second max duration**, the same as ElevenLabs SFX v3.
 - **Very fast**: Cassette advertises sub-second processing for 30-second clips. Good for iterative SFX work.
 - **Duration is REQUIRED** — no auto-length inference; you always know what you're going to get.
 
@@ -65,13 +65,12 @@ Keep it under ~10 words. Cassette is less prompt-reactive than Stable Audio or E
 }
 \`\`\`
 
-## When to use Cassette vs ElevenLabs SFX v2
+## When to use Cassette vs ElevenLabs SFX v3
 
 | Scenario | Pick |
 |----------|------|
-| Clip is 5+ seconds and cost matters | Cassette ($0.01 flat vs Eleven's $0.01+ at 5s) |
+| Clip is long and cost matters | Cassette (flat per generation; Eleven bills per second) |
 | Need loopable ambient bed | ElevenLabs (has \`loop: true\`) |
-| Need 22+ second duration | Cassette (30s max) |
 | Need tunable prompt adherence | ElevenLabs (has \`prompt_influence\`) |
 | Fast draft iteration | Cassette (sub-second processing) |
 | Production-critical quality | ElevenLabs (more tunable) |

@@ -61,11 +61,11 @@ describe.skipIf(!ENABLED)('fal_generate_music — live integration', () => {
   );
 
   it(
-    'ElevenLabs SFX v2 — short descriptive sound effect with explicit duration',
+    'ElevenLabs SFX v3 — short descriptive sound effect with explicit duration',
     async () => {
       const output = join(scratch, 'sfx-whoosh.mp3');
       const { result, payload } = await invoke({
-        model: 'fal-ai/elevenlabs/sound-effects/v2',
+        model: 'elevenlabs/sound-effects/v3',
         prompt: 'Quick whoosh of air, sharp fast transition, tight reverb tail.',
         output,
         extra_params: { duration_seconds: 2 },

@@ -39,10 +39,10 @@ export function buildMusicInput(
 /**
  * Extract `audio.url` from a fal music / SFX response.
  *
- * All Phase 5 seed models (Eleven Music, Lyria 2, Stable Audio,
- * MiniMax Music 2.6, Eleven SFX v2, Cassette SFX) return
- * `{ audio: { url: string, ... } }`. If a future model differs,
- * expand the matcher here.
+ * Most models return `{ audio: { url: string, ... } }`. Multi-sample
+ * models (Mirelo SFX) return `{ audio: [{ url }, ...] }`, one per sample;
+ * the first is written (every sample is billed, so pass `num_samples: 1`).
+ * If a future model differs, expand the matcher here.
  */
 export function extractMusicOutput(data: unknown): string {
   if (typeof data !== 'object' || data === null) {
@@ -50,7 +50,8 @@ export function extractMusicOutput(data: unknown): string {
       `fal returned a non-object result (got ${typeof data}); expected { audio: { url } }`,
     );
   }
-  const audio = (data as { audio?: unknown }).audio;
+  const raw = (data as { audio?: unknown }).audio;
+  const audio = Array.isArray(raw) ? raw[0] : raw;
   if (typeof audio !== 'object' || audio === null) {
     throw new Error('fal music response missing `audio` field');
   }
