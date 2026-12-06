@@ -310,8 +310,6 @@ describe.runIf(run)('Integration: video_assemble_edl', () => {
     const output = join(dir, 'sweep.mp4');
     const res = await call({ edl: sweepEdl, output });
     expect(res.isError, res.text).toBeFalsy();
-    const near = (got: number, want: number): void =>
-      expect(Math.abs(got - want)).toBeLessThanOrEqual(2);
     const base = expected();
     const whole = await lumaPerFrame(output);
     expect(whole).toHaveLength(120);
@@ -338,6 +336,85 @@ describe.runIf(run)('Integration: video_assemble_edl', () => {
     const b = await call({ edl: sweepEdl, output: batched });
     expect(b.isError, b.text).toBeFalsy();
     expect(await frameHashes(batched)).toEqual(await frameHashes(output));
+  }, 180_000);
+
+  const near = (got: number, want: number, tol = 2): void =>
+    expect(Math.abs(got - want), `got ${got}, want ${want}`).toBeLessThanOrEqual(tol);
+  const withIn = (shotIn: string, extra: Record<string, unknown> = {}) => ({
+    ...edl,
+    ...extra,
+    segments: [
+      {
+        song: [2, 5],
+        shots: [
+          { clip: clipA, clip_song_start: 0 },
+          { clip: clipB, clip_song_start: 1, start: 3.5, in: shotIn },
+        ],
+      },
+      edl.segments[1],
+    ],
+  });
+
+  it('dissolves across the cut with both shots in song sync', async () => {
+    // 1 s centred on the cut at frame 36: window frames 24-47. Output frame f
+    // shows A's source frame 48 + f and B's 60 + (f − 36), mixed (i+1)/25.
+    const output = join(dir, 'dissolve.mp4');
+    const res = await call({ edl: withIn('dissolve'), output });
+    expect(res.isError, res.text).toBeFalsy();
+    const luma = await lumaPerFrame(output);
+    expect(luma).toHaveLength(120);
+    const base = expected();
+    for (const i of [0, 23, 48, 60, 119]) near(luma[i], base[i]);
+    for (const f of [24, 30, 35, 36, 42, 47]) {
+      const q = (f - 24 + 1) / 25;
+      near(luma[f], (1 - q) * refA[48 + f] + q * refB[60 + f - 36]);
+    }
+
+    process.env['ARTIFICER_EDL_SHOTS_PER_PASS'] = '1';
+    const batched = join(dir, 'dissolve-batched.mp4');
+    const b = await call({ edl: withIn('dissolve'), output: batched });
+    expect(b.isError, b.text).toBeFalsy();
+    expect(await frameHashes(batched)).toEqual(await frameHashes(output));
+  }, 180_000);
+
+  it('dips to black on the cut and fades the ends', async () => {
+    const output = join(dir, 'dip.mp4');
+    const res = await call({
+      edl: withIn('dip', { fade_in: { dur: 0.5 }, fade_out: { dur: 0.5, audio: true } }),
+      output,
+    });
+    expect(res.isError, res.text).toBeFalsy();
+    const luma = await lumaPerFrame(output);
+    expect(luma).toHaveLength(120);
+    const base = expected();
+    // Black (limited range) on the opening frame, the cut frame and the last.
+    for (const i of [0, 36, 119]) expect(luma[i]).toBeLessThanOrEqual(18);
+    // Clear of the fades and the dip (24-47).
+    for (const i of [12, 23, 48, 100, 107]) near(luma[i], base[i]);
+    // Part way down into the dip.
+    expect(luma[30]).toBeLessThan(base[30] - 10);
+    expect(luma[30]).toBeGreaterThan(20);
+  }, 180_000);
+
+  it('adds a tinted flash on the cut', async () => {
+    const output = join(dir, 'tint.mp4');
+    const res = await call({
+      edl: withIn('flash', { flash: { color: '#ff0000', strength: 0.5, duration: 0.25 } }),
+      output,
+    });
+    expect(res.isError, res.text).toBeFalsy();
+    const luma = await lumaPerFrame(output);
+    const base = expected();
+    // Red × 0.5, decaying over 6 frames, added in RGB (clipped at 255) to
+    // the grey picture, then back to BT.709 limited-range luma.
+    const tinted = (y: number, k: number): number => {
+      const g = ((y - 16) * 255) / 219;
+      const r = Math.min(255, g + 255 * k);
+      return 16 + ((0.2126 * r + 0.7874 * g) * 219) / 255;
+    };
+    for (let f = 36; f < 42; f++) near(luma[f], tinted(base[f], 0.5 * (1 - (f - 36) / 6)));
+    expect(luma[36]).toBeGreaterThan(base[36] + 5);
+    for (const i of [35, 42, 60]) near(luma[i], base[i]);
   }, 180_000);
 
   it('lists every problem and renders nothing', async () => {

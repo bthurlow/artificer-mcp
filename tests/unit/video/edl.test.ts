@@ -343,7 +343,7 @@ describe('element overlays', () => {
     expect(text).toMatch(/fx "smoke": hi \(25\) must be above lo \(120\)/);
     expect(text).toMatch(/fx "smoke": peak 9s is past the end of smoke\.mp4 \(6\.000s\)/);
     expect(text).toMatch(
-      /unknown transition "fire" \(use "cut", "flash" or an fx: wing, smoke, burn\)/,
+      /unknown transition "fire" \(use "cut", "flash", "dissolve", "dip" or an fx: wing, smoke, burn\)/,
     );
   });
 
@@ -445,7 +445,7 @@ describe('sweep wipe', () => {
     const { plan, errors } = planEdl(edl(), longClips);
     expect(errors).toEqual([]);
     expect(plan.effects).toHaveLength(1);
-    const { sweep } = plan.effects[0];
+    const { window: sweep } = plan.effects[0];
     // 0.5 s = 12 frames, starting 6 before the cut.
     expect(sweep).toMatchObject({ startFrame: 66, frames: 12 });
     // a.mp4 carries on past its shot; b.mp4 starts 6 frames before its own in-point.
@@ -520,5 +520,198 @@ describe('sweep wipe', () => {
     ]);
     expect(join.filter).toContain('[2:v]fps=24,trim=start_pts=');
     expect(join.filter).toContain('[4:v]hflip,');
+  });
+});
+
+describe('dissolve, dip, fades and tinted flash', () => {
+  const paths = { audio: '/m.wav', clip: (c: string) => `/clips/${c}` };
+  // a.mp4 plays song 0-3, b.mp4 song 3-6 (from its own 3 s); the cut is frame 72.
+  type Shot = Record<string, unknown> & { clip: string };
+  const edl = (
+    shots: Shot[] = [{ clip: 'a.mp4' }, { clip: 'b.mp4', start: 3, in: 'dissolve' }],
+    extra: Record<string, unknown> = {},
+  ) =>
+    parse({
+      audio: 'm.wav',
+      width: 640,
+      height: 360,
+      fps: 24,
+      ...extra,
+      segments: [{ song: [0, 6], shots }],
+    } as EdlInput);
+
+  it('validates colours and fills in the fade defaults', () => {
+    expect(() => edl(undefined, { flash: { color: 'red:x' } })).toThrow();
+    expect(() => edl(undefined, { fade_out: { dur: 1, color: 'black,eq' } })).toThrow();
+    const e = edl(undefined, { fade_in: { dur: 1 }, flash: { color: '#ffd9a0' } });
+    expect(e.fade_in).toEqual({ dur: 1, color: 'black', audio: false });
+    expect(e.flash.color).toBe('#ffd9a0');
+  });
+
+  it('centres a built-in 1 s dissolve on the cut, both shots in song sync', () => {
+    const { plan, errors } = planEdl(edl(), longClips);
+    expect(errors).toEqual([]);
+    const { window } = plan.effects[0];
+    expect(window).toMatchObject({ startFrame: 60, frames: 24 });
+    expect(window?.from).toMatchObject({ clip: 'a.mp4', srcFrame: 60, outFrame: 60, frames: 24 });
+    expect(window?.to).toMatchObject({ clip: 'b.mp4', srcFrame: 60, outFrame: 60, frames: 24 });
+  });
+
+  it('aligns a named dissolve to end or start on the cut', () => {
+    const end = planEdl(
+      edl(undefined, { fx: { dissolve: { type: 'dissolve', dur: 2, align: 'end' } } }),
+      longClips,
+    );
+    expect(end.errors).toEqual([]);
+    expect(end.plan.effects[0].window).toMatchObject({ startFrame: 24, frames: 48 });
+    const start = planEdl(
+      edl([{ clip: 'a.mp4' }, { clip: 'b.mp4', start: 3, in: 'slow' }], {
+        fx: { slow: { type: 'dissolve', dur: 2, align: 'start' } },
+      }),
+      longClips,
+    );
+    expect(start.errors).toEqual([]);
+    expect(start.plan.effects[0].window).toMatchObject({ startFrame: 72, frames: 48 });
+  });
+
+  it('keeps a window inside the two shots it joins and off the previous transition', () => {
+    const early = planEdl(
+      edl([
+        { clip: 'x.mp4' },
+        { clip: 'a.mp4', start: 2.8 },
+        { clip: 'b.mp4', start: 3, in: 'dissolve' },
+      ]),
+      longClips,
+    ).errors.join('\n');
+    expect(early).toMatch(
+      /shot 2 .*1s dissolve window .*starts before the previous shot does \(2\.792s\)/,
+    );
+
+    const late = planEdl(
+      edl([
+        { clip: 'a.mp4' },
+        { clip: 'b.mp4', start: 3, in: 'dissolve' },
+        { clip: 'c.mp4', start: 3.2 },
+      ]),
+      longClips,
+    ).errors.join('\n');
+    expect(late).toMatch(/shot 1 .*runs past the end of this shot \(3\.208s\)/);
+
+    const overlap = planEdl(
+      edl([
+        { clip: 'a.mp4' },
+        { clip: 'b.mp4', start: 3, in: 'dissolve' },
+        { clip: 'c.mp4', start: 3.9, in: 'dissolve' },
+      ]),
+      longClips,
+    ).errors.join('\n');
+    expect(overlap).toMatch(/shot 2 .*overlaps the previous transition, which ends at 3\.500s/);
+  });
+
+  it("refuses a dissolve into a segment's first shot and reports missing handles", () => {
+    const first = planEdl(edl([{ clip: 'a.mp4', in: 'dissolve' }]), longClips).errors.join('\n');
+    expect(first).toMatch(/a dissolve blends from the previous shot in the same segment/);
+    const late = planEdl(
+      edl([{ clip: 'a.mp4' }, { clip: 'b.mp4', start: 3, clip_song_start: 3, in: 'dissolve' }]),
+      longClips,
+    ).errors.join('\n');
+    expect(late).toMatch(/the dissolve starts 0\.500s before b\.mp4 begins/);
+  });
+
+  it('mixes the window linearly and composites only its frames', () => {
+    const { plan } = planEdl(edl(), longClips);
+    const g = buildFilterGraph(plan, paths);
+    expect(g.inputs.map((i) => i.path)).toEqual([
+      '/m.wav',
+      '/clips/a.mp4',
+      '/clips/b.mp4',
+      '/clips/a.mp4',
+      '/clips/b.mp4',
+    ]);
+    const q = '((round(T*24)+1)/25)';
+    expect(g.filter).toContain(
+      `[sa0][sb0]blend=all_expr=A*(1-${q})+B*${q},tpad=start=60:start_mode=add[sw0]`,
+    );
+    expect(g.filter).toContain(
+      '[c0][sw0]overlay=format=gbrp:eof_action=pass:enable=between(t\\,2.479167\\,3.479167)[c1]',
+    );
+    expect(g.filter).toContain('[c1]format=yuv420p,');
+  });
+
+  it('dips through a colour, full on the cut, across a segment boundary too', () => {
+    const { plan, errors } = planEdl(
+      parse({
+        audio: 'm.wav',
+        width: 640,
+        height: 360,
+        fps: 24,
+        fx: { warm: { type: 'dip', dur: 0.5, color: '#201008' } },
+        segments: [
+          { song: [0, 3], shots: [{ clip: 'a.mp4' }] },
+          { song: [10, 13], shots: [{ clip: 'b.mp4', in: 'dip' }] },
+          { song: [20, 23], shots: [{ clip: 'c.mp4', in: 'warm' }] },
+        ],
+      }),
+      longClips,
+    );
+    expect(errors).toEqual([]);
+    expect(plan.layers).toEqual([
+      { kind: 'dip', startFrame: 60, frames: 24, color: 'black' },
+      { kind: 'dip', startFrame: 138, frames: 12, color: '#201008' },
+    ]);
+    const g = buildFilterGraph(plan, paths);
+    expect(g.filter).toContain(
+      'color=c=black:s=640x360:r=24,format=rgba,trim=end_frame=24,fade=t=in:s=0:n=12:alpha=1,fade=t=out:s=12:n=12:alpha=1,tpad=start=60:start_mode=add[ly0]',
+    );
+    expect(g.filter).toContain(
+      '[c0][ly0]overlay=format=gbrp:eof_action=pass:enable=between(t\\,2.479167\\,3.479167)[c1]',
+    );
+    expect(g.filter).toContain('[c2]format=yuv420p,');
+
+    const opening = planEdl(edl([{ clip: 'a.mp4', in: 'dip' }]), longClips).errors.join('\n');
+    expect(opening).toMatch(/a dip needs a shot before it; to open on a fade use fade_in/);
+  });
+
+  it('fades the video in and out, and the audio when asked', () => {
+    const { plan, errors } = planEdl(
+      edl([{ clip: 'a.mp4' }], {
+        fade_in: { dur: 1 },
+        fade_out: { dur: 2, color: 'white', audio: true },
+      }),
+      longClips,
+    );
+    expect(errors).toEqual([]);
+    expect(plan.layers).toEqual([
+      { kind: 'fade_in', startFrame: 0, frames: 24, color: 'black' },
+      { kind: 'fade_out', startFrame: 96, frames: 48, color: 'white' },
+    ]);
+    expect(plan.audioFade).toEqual({ out: 2 });
+    const g = buildFilterGraph(plan, paths);
+    expect(g.filter).toContain('fade=t=out:s=0:n=24:alpha=1,tpad=start=0:start_mode=add[ly0]');
+    expect(g.filter).toContain('fade=t=in:s=0:n=47:alpha=1,tpad=start=96:start_mode=add[ly1]');
+    expect(g.filter).toContain('[a0]concat=n=1:v=0:a=1,afade=t=out:st=4.0000:d=2.0000[aout]');
+
+    const long = planEdl(edl([{ clip: 'a.mp4' }], { fade_in: { dur: 7 } }), longClips);
+    expect(long.errors.join('\n')).toMatch(
+      /fade_in: 7s must be between one frame and the whole video/,
+    );
+  });
+
+  it('adds a tinted flash in RGB instead of the luma lift', () => {
+    const { plan } = planEdl(
+      edl([{ clip: 'a.mp4' }, { clip: 'b.mp4', start: 3, in: 'flash' }], {
+        flash: { color: '#ffd9a0', strength: 0.5 },
+      }),
+      longClips,
+    );
+    const g = buildFilterGraph(plan, paths);
+    expect(g.filter).toContain('[base]null[fl]');
+    expect(g.filter).not.toContain('eq=brightness');
+    expect(g.filter).toContain(
+      'color=c=#ffd9a0:s=640x360:r=24,format=gbrp,trim=end_frame=144[tc0]',
+    );
+    expect(g.filter).toContain(
+      '[c0][tc0]blend=all_expr=min(255\\,A+B*(if(between(round(T*24)\\,72\\,77)\\,0.5*(1-(round(T*24)-72)/6)\\,0))):enable=between(t\\,2.979167\\,3.229167)[c1]',
+    );
   });
 });
