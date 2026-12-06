@@ -6,17 +6,16 @@ const mockUpload = vi.fn();
 
 vi.mock('../../../src/generation/fal/client.js', () => ({
   getFalClient: () => ({
-    subscribe: mockSubscribe,
-    queue: queueFromSubscribe(mockSubscribe),
+    subscribe: mockSubscribe, queue: queueFromSubscribe(mockSubscribe),
     storage: { upload: mockUpload },
   }),
 }));
 
 const mockProviderWrite = vi.fn();
 vi.mock('../../../src/storage/providers/registry.js', async () => {
-  const actual = await vi.importActual<typeof import('../../../src/storage/providers/registry.js')>(
-    '../../../src/storage/providers/registry.js',
-  );
+  const actual = await vi.importActual<
+    typeof import('../../../src/storage/providers/registry.js')
+  >('../../../src/storage/providers/registry.js');
   return {
     ...actual,
     getProvider: () => ({
@@ -33,9 +32,10 @@ vi.mock('../../../src/storage/providers/registry.js', async () => {
 });
 
 vi.mock('../../../src/utils/resource.js', async () => {
-  const actual = await vi.importActual<typeof import('../../../src/utils/resource.js')>(
-    '../../../src/utils/resource.js',
-  );
+  const actual =
+    await vi.importActual<typeof import('../../../src/utils/resource.js')>(
+      '../../../src/utils/resource.js',
+    );
   return {
     ...actual,
     resolveInput: vi.fn(async (uri: string) => ({
@@ -46,7 +46,10 @@ vi.mock('../../../src/utils/resource.js', async () => {
 });
 
 vi.mock('node:fs/promises', async () => {
-  const actual = await vi.importActual<typeof import('node:fs/promises')>('node:fs/promises');
+  const actual =
+    await vi.importActual<typeof import('node:fs/promises')>(
+      'node:fs/promises',
+    );
   return { ...actual, readFile: vi.fn(async () => Buffer.from('fake-bytes')) };
 });
 
@@ -65,7 +68,8 @@ function stubFetch(contentType = 'audio/mpeg') {
     status: 200,
     statusText: 'OK',
     headers: {
-      get: (key: string) => (key.toLowerCase() === 'content-type' ? contentType : null),
+      get: (key: string) =>
+        key.toLowerCase() === 'content-type' ? contentType : null,
     },
     arrayBuffer: () => Promise.resolve(new ArrayBuffer(64)),
   });
@@ -113,9 +117,9 @@ describe('buildMusicInput', () => {
 
 describe('extractMusicOutput', () => {
   it('pulls audio.url from response', () => {
-    expect(extractMusicOutput({ audio: { url: 'https://v3.fal.media/music.mp3' } })).toBe(
-      'https://v3.fal.media/music.mp3',
-    );
+    expect(
+      extractMusicOutput({ audio: { url: 'https://v3.fal.media/music.mp3' } }),
+    ).toBe('https://v3.fal.media/music.mp3');
   });
 
   it('throws when audio.url missing', () => {
@@ -174,7 +178,9 @@ describe('fal_generate_music (MCP)', () => {
     expect(mockSubscribe.mock.calls[0][1].input.prompt).toBe(
       'warm indie folk acoustic guitar 110 bpm',
     );
-    const payload = JSON.parse((result.content as Array<{ text: string }>)[0].text);
+    const payload = JSON.parse(
+      (result.content as Array<{ text: string }>)[0].text,
+    );
     expect(payload.audio.uri).toBe('/tmp/bed.mp3');
     expect(payload.source_url).toBe('https://v3.fal.media/song.mp3');
   });
@@ -242,7 +248,9 @@ describe('fal_generate_music (MCP)', () => {
     });
 
     expect(mockUpload).toHaveBeenCalledTimes(1);
-    expect(mockSubscribe.mock.calls[0][1].input.audio_url).toBe('https://v3.fal.media/ref.mp3');
+    expect(mockSubscribe.mock.calls[0][1].input.audio_url).toBe(
+      'https://v3.fal.media/ref.mp3',
+    );
   });
 
   it('requires model', async () => {

@@ -20,7 +20,8 @@ vi.mock('../../../src/utils/resource.js', async () => {
 });
 
 vi.mock('node:fs/promises', async () => {
-  const actual = await vi.importActual<typeof import('node:fs/promises')>('node:fs/promises');
+  const actual =
+    await vi.importActual<typeof import('node:fs/promises')>('node:fs/promises');
   return {
     ...actual,
     readFile: vi.fn(async () => Buffer.from('fake-bytes')),

@@ -6,16 +6,16 @@ const mockUpload = vi.fn();
 
 vi.mock('../../../src/generation/fal/client.js', () => ({
   getFalClient: () => ({
-    subscribe: mockSubscribe,
-    queue: queueFromSubscribe(mockSubscribe),
+    subscribe: mockSubscribe, queue: queueFromSubscribe(mockSubscribe),
     storage: { upload: mockUpload },
   }),
 }));
 
 vi.mock('../../../src/utils/resource.js', async () => {
-  const actual = await vi.importActual<typeof import('../../../src/utils/resource.js')>(
-    '../../../src/utils/resource.js',
-  );
+  const actual =
+    await vi.importActual<typeof import('../../../src/utils/resource.js')>(
+      '../../../src/utils/resource.js',
+    );
   return {
     ...actual,
     resolveInput: vi.fn(async (uri: string) => ({
@@ -26,7 +26,8 @@ vi.mock('../../../src/utils/resource.js', async () => {
 });
 
 vi.mock('node:fs/promises', async () => {
-  const actual = await vi.importActual<typeof import('node:fs/promises')>('node:fs/promises');
+  const actual =
+    await vi.importActual<typeof import('node:fs/promises')>('node:fs/promises');
   return { ...actual, readFile: vi.fn(async () => Buffer.from('fake-bytes')) };
 });
 
@@ -260,7 +261,9 @@ describe('fal_transcribe (MCP)', () => {
     });
 
     expect(mockUpload).not.toHaveBeenCalled();
-    expect(mockSubscribe.mock.calls[0][1].input.audio_url).toBe('https://example.com/a.mp3');
+    expect(mockSubscribe.mock.calls[0][1].input.audio_url).toBe(
+      'https://example.com/a.mp3',
+    );
   });
 
   it('spreads extra_params (language, diarize, keyterms) into fal input', async () => {
@@ -340,7 +343,9 @@ describe('fal_transcribe (MCP)', () => {
       Object.assign(new Error('HTTP 422'), {
         status: 422,
         body: {
-          detail: [{ loc: ['body', 'audio_url'], msg: 'Field required', type: 'missing' }],
+          detail: [
+            { loc: ['body', 'audio_url'], msg: 'Field required', type: 'missing' },
+          ],
         },
         requestId: 'req-fail',
       }),

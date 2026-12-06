@@ -6,17 +6,16 @@ const mockUpload = vi.fn();
 
 vi.mock('../../../src/generation/fal/client.js', () => ({
   getFalClient: () => ({
-    subscribe: mockSubscribe,
-    queue: queueFromSubscribe(mockSubscribe),
+    subscribe: mockSubscribe, queue: queueFromSubscribe(mockSubscribe),
     storage: { upload: mockUpload },
   }),
 }));
 
 const mockProviderWrite = vi.fn();
 vi.mock('../../../src/storage/providers/registry.js', async () => {
-  const actual = await vi.importActual<typeof import('../../../src/storage/providers/registry.js')>(
-    '../../../src/storage/providers/registry.js',
-  );
+  const actual = await vi.importActual<
+    typeof import('../../../src/storage/providers/registry.js')
+  >('../../../src/storage/providers/registry.js');
   return {
     ...actual,
     getProvider: () => ({
@@ -33,9 +32,10 @@ vi.mock('../../../src/storage/providers/registry.js', async () => {
 });
 
 vi.mock('../../../src/utils/resource.js', async () => {
-  const actual = await vi.importActual<typeof import('../../../src/utils/resource.js')>(
-    '../../../src/utils/resource.js',
-  );
+  const actual =
+    await vi.importActual<typeof import('../../../src/utils/resource.js')>(
+      '../../../src/utils/resource.js',
+    );
   return {
     ...actual,
     resolveInput: vi.fn(async (uri: string) => ({
@@ -46,7 +46,10 @@ vi.mock('../../../src/utils/resource.js', async () => {
 });
 
 vi.mock('node:fs/promises', async () => {
-  const actual = await vi.importActual<typeof import('node:fs/promises')>('node:fs/promises');
+  const actual =
+    await vi.importActual<typeof import('node:fs/promises')>(
+      'node:fs/promises',
+    );
   return { ...actual, readFile: vi.fn(async () => Buffer.from('fake-bytes')) };
 });
 
@@ -65,7 +68,8 @@ function stubFetch(contentType = 'audio/mpeg') {
     status: 200,
     statusText: 'OK',
     headers: {
-      get: (key: string) => (key.toLowerCase() === 'content-type' ? contentType : null),
+      get: (key: string) =>
+        key.toLowerCase() === 'content-type' ? contentType : null,
     },
     arrayBuffer: () => Promise.resolve(new ArrayBuffer(16)),
   });
@@ -84,7 +88,10 @@ describe('buildSpeechInput', () => {
   });
 
   it('spreads extra_params alongside structural args', () => {
-    const { input } = buildSpeechInput({ text: 'Hi' }, { stability: 0.7, similarity_boost: 0.9 });
+    const { input } = buildSpeechInput(
+      { text: 'Hi' },
+      { stability: 0.7, similarity_boost: 0.9 },
+    );
     expect(input).toMatchObject({
       text: 'Hi',
       stability: 0.7,
@@ -106,7 +113,9 @@ describe('buildSpeechInput', () => {
 
 describe('extractSpeechOutput', () => {
   it('extracts audio url on a TTS response', () => {
-    expect(extractSpeechOutput({ audio: { url: 'https://v3.fal.media/out.mp3' } })).toEqual({
+    expect(
+      extractSpeechOutput({ audio: { url: 'https://v3.fal.media/out.mp3' } }),
+    ).toEqual({
       audioUrl: 'https://v3.fal.media/out.mp3',
       customVoiceId: undefined,
       raw: { audio: { url: 'https://v3.fal.media/out.mp3' } },
@@ -131,7 +140,9 @@ describe('extractSpeechOutput', () => {
 
   it('throws when neither audio nor voice_id is present', () => {
     expect(() => extractSpeechOutput({})).toThrow(/unrecognized output shape/);
-    expect(() => extractSpeechOutput({ audio: {} })).toThrow(/unrecognized output shape/);
+    expect(() => extractSpeechOutput({ audio: {} })).toThrow(
+      /unrecognized output shape/,
+    );
   });
 
   it('throws on non-object input', () => {
@@ -224,7 +235,9 @@ describe('fal_generate_speech (MCP)', () => {
       'https://v3.fal.media/uploaded.wav',
     );
 
-    const payload = JSON.parse((result.content as Array<{ text: string }>)[0].text);
+    const payload = JSON.parse(
+      (result.content as Array<{ text: string }>)[0].text,
+    );
     expect(payload.custom_voice_id).toBe('clone-abc');
     expect(payload.audio.uri).toBe('/tmp/preview.mp3');
   });
@@ -267,7 +280,9 @@ describe('fal_generate_speech (MCP)', () => {
     });
 
     expect(fetchSpy).not.toHaveBeenCalled();
-    const payload = JSON.parse((result.content as Array<{ text: string }>)[0].text);
+    const payload = JSON.parse(
+      (result.content as Array<{ text: string }>)[0].text,
+    );
     expect(payload.audio).toBeNull();
     expect(payload.custom_voice_id).toBe('v-no-preview');
   });
