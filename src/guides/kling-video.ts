@@ -197,7 +197,8 @@ export function registerKlingVideoPromptGuide(server: McpServer): void {
     'Reference guide for the full non-avatar Kling video catalog on fal (v2.5-turbo / v2.6 / v3 / O1 / O3, across Pro / Standard / Turbo / 4k tiers and t2v / i2v / reference-to-video / first-last-frame modalities). Covers tier selection, the per-version wire-key inconsistencies (image_url vs start_image_url vs image_urls / elements), multi-shot via multi_prompt, native-audio defaults, and example prompts. Ends with live model status, prices and options from fal; no generation, no cost.',
     KLING_GUIDE,
     {
-      families: ['kling-video'],
+      // fal moved Kling 4.0 to its own namespace (kling/v4/...).
+      families: ['kling-video', 'kling/'],
     },
   );
 }

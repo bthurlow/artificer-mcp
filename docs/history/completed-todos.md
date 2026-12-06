@@ -1033,3 +1033,15 @@ the moving clip keeps playing), audio fade-out (−20 → −58 dB).
   frame, and `nb_read_frames == frames`.
 - **Not a bug, note for docs:** `snap: "kick"` on this track moved a 57.84 s request to 57.244 (the kick sits on beat 4
   of the bar here), so a chorus-entry flash should use `snap: "half"` or no snap (only "kick" and "half" exist; a plain "beat" snap could be a nicety).
+
+## 30. Kling 4.0: not in the catalog — SUPERSEDED 2026-12-06
+
+**Superseded by the fal model check** (#101). New models in a guided family are now tracked as issues in the [fal catalog upkeep](https://github.com/bthurlow/artificer-mcp/milestone/1) milestone, not as TODOs. fal publishes Kling 4.0 under its own namespace (`kling/v4/...`: text-to-video, image-to-video, reference, video edit, published 2026-10-16; and a Kling 4.0 Flash tier, `kling/v4/flash/...`). `kling_video_prompt_guide`'s families now include `kling/`, so the check files "Kling 4.0" and "Kling 4.0 Flash" as `new-model` issues (confirmed by a dry run). Each lists its text- and image-to-video endpoints; fal puts the reference and edit endpoints in its video-to-video category, which this guide doesn't cover, so look those up when triaging. The decision (and the inputs, including the middle-frame field) moves there; read them with `fal_model_info`, not third-party pages.
+
+### Original filing (kept for history)
+
+**What:** Kuaishou's Kling 4.0 launched publicly in mid-October 2026; fal's endpoints reportedly opened 2026-10-24 to 2026-10-28 (third-party sources disagree on the date). It isn't in `model_catalog`. Reported (third-party, **unverified against fal's spec**): native 1080p, single takes up to 30s, and **first + middle + last frame control**. fal pricing per those sources: $0.157/s at 720p and $0.235/s at 1080p ($0.094/s and $0.141/s for video-input runs, billed on input + output seconds with a 2× output minimum). **Kling 4.0 Flash** is a separate, cheaper model: 720p only, 3–20s, first frame only on i2v, about $0.094/s.
+
+**Fix shape:** confirm the fal endpoint IDs, inputs (especially the middle-frame field name) and prices from fal's model pages and OpenAPI specs before seeding. Don't take IDs from the third-party pages. Add routes, and extend `kling_video_prompt_guide` with a Kling 4.0 section (multi-keyframe usage, 30s cap, price vs O3).
+
+**Trigger:** low. btmusic's 2026-11-06 review kept Kling O3 as the chaining tier, since 4.0 is about 2× O3 Pro per second. It becomes worth wiring when a music video needs a long single take where middle-frame control could replace a multi-clip chain.
