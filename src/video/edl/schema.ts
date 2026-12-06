@@ -55,9 +55,15 @@ export const edlShotSchema = z.object({
     .string()
     .default('cut')
     .describe(
-      'Transition INTO this shot: "cut", "flash" (a white flash decaying from the cut), or the name of an element in `fx`, composited so its peak lands on the cut.',
+      'Transition INTO this shot: "cut", "flash" (a flash decaying from the cut), "dissolve" (1 s crossfade centred on the cut), "dip" (1 s through black), or the name of an entry in `fx` (an element composited so its peak lands on the cut, a sweep, or a dissolve/dip with its own dur, align or color).',
     ),
 });
+
+/**
+ * A colour as ffmpeg's color syntax takes it ("black", "#ffd9a0",
+ * "0xffd9a0"). Restricted so it can be spliced into a filter graph.
+ */
+const colorSchema = z.string().regex(/^[A-Za-z0-9#.]+$/, 'a colour name, #RRGGBB or 0xRRGGBB');
 
 /**
  * An element composited over a cut (fire, smoke, a raven wing): a video
@@ -68,15 +74,18 @@ export const edlShotSchema = z.object({
  */
 export const edlFxSchema = z.object({
   type: z
-    .enum(['overlay', 'sweep'])
+    .enum(['overlay', 'sweep', 'dissolve', 'dip'])
     .default('overlay')
     .describe(
-      '"overlay": a video element composited over the cut (the fields below up to tail). "sweep": a still image (a dark element on white, e.g. a raven wing) crossing the frame left to right, the next shot revealed behind its centre line (src, dur, scale, margin_px, hflip, blur, lo, hi, grade).',
+      '"overlay": a video element composited over the cut (the fields below up to tail). "sweep": a still image (a dark element on white, e.g. a raven wing) crossing the frame left to right, the next shot revealed behind its centre line (src, dur, align, scale, margin_px, hflip, blur, lo, hi, grade). "dissolve": a crossfade, both shots playing in song sync through it (dur, align). "dip": fade the outgoing shot to a colour and the incoming one up from it, the colour full on the cut (dur, color).',
     ),
   src: z
     .string()
     .min(1)
-    .describe('The element: a video for an overlay, an image for a sweep (path or URI).'),
+    .optional()
+    .describe(
+      'The element: a video for an overlay, an image for a sweep (path or URI). Required for those two.',
+    ),
   peak: z
     .number()
     .min(0)
@@ -151,10 +160,17 @@ export const edlFxSchema = z.object({
   dur: z
     .number()
     .positive()
-    .default(0.4)
+    .optional()
     .describe(
-      'Sweep: seconds the wipe takes, centred on the cut. Both shots keep playing in song sync through it.',
+      'Sweep, dissolve and dip: seconds the transition takes (sweep 0.4, others 1 by default). Both shots keep playing in song sync through a sweep or dissolve, so the outgoing clip needs that much footage past the cut and the incoming clip before it (half each when centred).',
     ),
+  align: z
+    .enum(['center', 'end', 'start'])
+    .default('center')
+    .describe(
+      'Sweep and dissolve: where the window sits on the cut. "center" straddles it; "end" finishes on it (the incoming shot is full on the beat); "start" begins on it.',
+    ),
+  color: colorSchema.default('black').describe('Dip: the colour passed through.'),
   scale: z
     .number()
     .positive()
@@ -179,6 +195,15 @@ export const edlFxSchema = z.object({
     .min(0)
     .default(0)
     .describe('Sweep: horizontal motion blur, in pixels (avgblur radius).'),
+});
+
+export const edlFadeSchema = z.object({
+  dur: z.number().positive().describe('Seconds.'),
+  color: colorSchema.default('black'),
+  audio: z
+    .boolean()
+    .default(false)
+    .describe('Fade the audio too (off by default: the master usually starts and ends itself).'),
 });
 
 export const edlSegmentSchema = z.object({
@@ -220,13 +245,26 @@ export const edlSchema = z.object({
     .object({
       strength: z.number().positive().max(1).default(0.75),
       duration: z.number().positive().default(0.25),
+      color: colorSchema
+        .optional()
+        .describe(
+          'Tint the flash: this colour is added, scaled by strength, e.g. "#ffd9a0" for a warm lamp bloom. Unset: a plain brightness lift.',
+        ),
     })
     .prefault({})
     .describe('The "flash" transition: peak brightness added and decay time in seconds.'),
   fx: z
     .record(z.string(), edlFxSchema)
     .default({})
-    .describe('Named elements a shot can use as its `in` transition.'),
+    .describe(
+      'Named transitions a shot can use as its `in`. An entry named "dissolve" or "dip" replaces the built-in default.',
+    ),
+  fade_in: edlFadeSchema
+    .optional()
+    .describe('Fade the start of the video up from a colour (black by default).'),
+  fade_out: edlFadeSchema
+    .optional()
+    .describe('Fade the end of the video out to a colour (black by default).'),
   crf: z.number().int().min(0).max(51).default(18),
   preset: z.string().default('medium'),
   segments: z.array(edlSegmentSchema).min(1),
@@ -235,6 +273,7 @@ export const edlSchema = z.object({
 export type Edl = z.infer<typeof edlSchema>;
 export type EdlShot = z.infer<typeof edlShotSchema>;
 export type EdlFx = z.infer<typeof edlFxSchema>;
+export type EdlFade = z.infer<typeof edlFadeSchema>;
 export type EdlInput = z.input<typeof edlSchema>;
 
 /** Parameters for the video_assemble_edl tool */
@@ -249,7 +288,7 @@ export const videoAssembleEdlSchema = z.object({
     .record(z.string(), z.unknown())
     .optional()
     .describe(
-      'The edit decision list, inline. Shape: {audio, width?, height?, fps?, beat_grid?, beats?, kick_ref?, beat_offset?, beats_per_bar?, flash?, fx?: {name: {type?: "overlay", src, peak, max_lead?, mode?, zoom?, cx?, cy?, lo?, hi?, grade?, post_speed?, tail?} | {type: "sweep", src (image), dur?, scale?, margin_px?, hflip?, blur?, lo?, hi?, grade?}}, crf?, preset?, segments: [{song: [a, b], shots: [{clip, clip_song_start?, start?, snap?, punch?, fx?, fy?, in?}]}]}. A shot\'s `in` is "cut", "flash" or an fx name. Relative paths resolve against the working directory.',
+      'The edit decision list, inline. Shape: {audio, width?, height?, fps?, beat_grid?, beats?, kick_ref?, beat_offset?, beats_per_bar?, flash?: {strength?, duration?, color?}, fx?: {name: {type?: "overlay", src, peak, max_lead?, mode?, zoom?, cx?, cy?, lo?, hi?, grade?, post_speed?, tail?} | {type: "sweep", src (image), dur?, align?, scale?, margin_px?, hflip?, blur?, lo?, hi?, grade?} | {type: "dissolve", dur?, align?} | {type: "dip", dur?, color?}}, fade_in?: {dur, color?, audio?}, fade_out?: {dur, color?, audio?}, crf?, preset?, segments: [{song: [a, b], shots: [{clip, clip_song_start?, start?, snap?, punch?, fx?, fy?, in?}]}]}. A shot\'s `in` is "cut", "flash", "dissolve", "dip" or an fx name. Relative paths resolve against the working directory.',
     ),
   edl_path: z
     .string()

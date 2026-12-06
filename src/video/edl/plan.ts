@@ -1,4 +1,4 @@
-import type { Edl, EdlFx } from './schema.js';
+import { type Edl, type EdlFx, edlFxSchema } from './schema.js';
 
 /**
  * Planning and filter-graph construction for `video_assemble_edl`. Pure:
@@ -79,22 +79,35 @@ export interface PlannedEffect {
   delay: number;
   /** Seconds from the element's first shown frame to its peak. */
   toPeak: number;
-  /** For a sweep: the wipe window, with both shots re-timed to cover it. */
-  sweep?: PlannedSweep;
+  /** For a sweep or dissolve: the window, with both shots re-timed to cover it. */
+  window?: PlannedWindow;
 }
 
 /**
- * A sweep's window: `frames` output frames from `startFrame`, centred on
- * the cut. `from` and `to` are the outgoing and incoming shots re-timed to
- * the window, so both keep playing in song sync through it. Their source
- * frames count on from the shots' own, so the window's first frame is the
- * outgoing shot's frame exactly and its last is the incoming shot's.
+ * A sweep's or dissolve's window: `frames` output frames from `startFrame`,
+ * placed on the cut by `align`. `from` and `to` are the outgoing and
+ * incoming shots re-timed to the window, so both keep playing in song sync
+ * through it. Their source frames count on from the shots' own, so the
+ * window's first frame is the outgoing shot's frame exactly and its last is
+ * the incoming shot's.
  */
-export interface PlannedSweep {
+export interface PlannedWindow {
   startFrame: number;
   frames: number;
   from: PlannedShot;
   to: PlannedShot;
+}
+
+/**
+ * A solid colour composited over the picture with a ramped opacity: a dip
+ * (up to full on the cut frame, then down), the opening fade (full on the
+ * first frame, down) or the closing one (up to full on the last frame).
+ */
+export interface PlannedLayer {
+  kind: 'dip' | 'fade_in' | 'fade_out';
+  startFrame: number;
+  frames: number;
+  color: string;
 }
 
 export interface EdlPlan {
@@ -104,8 +117,12 @@ export interface EdlPlan {
   shots: PlannedShot[];
   segments: Array<[number, number]>;
   totalFrames: number;
-  flash: { strength: number; duration: number };
+  flash: { strength: number; duration: number; color?: string };
   effects: PlannedEffect[];
+  /** Dips in cut order, then the fades. Composited last, over everything. */
+  layers: PlannedLayer[];
+  /** Audio fade lengths in seconds, when fade_in / fade_out ask for them. */
+  audioFade: { in?: number; out?: number };
 }
 
 export interface PlanContext {
@@ -117,6 +134,17 @@ export interface PlanContext {
 
 const BUILT_IN_TRANSITIONS = new Set(['cut', 'flash']);
 
+/** Shot `in` names that work without an fx entry; an entry of the same name replaces them. */
+const BUILT_IN_FX: Record<string, EdlFx> = {
+  dissolve: edlFxSchema.parse({ type: 'dissolve' }),
+  dip: edlFxSchema.parse({ type: 'dip' }),
+};
+
+/** A transition's length in seconds: its own `dur`, else 0.4 for a sweep and 1 otherwise. */
+export function fxDur(fx: EdlFx): number {
+  return fx.dur ?? (fx.type === 'sweep' ? 0.4 : 1);
+}
+
 /** A grade is spliced into the graph, so it must stay one filter chain. */
 const GRADE_FORBIDDEN = /[;[\]]/;
 /** A sweep's element is a still, looped by the image demuxer. */
@@ -124,12 +152,14 @@ const STILL_IMAGE = /\.(png|jpe?g|webp|bmp|tiff?)$/i;
 const fmt = (t: number): string => t.toFixed(3);
 
 /**
- * The window of a sweep into `to`, or the problem with it. The window is
- * `dur` centred on the cut (rounded as the prototype did) and must stay
- * inside the segment; the outgoing clip must run to its end and the
- * incoming clip must already have started at its beginning.
+ * The window of a sweep or dissolve into `to`, or the problem with it. The
+ * window is `dur` placed on the cut by `align` (centred as the prototype
+ * rounded it). It must stay inside the segment and inside the two shots it
+ * joins (a longer one would cover the shot before or after them); the
+ * outgoing clip must run to its end and the incoming clip must already have
+ * started at its beginning.
  */
-function planSweep(
+function planWindow(
   fx: EdlFx,
   from: PlannedShot,
   to: PlannedShot,
@@ -140,12 +170,25 @@ function planSweep(
     ctx: PlanContext;
     label: string;
   },
-): PlannedSweep | string {
+): PlannedWindow | string {
   const { fps, ctx, label } = where;
-  const frames = Math.round(fx.dur * fps);
-  const startFrame = Math.round(to.outFrame - (fx.dur * fps) / 2);
+  const dur = fxDur(fx);
+  const frames = Math.round(dur * fps);
+  const startFrame =
+    fx.align === 'end'
+      ? to.outFrame - frames
+      : fx.align === 'start'
+        ? to.outFrame
+        : Math.round(to.outFrame - (dur * fps) / 2);
+  const span = `${dur}s ${fx.type} window (output ${fmt(startFrame / fps)} to ${fmt((startFrame + frames) / fps)}s)`;
   if (startFrame < where.segFirstFrame || startFrame + frames > where.segEndFrame) {
-    return `${label}: the ${fx.dur}s sweep window (output ${fmt(startFrame / fps)} to ${fmt((startFrame + frames) / fps)}s) runs outside its segment; shorten dur.`;
+    return `${label}: the ${span} runs outside its segment; shorten dur.`;
+  }
+  if (startFrame < from.outFrame) {
+    return `${label}: the ${span} starts before the previous shot does (${fmt(from.outFrame / fps)}s); shorten dur or lengthen that shot.`;
+  }
+  if (startFrame + frames > to.outFrame + to.frames) {
+    return `${label}: the ${span} runs past the end of this shot (${fmt((to.outFrame + to.frames) / fps)}s); shorten dur or lengthen the shot.`;
   }
   const retime = (shot: PlannedShot): PlannedShot => ({
     ...shot,
@@ -156,12 +199,12 @@ function planSweep(
   const a = retime(from);
   const b = retime(to);
   if (b.srcFrame < 0) {
-    return `${label}: the sweep starts ${fmt(-b.srcFrame / fps)}s before ${to.clip} begins; shorten dur or start the clip earlier.`;
+    return `${label}: the ${fx.type} starts ${fmt(-b.srcFrame / fps)}s before ${to.clip} begins; shorten dur or start the clip earlier.`;
   }
   const fromLen = ctx.clipDuration(from.clip);
   const needed = (a.srcFrame + frames) / fps;
   if (fromLen !== undefined && needed > fromLen + 0.5 / fps) {
-    return `${label}: the sweep plays ${from.clip} up to ${fmt(needed)}s, but it is ${fmt(fromLen)}s long; shorten dur.`;
+    return `${label}: the ${fx.type} plays ${from.clip} up to ${fmt(needed)}s, but it is ${fmt(fromLen)}s long; shorten dur.`;
   }
   return { startFrame, frames, from: a, to: b };
 }
@@ -180,30 +223,52 @@ export function planEdl(edl: Edl, ctx: PlanContext): { plan: EdlPlan; errors: st
   let outT = 0;
 
   const fxNames = Object.keys(edl.fx);
+  const fxFor = (name: string): EdlFx | undefined => edl.fx[name] ?? BUILT_IN_FX[name];
   for (const [name, fx] of Object.entries(edl.fx)) {
+    const dur = fxDur(fx);
+    if ((fx.type === 'overlay' || fx.type === 'sweep') && fx.src === undefined) {
+      errors.push(`fx "${name}": a${fx.type === 'overlay' ? 'n' : ''} ${fx.type} needs a src.`);
+    }
     if (fx.type === 'sweep') {
-      if (!STILL_IMAGE.test(fx.src)) {
+      if (fx.src !== undefined && !STILL_IMAGE.test(fx.src)) {
         errors.push(
           `fx "${name}": a sweep's src must be a still image (png, jpg, webp, bmp or tif), not ${fx.src}.`,
         );
       }
-      if (Math.round(fx.dur * fps) < 2) {
-        errors.push(`fx "${name}": dur ${fx.dur}s is under two frames at ${fps} fps.`);
-      }
-    } else if (fx.peak === undefined) {
+    } else if (fx.type === 'overlay' && fx.peak === undefined) {
       errors.push(
         `fx "${name}": an overlay needs a peak (the element second that lands on the cut).`,
       );
+    }
+    if ((fx.type === 'sweep' || fx.type === 'dissolve') && Math.round(dur * fps) < 2) {
+      errors.push(`fx "${name}": dur ${dur}s is under two frames at ${fps} fps.`);
+    }
+    if (fx.type === 'dip' && Math.round((dur * fps) / 2) < 1) {
+      errors.push(`fx "${name}": dur ${dur}s is under two frames at ${fps} fps.`);
     }
     if (fx.grade && GRADE_FORBIDDEN.test(fx.grade)) {
       errors.push(`fx "${name}": grade must be a plain filter chain (no ";", "[" or "]").`);
     }
     if (fx.hi <= fx.lo) errors.push(`fx "${name}": hi (${fx.hi}) must be above lo (${fx.lo}).`);
-    const len = fx.type === 'sweep' ? undefined : ctx.clipDuration(fx.src);
+    const len =
+      fx.type === 'overlay' && fx.src !== undefined ? ctx.clipDuration(fx.src) : undefined;
     if (len !== undefined && fx.peak !== undefined && fx.peak > len) {
       errors.push(`fx "${name}": peak ${fx.peak}s is past the end of ${fx.src} (${fmt(len)}s).`);
     }
   }
+  const layers: PlannedLayer[] = [];
+  // End frame of the last sweep, dissolve or dip, so the next cannot overlap it.
+  let lastWindowEnd = -Infinity;
+  const overlaps = (label: string, type: string, start: number, frames: number): boolean => {
+    if (start >= lastWindowEnd) {
+      lastWindowEnd = start + frames;
+      return false;
+    }
+    errors.push(
+      `${label}: the ${type} (output ${fmt(start / fps)} to ${fmt((start + frames) / fps)}s) overlaps the previous transition, which ends at ${fmt(lastWindowEnd / fps)}s; shorten one or lengthen the shot between.`,
+    );
+    return true;
+  };
 
   edl.segments.forEach((seg, si) => {
     const [a, b] = seg.song;
@@ -252,9 +317,10 @@ export function planEdl(edl: Edl, ctx: PlanContext): { plan: EdlPlan; errors: st
       const s0 = starts[k];
       const s1 = k + 1 < seg.shots.length ? starts[k + 1] : b;
       const isFx = !BUILT_IN_TRANSITIONS.has(sh.in);
-      if (isFx && !(sh.in in edl.fx)) {
+      const fx = isFx ? fxFor(sh.in) : undefined;
+      if (isFx && !fx) {
         errors.push(
-          `${label}: unknown transition "${sh.in}" (use "cut", "flash"${fxNames.length ? ` or an fx: ${fxNames.join(', ')}` : ' or define it under fx'}).`,
+          `${label}: unknown transition "${sh.in}" (use "cut", "flash", "dissolve", "dip"${fxNames.length ? ` or an fx: ${fxNames.join(', ')}` : ' or define it under fx'}).`,
         );
       }
       if (Number.isNaN(s0)) return;
@@ -300,19 +366,41 @@ export function planEdl(edl: Edl, ctx: PlanContext): { plan: EdlPlan; errors: st
         transition: sh.in,
       };
       shots.push(shot);
-      const fx = edl.fx[sh.in];
-      if (isFx && fx?.type === 'sweep') {
-        const prev = shots.at(-2);
+      const prev = shots.at(-2);
+      if (fx?.type === 'sweep' || fx?.type === 'dissolve') {
         if (k === 0 || prev?.segment !== si || prev.index !== k - 1) {
           errors.push(
-            `${label}: a sweep wipes from the previous shot in the same segment (across a segment boundary the audio jumps).`,
+            `${label}: a ${fx.type} ${fx.type === 'sweep' ? 'wipes' : 'blends'} from the previous shot in the same segment (across a segment boundary the audio jumps).`,
           );
         } else {
-          const sweep = planSweep(fx, prev, shot, { segFirstFrame, segEndFrame, fps, ctx, label });
-          if (typeof sweep === 'string') errors.push(sweep);
-          else effects.push({ name: sh.in, outFrame: f0, fx, elIn: 0, delay: 0, toPeak: 0, sweep });
+          const window = planWindow(fx, prev, shot, {
+            segFirstFrame,
+            segEndFrame,
+            fps,
+            ctx,
+            label,
+          });
+          if (typeof window === 'string') errors.push(window);
+          else if (!overlaps(label, fx.type, window.startFrame, window.frames)) {
+            effects.push({ name: sh.in, outFrame: f0, fx, elIn: 0, delay: 0, toPeak: 0, window });
+          }
         }
-      } else if (isFx && fx?.peak !== undefined) {
+      } else if (fx?.type === 'dip') {
+        // Down to the colour over the outgoing shot, full on the cut frame,
+        // back up over the incoming one. No overlap, so no handles needed and
+        // a segment boundary is fine.
+        const half = Math.round((fxDur(fx) * fps) / 2);
+        const startFrame = f0 - half;
+        if (!prev) {
+          errors.push(`${label}: a dip needs a shot before it; to open on a fade use fade_in.`);
+        } else if (startFrame < prev.outFrame || half > shot.frames) {
+          errors.push(
+            `${label}: the ${fxDur(fx)}s dip (output ${fmt(startFrame / fps)} to ${fmt((f0 + half) / fps)}s) is longer than the shots either side of the cut allow; shorten dur.`,
+          );
+        } else if (!overlaps(label, 'dip', startFrame, 2 * half)) {
+          layers.push({ kind: 'dip', startFrame, frames: 2 * half, color: fx.color });
+        }
+      } else if (fx?.type === 'overlay' && fx.peak !== undefined) {
         const t = f0 / fps;
         const elIn = Math.max(0, fx.peak - t, fx.peak - (fx.max_lead ?? Infinity));
         effects.push({
@@ -328,6 +416,27 @@ export function planEdl(edl: Edl, ctx: PlanContext): { plan: EdlPlan; errors: st
     });
   });
 
+  const totalFrames = Math.round(outT * fps);
+  const audioFade: EdlPlan['audioFade'] = {};
+  for (const kind of ['fade_in', 'fade_out'] as const) {
+    const fade = edl[kind];
+    if (!fade) continue;
+    const frames = Math.round(fade.dur * fps);
+    if (frames < 1 || frames > totalFrames) {
+      errors.push(
+        `${kind}: ${fade.dur}s must be between one frame and the whole video (${fmt(totalFrames / fps)}s).`,
+      );
+      continue;
+    }
+    layers.push({
+      kind,
+      startFrame: kind === 'fade_in' ? 0 : totalFrames - frames,
+      frames,
+      color: fade.color,
+    });
+    if (fade.audio) audioFade[kind === 'fade_in' ? 'in' : 'out'] = fade.dur;
+  }
+
   return {
     plan: {
       width: edl.width,
@@ -335,9 +444,11 @@ export function planEdl(edl: Edl, ctx: PlanContext): { plan: EdlPlan; errors: st
       fps,
       shots,
       segments: edl.segments.map((s) => s.song),
-      totalFrames: Math.round(outT * fps),
+      totalFrames,
       flash: edl.flash,
       effects,
+      layers,
+      audioFade,
     },
     errors,
   };
@@ -416,7 +527,17 @@ function audioChain(plan: EdlPlan, audioInput: number): string[] {
         `afade=t=in:d=0.01,afade=t=out:st=${Math.max(0, b - a - 0.01).toFixed(4)}:d=0.01[a${i}]`,
     );
   });
-  filters.push(`${plan.segments.map((_, i) => `[a${i}]`).join('')}concat=n=${n}:v=0:a=1[aout]`);
+  const { in: fadeIn, out: fadeOut } = plan.audioFade;
+  const total = plan.segments.reduce((sum, [a, b]) => sum + b - a, 0);
+  const fades = [
+    ...(fadeIn ? [`afade=t=in:d=${fadeIn.toFixed(4)}`] : []),
+    ...(fadeOut
+      ? [`afade=t=out:st=${Math.max(0, total - fadeOut).toFixed(4)}:d=${fadeOut.toFixed(4)}`]
+      : []),
+  ];
+  filters.push(
+    `${plan.segments.map((_, i) => `[a${i}]`).join('')}concat=n=${n}:v=0:a=1${fades.length ? `,${fades.join(',')}` : ''}[aout]`,
+  );
   return filters;
 }
 
@@ -474,9 +595,15 @@ function shotChain(
   };
 }
 
-/** The "flash" transitions over the joined picture, from [base] to `out`. */
+const flashShots = (plan: EdlPlan): PlannedShot[] =>
+  plan.shots.filter((s) => s.transition === 'flash' && s.outFrame > 0);
+
+/**
+ * The untinted "flash" transitions over the joined picture, from [base] to
+ * `out`: a luma lift. A tinted flash is added in RGB (tintedFlashChain).
+ */
 function flashChain(plan: EdlPlan, out: string): string {
-  const flashes = plan.shots.filter((s) => s.transition === 'flash' && s.outFrame > 0);
+  const flashes = plan.flash.color === undefined ? flashShots(plan) : [];
   if (flashes.length === 0) return `[base]null${out}`;
   const { strength, duration } = plan.flash;
   // Time from the frame number (n / fps), not `t`: batch intermediates store
@@ -488,6 +615,96 @@ function flashChain(plan: EdlPlan, out: string): string {
     return `if(between(${now}\\,${t}\\,${t}+${duration})\\,${strength}*(1-(${now}-${t})/${duration})\\,0)`;
   });
   return `[base]eq=brightness=${terms.join('+')}:eval=frame${out}`;
+}
+
+/**
+ * Tinted flashes, in planar RGB from `inp` to `out`: the colour, scaled by
+ * strength and decaying linearly over `duration`, added to the picture. Only
+ * the flash frames are evaluated (enable=); the frame index comes from the
+ * timestamps, as in the window chains.
+ */
+function tintedFlashChain(plan: EdlPlan, inp: string, out: string, n: number): string[] {
+  const { width: W, height: H, fps, totalFrames } = plan;
+  const { strength, duration, color } = plan.flash;
+  const frames = Math.max(1, Math.round(duration * fps));
+  const f = `round(T*${fps})`;
+  const flashes = flashShots(plan);
+  const terms = flashes.map(
+    (s) =>
+      `if(between(${f}\\,${s.outFrame}\\,${s.outFrame + frames - 1})\\,${strength}*(1-(${f}-${s.outFrame})/${frames})\\,0)`,
+  );
+  const gate = flashes.map(
+    (s) =>
+      `between(t\\,${((s.outFrame - 0.5) / fps).toFixed(6)}\\,${((s.outFrame + frames - 0.5) / fps).toFixed(6)})`,
+  );
+  return [
+    `color=c=${color}:s=${W}x${H}:r=${fps},format=gbrp,trim=end_frame=${totalFrames}[tc${n}]`,
+    `${inp}[tc${n}]blend=all_expr=min(255\\,A+B*(${terms.join('+')})):enable=${gate.join('+')}${out}`,
+  ];
+}
+
+/**
+ * A colour layer (dip or fade), as rgba from `startFrame`, its alpha ramped
+ * by fade filters: full on a dip's cut frame, on the opening fade's first
+ * frame and on the closing fade's last.
+ */
+function layerChain(plan: EdlPlan, layer: PlannedLayer, out: string): string {
+  const { width: W, height: H, fps } = plan;
+  const { frames } = layer;
+  const half = frames / 2;
+  const ramp =
+    layer.kind === 'dip'
+      ? `fade=t=in:s=0:n=${half}:alpha=1,fade=t=out:s=${half}:n=${half}:alpha=1`
+      : layer.kind === 'fade_in'
+        ? `fade=t=out:s=0:n=${frames}:alpha=1`
+        : `fade=t=in:s=0:n=${Math.max(1, frames - 1)}:alpha=1`;
+  return (
+    `color=c=${layer.color}:s=${W}x${H}:r=${fps},format=rgba,trim=end_frame=${frames},${ramp},` +
+    `tpad=start=${layer.startFrame}:start_mode=add${out}`
+  );
+}
+
+/** Composite a window stream over the picture on its frames only. */
+function windowOverlay(
+  plan: EdlPlan,
+  inp: string,
+  win: string,
+  start: number,
+  frames: number,
+  out: string,
+): string {
+  // Gated by time with half a frame either side: the joined picture's
+  // timestamps are microseconds, and the frame count is off by one in
+  // two-input filters (see sweepChain).
+  return (
+    `${inp}${win}overlay=format=gbrp:eof_action=pass:` +
+    `enable=between(t\\,${((start - 0.5) / plan.fps).toFixed(6)}\\,${((start + frames - 0.5) / plan.fps).toFixed(6)})${out}`
+  );
+}
+
+/**
+ * A dissolve's window, as [sw<n>] in gbrp padded to its output frames: the
+ * two shots in song sync, mixed linearly. Window frame i shows (i+1)/(frames+1)
+ * of the incoming shot, so neither end repeats a pure frame of a shot.
+ */
+function dissolveChain(
+  plan: EdlPlan,
+  win: PlannedWindow,
+  n: number,
+  clipPath: (clip: string) => string,
+  firstInput: number,
+): { inputs: GraphInput[]; filters: string[] } {
+  const from = shotChain(plan, win.from, clipPath, firstInput);
+  const to = shotChain(plan, win.to, clipPath, firstInput + 1);
+  const q = `((round(T*${plan.fps})+1)/${win.frames + 1})`;
+  return {
+    inputs: [from.input, to.input],
+    filters: [
+      `${from.filter},format=gbrp[sa${n}]`,
+      `${to.filter},format=gbrp[sb${n}]`,
+      `[sa${n}][sb${n}]blend=all_expr=A*(1-${q})+B*${q},tpad=start=${win.startFrame}:start_mode=add[sw${n}]`,
+    ],
+  };
 }
 
 /**
@@ -534,7 +751,7 @@ function elementChain(plan: EdlPlan, e: PlannedEffect, input: number, out: strin
  */
 function sweepChain(
   plan: EdlPlan,
-  sweep: PlannedSweep,
+  sweep: PlannedWindow,
   fx: EdlFx,
   n: number,
   clipPath: (clip: string) => string,
@@ -546,7 +763,7 @@ function sweepChain(
   // Read twice, like a matte element: a split shared buffers with the colour copy.
   const still = {
     options: ['-loop', '1', '-t', (sweep.frames / fps + 0.5).toFixed(3)],
-    path: clipPath(fx.src),
+    path: clipPath(fx.src as string),
   };
   const [ic, ia] = [firstInput + 2, firstInput + 3];
   const flip = fx.hflip ? 'hflip,' : '';
@@ -577,58 +794,76 @@ function sweepChain(
 
 /**
  * Everything after the shots are joined, from [base] to [vout]: flashes,
- * then each element in cut order. Elements composite in planar RGB (blending
- * in YUV tinted everything green in the prototype), converted once for the
- * whole chain; the prototype converted to RGB and back for every element.
- * Each element adds an input (two for a matte: reading the file twice keeps
- * the matte from sharing buffers with, and tinting, the colour copy).
+ * then each sweep, dissolve and element in cut order, then the dips and
+ * fades over everything. These composite in planar RGB (blending in YUV
+ * tinted everything green in the prototype), converted once for the whole
+ * chain; the prototype converted to RGB and back for every element. Each
+ * element adds an input (two for a matte: reading the file twice keeps the
+ * matte from sharing buffers with, and tinting, the colour copy).
  */
 function finishChain(
   plan: EdlPlan,
   firstInput: number,
   clipPath: (clip: string) => string,
 ): { inputs: GraphInput[]; filters: string[] } {
-  if (plan.effects.length === 0) return { inputs: [], filters: [flashChain(plan, '[vout]')] };
+  const tinted = plan.flash.color !== undefined && flashShots(plan).length > 0;
+  if (plan.effects.length === 0 && plan.layers.length === 0 && !tinted) {
+    return { inputs: [], filters: [flashChain(plan, '[vout]')] };
+  }
   const inputs: GraphInput[] = [];
   const filters = [flashChain(plan, '[fl]'), '[fl]format=gbrp[c0]'];
+  // The picture so far is [c<k>]; each step reads it and writes the next.
+  let k = 0;
+  const step = (): [string, string] => [`[c${k}]`, `[c${++k}]`];
   const addInput = (path: string): number => {
     inputs.push({ options: ['-threads', '2'], path });
     return firstInput + inputs.length - 1;
   };
+  if (tinted) filters.push(...tintedFlashChain(plan, ...step(), 0));
   plan.effects.forEach((e, n) => {
     const { fx } = e;
     const grade = fx.grade ? `,${fx.grade}` : '';
-    if (e.sweep) {
-      const win = sweepChain(plan, e.sweep, fx, n, clipPath, firstInput + inputs.length);
+    if (e.window) {
+      const win =
+        fx.type === 'dissolve'
+          ? dissolveChain(plan, e.window, n, clipPath, firstInput + inputs.length)
+          : sweepChain(plan, e.window, fx, n, clipPath, firstInput + inputs.length);
       inputs.push(...win.inputs);
+      // Only the window's frames are composited; outside it the picture
+      // passes through untouched.
+      const [inp, out] = step();
       filters.push(
         ...win.filters,
-        // Only the window's frames are composited; outside it the picture
-        // passes through untouched. Gated by time with half a frame either
-        // side: the joined picture's timestamps are microseconds, and the
-        // frame count is off by one here too (see sweepChain).
-        `[c${n}][sw${n}]overlay=format=gbrp:eof_action=pass:` +
-          `enable=between(t\\,${((e.sweep.startFrame - 0.5) / plan.fps).toFixed(6)}\\,${((e.sweep.startFrame + e.sweep.frames - 0.5) / plan.fps).toFixed(6)})[c${n + 1}]`,
+        windowOverlay(plan, inp, `[sw${n}]`, e.window.startFrame, e.window.frames, out),
       );
       return;
     }
-    filters.push(elementChain(plan, e, addInput(clipPath(fx.src)), `[e${n}]`));
+    const src = clipPath(fx.src as string);
+    filters.push(elementChain(plan, e, addInput(src), `[e${n}]`));
+    const [inp, out] = step();
     if (fx.mode === 'matte_dark' || fx.mode === 'matte_light') {
-      filters.push(elementChain(plan, e, addInput(clipPath(fx.src)), `[em${n}]`));
+      filters.push(elementChain(plan, e, addInput(src), `[em${n}]`));
       const negate = fx.mode === 'matte_dark' ? 'negate,' : '';
       filters.push(
         `[em${n}]format=gray,${negate}lut=y=clip((val-${fx.lo})*255/(${fx.hi}-${fx.lo})\\,0\\,255)[ea${n}]`,
         `[e${n}]format=rgba${grade}[er${n}]`,
         `[er${n}][ea${n}]alphamerge[eo${n}]`,
-        `[c${n}][eo${n}]overlay=format=gbrp[c${n + 1}]`,
+        `${inp}[eo${n}]overlay=format=gbrp${out}`,
       );
     } else {
       const graded = grade ? `[e${n}]format=gbrp${grade},format=gbrp[eg${n}]` : '';
       if (graded) filters.push(graded);
-      filters.push(`[c${n}][${graded ? `eg${n}` : `e${n}`}]blend=all_mode=${fx.mode}[c${n + 1}]`);
+      filters.push(`${inp}[${graded ? `eg${n}` : `e${n}`}]blend=all_mode=${fx.mode}${out}`);
     }
   });
-  filters.push(`[c${plan.effects.length}]format=yuv420p,${COLOR_TAGS}[vout]`);
+  plan.layers.forEach((layer, n) => {
+    const [inp, out] = step();
+    filters.push(
+      layerChain(plan, layer, `[ly${n}]`),
+      windowOverlay(plan, inp, `[ly${n}]`, layer.startFrame, layer.frames, out),
+    );
+  });
+  filters.push(`[c${k}]format=yuv420p,${COLOR_TAGS}[vout]`);
   return { inputs, filters };
 }
 

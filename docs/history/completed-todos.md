@@ -963,3 +963,40 @@ Closed without separate work: the weekly drift job (#2) catches both failure mod
   time windows. Update the stem-separation guide to point duets here.
 - **Check first:** mvsep.com links a "Security incident (October 2026)" page (not read yet). Read it before storing
   a token; never use the third-party PyPI `mvsep-cli` (the API page warns it asks for your token).
+
+---
+
+## 36. `video_assemble_edl`: dissolves, dips, fades and a tinted flash — DONE 2026-12-05
+
+**Shipped** in `src/video/edl/`, documented in `docs/video-audio-post.md`:
+
+- `in: "dissolve"` (1 s, centred) and `in: "dip"` (1 s through black, full on the cut frame) work without an fx entry; `fx` entries of type `dissolve` (`dur`, `align`) or `dip` (`dur`, `color`) set other lengths and colours, and an entry named `dissolve` or `dip` replaces the default.
+- A dissolve reuses the sweep's window: both shots re-timed through it in song sync, so lip-synced takes stay in sync inside it (the xfade workaround could not do that). Mixed linearly in RGB, window frame i showing (i+1)/(frames+1) of the incoming shot. `align` (`center` / `end` / `start`) is shared with the sweep.
+- A dip is a colour layer whose alpha ramps up to the cut and down after it. It needs no handles and works across a segment boundary.
+- Top-level `fade_in` / `fade_out` (`dur`, `color`, `audio`): colour layers on the first and last frames, with optional audio fades.
+- `flash.color`: the colour, scaled by strength and decaying over `duration`, added in RGB (evaluated only on flash frames). Without it the flash keeps the `eq` luma lift, so existing renders are unchanged.
+
+**Found and fixed:** a sweep's window was never checked against the shots it joins, so a window longer than a neighbouring shot, or two windows overlapping across a short shot, silently covered the wrong shot. Every window (sweep, dissolve, dip) must now lie inside the two shots it joins and clear of the previous transition, and the shot check reports it.
+
+**Verified** against real ffmpeg (integration tests): dissolve frames match the expected song-sync mix within 2 levels and render identically in batches; dips and fades are black on the cut, first and last frames; the tinted flash matches the RGB-add arithmetic. Live use is btmusic's Album 3 video.
+
+### Original filing (kept for history)
+
+- **Gap:** a shot's `in` accepts `cut`, `flash`, an overlay fx name, or a `sweep`. There is no crossfade, so
+  dissolves and fades from/to black can't be placed in SONG time inside an EDL.
+- **Why it matters:** btmusic's Album 3 music video ("The Most Deliberate Way", a ballad; storyboard
+  `albums/03-learned-by-heart/tracks/enemies-to-lovers/video/storyboard.md` §Transitions) needs 5 dissolves
+  (time passing: seasons in a window, a held note melting into dawn, the ending), a fade up from black at 0:00
+  and a fade out at the end. Ballads lean on dissolves far more than Album 4's hip-hop beat cuts did.
+- **Workaround in use:** pre-render each dissolve pair with `video_add_transitions` (xfade), then place the
+  joined clip in the EDL as one shot. Works only where no lip-synced shot sits inside the dissolve, costs an
+  extra encode generation, and the xfade overlap has to be computed by hand to keep song-time alignment. Fades
+  can go on the final master with ffmpeg.
+- **Proposed shape:** `in: "dissolve"` with a per-shot `dur` (seconds; overlap centered on the snapped cut, or
+  ending on it, via an `align` option), and `in: "fade"` for black (first shot = fade up). Plus an `out: "fade"`
+  (or a top-level `fade_out`) for the last shot. Keep frame-exact placement: the outgoing shot needs
+  `dur/2` of handle past the cut, so the shot-check pass should report missing handles like it reports other
+  problems. Bonus: an optional `color` on `flash` (btmusic wants a warm "lamp bloom" flash; unverified whether
+  the current `flash` config can tint).
+- **Test:** btmusic's Album 3 video, once clips exist; a quick synthetic check is two color-bar clips with a
+  2 s dissolve on a beat-grid cut, verifying the midpoint lands on the snapped cut time.
