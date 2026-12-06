@@ -266,7 +266,7 @@ describe('filter graphs', () => {
     expect(batches).toHaveLength(2);
     expect(batches.map((b) => b.frames)).toEqual([96, 48]);
     expect(batches[0].filter).toContain('[0:v]fps=24');
-    expect(batches[0].filter).toContain('[v0][v1]concat=n=2:v=1:a=0[vout]');
+    expect(batches[0].filter).toContain('[v0][v1]concat=n=2:v=1:a=0,fps=24[vout]');
     expect(batches[0].filter).not.toContain(':a]');
 
     const join = buildJoinGraph(plan, '/m.wav', ['/b0.mkv', '/b1.mkv'], paths.clip);
@@ -661,7 +661,7 @@ describe('dissolve, dip, fades and tinted flash', () => {
     ]);
     const g = buildFilterGraph(plan, paths);
     expect(g.filter).toContain(
-      'color=c=black:s=640x360:r=24,format=rgba,trim=end_frame=24,fade=t=in:s=0:n=12:alpha=1,fade=t=out:s=12:n=12:alpha=1,tpad=start=60:start_mode=add[ly0]',
+      'color=c=black:s=640x360:r=24,format=rgba,trim=end_frame=24,fade=t=in:s=0:n=12:alpha=1,fade=t=out:s=12:n=12:alpha=1,tpad=start=60:start_mode=add:color=black@0[ly0]',
     );
     expect(g.filter).toContain(
       '[c0][ly0]overlay=format=gbrp:eof_action=pass:enable=between(t\\,2.479167\\,3.479167)[c1]',
@@ -687,8 +687,12 @@ describe('dissolve, dip, fades and tinted flash', () => {
     ]);
     expect(plan.audioFade).toEqual({ out: 2 });
     const g = buildFilterGraph(plan, paths);
-    expect(g.filter).toContain('fade=t=out:s=0:n=24:alpha=1,tpad=start=0:start_mode=add[ly0]');
-    expect(g.filter).toContain('fade=t=in:s=0:n=47:alpha=1,tpad=start=96:start_mode=add[ly1]');
+    expect(g.filter).toContain(
+      'fade=t=out:s=0:n=24:alpha=1,tpad=start=0:start_mode=add:color=black@0[ly0]',
+    );
+    expect(g.filter).toContain(
+      'fade=t=in:s=0:n=47:alpha=1,tpad=start=96:start_mode=add:color=black@0[ly1]',
+    );
     expect(g.filter).toContain('[a0]concat=n=1:v=0:a=1,afade=t=out:st=4.0000:d=2.0000[aout]');
 
     const long = planEdl(edl([{ clip: 'a.mp4' }], { fade_in: { dur: 7 } }), longClips);
