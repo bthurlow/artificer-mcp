@@ -396,6 +396,75 @@ describe.runIf(run)('Integration: video_assemble_edl', () => {
     expect(luma[30]).toBeGreaterThan(20);
   }, 180_000);
 
+  it('lands dips and fades on their frames at 30 fps, with no extra frame', async () => {
+    // At 30 fps the joined shots' microsecond timestamps fall just below the
+    // exact frame grid on some frames, and a layer then lagged a frame there
+    // (TODO #37): the dip bottomed out after the cut, the fade-out's first
+    // frame showed the layer's black pad, and the file had one frame too many.
+    // This cut (frame 46) and fade-out start (frame 73) are such frames.
+    const flat = (out: string, y: number): Promise<unknown> =>
+      execFileAsync('ffmpeg', [
+        '-v',
+        'error',
+        '-y',
+        '-f',
+        'lavfi',
+        '-i',
+        `color=c=black:s=64x36:r=30:d=6,format=yuv420p,geq=lum=${y}:cb=128:cr=128`,
+        '-c:v',
+        'libx264',
+        '-qp',
+        '0',
+        '-preset',
+        'ultrafast',
+        out,
+      ]);
+    const [grey, light] = [join(dir, 'grey30.mp4'), join(dir, 'light30.mp4')];
+    await Promise.all([flat(grey, 120), flat(light, 200)]);
+    const edl30 = {
+      audio: song,
+      ...lossless,
+      fps: 30,
+      fade_in: { dur: 0.5 },
+      fade_out: { dur: 17 / 30 },
+      segments: [
+        {
+          song: [2, 5],
+          shots: [
+            { clip: grey, clip_song_start: 0 },
+            { clip: light, clip_song_start: 0, start: 2 + 46 / 30, in: 'dip' },
+          ],
+        },
+      ],
+    };
+    const output = join(dir, 'dip30.mp4');
+    const res = await call({ edl: edl30, output });
+    expect(res.isError, res.text).toBeFalsy();
+    expect((JSON.parse(res.text) as { frames: number }).frames).toBe(90);
+    const luma = await lumaPerFrame(output);
+    expect(luma).toHaveLength(90);
+    // The 1 s dip spans frames 31-60 and is darkest on the cut frame.
+    const dip = luma.slice(31, 62);
+    expect(31 + dip.indexOf(Math.min(...dip))).toBe(46);
+    expect(luma[46]).toBeLessThanOrEqual(18);
+    for (let f = 31; f < 46; f++) expect(luma[f + 1], `frame ${f + 1}`).toBeLessThan(luma[f]);
+    for (let f = 46; f < 61; f++) expect(luma[f + 1], `frame ${f + 1}`).toBeGreaterThan(luma[f]);
+    // The fade-out starts lit on frame 73 and darkens every frame to black.
+    near(luma[73], 200);
+    for (let f = 73; f < 89; f++) expect(luma[f + 1], `frame ${f + 1}`).toBeLessThan(luma[f]);
+    expect(luma[89]).toBeLessThanOrEqual(18);
+    // No stray black frame anywhere between the fades and the dip.
+    for (const f of [...Array(90).keys()].filter((f) => f >= 15 && f !== 46 && f < 89)) {
+      expect(luma[f], `frame ${f}`).toBeGreaterThan(18);
+    }
+
+    process.env['ARTIFICER_EDL_SHOTS_PER_PASS'] = '1';
+    const batched = join(dir, 'dip30-batched.mp4');
+    const b = await call({ edl: edl30, output: batched });
+    expect(b.isError, b.text).toBeFalsy();
+    expect(await frameHashes(batched)).toEqual(await frameHashes(output));
+  }, 180_000);
+
   it('adds a tinted flash on the cut', async () => {
     const output = join(dir, 'tint.mp4');
     const res = await call({

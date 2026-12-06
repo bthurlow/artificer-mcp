@@ -561,7 +561,15 @@ function shotChains(
     inputs.push(chain.input);
     filters.push(`${chain.filter}[v${n}]`);
   });
-  filters.push(`${shots.map((_, n) => `[v${n}]`).join('')}concat=n=${shots.length}:v=1:a=0${out}`);
+  // concat's output timestamps are microseconds, and k/fps rounds below the
+  // exact grid on some frames (k/30 s is 33333.33 µs a frame). Two-input
+  // filters pair the main frame with the latest secondary frame at or
+  // before it, so a layer on the exact 1/fps grid came out a frame late on
+  // those frames. fps= puts every frame back on the grid (each is within a
+  // microsecond, so nothing is dropped or doubled).
+  filters.push(
+    `${shots.map((_, n) => `[v${n}]`).join('')}concat=n=${shots.length}:v=1:a=0,fps=${plan.fps}${out}`,
+  );
   return { inputs, filters };
 }
 
@@ -660,7 +668,9 @@ function layerChain(plan: EdlPlan, layer: PlannedLayer, out: string): string {
         : `fade=t=in:s=0:n=${Math.max(1, frames - 1)}:alpha=1`;
   return (
     `color=c=${layer.color}:s=${W}x${H}:r=${fps},format=rgba,trim=end_frame=${frames},${ramp},` +
-    `tpad=start=${layer.startFrame}:start_mode=add${out}`
+    // Padded transparent: the overlay is gated to the layer's frames, but an
+    // opaque pad frame that slipped through the gate would show as black.
+    `tpad=start=${layer.startFrame}:start_mode=add:color=black@0${out}`
   );
 }
 

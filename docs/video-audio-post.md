@@ -110,7 +110,7 @@ video_assemble_edl edl_path=./edl.json output=./cut.mp4
 
 - A segment is a range of the song. The output audio is those ranges joined (10 ms fades at each splice), so splice on the same bar position to keep the groove.
 - A shot plays its clip from `start − clip_song_start`. For a lip-synced take, `clip_song_start` is the song time its audio began at, so it stays in sync wherever it is cut in.
-- `snap`: `"kick"` = downbeats, `"half"` = downbeats plus mid-bar, `true` = any beat. `beat_grid` supplies the beats, the kick reference and the grid-to-attack offset.
+- `snap`: `"kick"` = downbeats, `"half"` = downbeats plus mid-bar, `true` or `"beat"` = any beat. `beat_grid` supplies the beats, the kick reference and the grid-to-attack offset. A `"kick"` snap can move a cut up to half a bar, to wherever the kick sits in that song's bar, so the reply lists each moved shot's `requested_start` next to its `song_start`. To keep a cut near its time (a flash on a chorus entry, say), use `"half"` or `"beat"`.
 - Every shot is checked before anything renders (clip too short, a start before the clip begins, a shot shorter than a frame, an unknown transition), and all problems come back at once.
 - Shots are placed on the output frame grid from the absolute timeline, so cuts never drift. More than 24 shots render in batches through lossless intermediates (`ARTIFICER_EDL_SHOTS_PER_PASS` changes the batch size; each shot holds a decoder, so lower it on a small machine).
 - Output is tagged BT.709 limited range, the convention for HD.

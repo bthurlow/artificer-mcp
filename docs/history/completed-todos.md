@@ -1000,3 +1000,36 @@ Closed without separate work: the weekly drift job (#2) catches both failure mod
   the current `flash` config can tint).
 - **Test:** btmusic's Album 3 video, once clips exist; a quick synthetic check is two color-bar clips with a
   2 s dissolve on a beat-grid cut, verifying the midpoint lands on the snapped cut time.
+
+## 37. `video_assemble_edl` fades/dips: a black frame at the fade-out start, layers a frame late, one extra frame — DONE 2026-12-06
+
+**Cause:** one timestamp problem behind all three bugs. `concat` writes the joined shots with microsecond timestamps, and a frame's time at 30 fps (k/30 s, 33333.33 µs a frame) rounds to just below the exact frame grid on some frames. The colour layers (dips and fades) are on the exact 1/fps grid, and `overlay` pairs each picture frame with the latest layer frame at or before it, so on those frames it took the previous layer frame. The dip bottomed out a frame after the cut (with doubled frames on its ramp), the fade-out's first frame showed the layer's last opaque pad frame (black), and the misaligned two-input filters emitted one frame too many. My #36 tests ran at 24 fps, where the frames they checked happened to fall on exact timestamps.
+
+**Shipped** in `src/video/edl/plan.ts`:
+
+- `fps=` after the concat of the shots puts every frame back on the exact grid (each is within a microsecond, so nothing is dropped or doubled). The batched join already did this; the single pass and the batch files now do too.
+- Colour layers pad with transparent black (`color=black@0`), so a pad frame can never show as black even if one slipped past the overlay's gate.
+- `docs/video-audio-post.md`: a `"kick"` snap can move a cut up to half a bar (to wherever the kick sits in that song's bar). Use `"half"` or `"beat"` to keep a cut near its time. (`true` / `"beat"`, any beat, already existed.)
+
+**Verified:** btmusic's own test EDL re-rendered: 600 frames (was 601), the dip's darkest frame is the cut frame 513 with an even ramp either side, and frame 540 is lit. A new 30 fps integration test puts the cut (frame 46) and the fade-out start (frame 73) on frames that round below the grid. It checks the dip's minimum is on the cut frame, every ramp frame moves the right way, there are no stray black frames, the frame count matches the reply, and batched output is identical. It fails without the fix.
+
+### Original filing (kept for history)
+
+First live run of #36 (btmusic Album 3 t03, `albums/03-learned-by-heart/tracks/enemies-to-lovers/video/tests/transitions/`:
+`edl-transitions-test.json`, `transitions-test.mp4`; 1280x720@30, song 52-72 s, fade_in 1.5, tinted flash, dissolve,
+2 s end-aligned dissolve, dip, fade_out 2 + audio). Verified good: fade_in ramp (Y 16 → 62 linear over 45 frames),
+tinted flash (peaks on the cut frame, warm, decays over 0.5 s), both dissolves (mid-window frames are true mixes;
+the moving clip keeps playing), audio fade-out (−20 → −58 dB).
+
+- **Bug A, a black frame:** frame 540 (t = 18.000, the fade_out's first frame) is fully black (YAVG 16) between lit
+  frames 539 (63) and 541 (63). Likely `layerChain`: `tpad=start=N:start_mode=add` pads with **opaque** black, and the
+  layer reaches the overlay one frame late (see Bug B), so the last pad frame shows through the window gate. Fix: pad
+  transparent (`tpad ... color=black@0`) and/or correct the one-frame lag.
+- **Bug B, layers 1 frame late:** the dip's full-black frame is 514; the cut (shot 4 `out_start` 17.1 s) is frame 513.
+  Same lag probably explains Bug A. Fades/dips should land on the documented frame.
+- **Bug C, frame count:** the tool reports `frames: 600` / `duration_s: 20`; the file has 601 frames (ffprobe
+  `nb_read_frames=601`, last pts 20.000). One extra trailing frame.
+- **Test to add:** per-frame YAVG over a fade_out and a dip with no isolated black frame, the dip minimum ON the cut
+  frame, and `nb_read_frames == frames`.
+- **Not a bug, note for docs:** `snap: "kick"` on this track moved a 57.84 s request to 57.244 (the kick sits on beat 4
+  of the bar here), so a chorus-entry flash should use `snap: "half"` or no snap (only "kick" and "half" exist; a plain "beat" snap could be a nicety).
