@@ -5,8 +5,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   release-please:
@@ -17,7 +16,27 @@ jobs:
       tag_name: ${{ steps.release.outputs.tag_name }}
       version: ${{ steps.release.outputs.version }}
     steps:
-      - uses: googleapis/release-please-action@v4
+      # Token: a GitHub App token (bthurlow-release-bot, repo secrets
+      # RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY), never
+      # GITHUB_TOKEN. A branch push or PR made with GITHUB_TOKEN starts no
+      # workflows, so the release PR's CI never ran (or sat at
+      # action_required) and its required checks stayed missing. The app's
+      # pushes start CI like anyone else's. The token lasts an hour and
+      # carries only what release-please needs: contents (commits, tags,
+      # releases), pull requests, and issues (its labels). A missing secret,
+      # or the app not installed on this repo, fails this step loudly.
+      # Same setup as doughmetrics and pixstrand.
+      - uses: actions/create-github-app-token@v3
+        id: app-token
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+      # v5 only moves the action's runtime to node24 (off the deprecated
+      # node20); its inputs are unchanged.
+      - uses: googleapis/release-please-action@v5
         id: release
         # Manifest mode: reads release-please-config.json and
         # .release-please-manifest.json. Do NOT pass `release-type` here.
@@ -28,6 +47,7 @@ jobs:
         # package (".") the outputs are unprefixed, so `release_created` /
         # `tag_name` / `version` below are unchanged.
         with:
+          token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 

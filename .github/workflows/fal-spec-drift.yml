@@ -31,8 +31,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: fal-spec-drift
@@ -43,7 +42,21 @@ jobs:
     name: Sync fal specs
     runs-on: ubuntu-latest
     steps:
+      # The drift PR is pushed and opened as bthurlow-release-bot, not
+      # GITHUB_TOKEN: a branch or PR made with GITHUB_TOKEN starts no
+      # workflows, so the PR's required checks never ran. Same app and
+      # secrets as release.yml.
+      - uses: actions/create-github-app-token@v3
+        id: app-token
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      # Checked out with the app token so the later `git push` uses it.
       - uses: actions/checkout@v6
+        with:
+          token: ${{ steps.app-token.outputs.token }}
       - uses: actions/setup-node@v6
         with:
           node-version: 26
@@ -109,7 +122,7 @@ jobs:
 
       - name: Open or update the drift PR
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           RETIRED: ${{ steps.sync.outputs.retired }}
         run: |
           # A retirement removes catalog slugs callers may use, so the PR is
@@ -129,8 +142,8 @@ jobs:
             exit 0
           fi
 
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "bthurlow-release-bot[bot]"
+          git config user.email "364509330+bthurlow-release-bot[bot]@users.noreply.github.com"
 
           # One rolling branch, force-pushed. Twelve stale weekly PRs is
           # how auto-sync jobs get muted; a single PR that stays current
