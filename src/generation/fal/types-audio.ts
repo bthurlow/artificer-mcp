@@ -77,7 +77,7 @@ export const falGenerateMusicSchema = z.object({
     .string()
     .min(1)
     .describe(
-      'Fal-hosted music / sfx model id, e.g. "fal-ai/elevenlabs/music", "fal-ai/lyria2", "fal-ai/stable-audio-25/text-to-audio", "fal-ai/minimax-music/v2.6" (song with lyrics), "fal-ai/elevenlabs/sound-effects/v2", "cassetteai/sound-effects-generator". Required. Discover via `model_catalog` with capability:"music"; read the matching prompt guide for duration / lyrics / format specifics.',
+      'Fal-hosted music / sfx model id, e.g. "fal-ai/elevenlabs/music", "fal-ai/lyria2", "fal-ai/stable-audio-25/text-to-audio", "fal-ai/minimax-music/v2.6" (song with lyrics), "elevenlabs/sound-effects/v3", "cassetteai/sound-effects-generator". Required. Discover via `model_catalog` with capability:"music"; read the matching prompt guide for duration / lyrics / format specifics.',
     ),
   prompt: z
     .string()

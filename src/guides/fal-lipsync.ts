@@ -6,7 +6,7 @@ const FAL_LIPSYNC_GUIDE = `# fal Lip-Sync & Audio-Driven Performance (grouped) �
 ## What's in this guide
 Putting a real vocal or voice line onto a face, through \`fal_generate_video\`. Two kinds of model:
 
-- **Still + audio → video**: generate a singing or talking shot from one keyframe (OmniHuman 1.5, MiniMax H3 Max lip-sync, Sync-3 avatar, Wan 2.2 speech-to-video).
+- **Still + audio → video**: generate a singing or talking shot from one keyframe (OmniHuman 1.5, MiniMax H3 Max lip-sync, Sync-3 avatar).
 - **Video + audio → video**: re-lip-sync an existing clip to new audio (Sync-3, Sync React-1, Kling lipsync, VEED, Heygen).
 
 For audio-driven video that isn't specifically a lip-sync tool, see the LTX audio-to-video routes in \`ltx_video_prompt_guide\`, and the talking-head models in \`kling_avatar_prompt_guide\` / \`veed_fabric_prompt_guide\`.
@@ -23,7 +23,6 @@ For audio-driven video that isn't specifically a lip-sync tool, see the LTX audi
 | \`veed-lipsync-2\` | Generate production-quality lipsync from any audio using VEED's most advanced model yet. | **\`audio_url\`**, **\`video_url\`** |
 | \`heygen-lipsync-precision\` | Replace or dub audio on an existing video with high-accuracy avatar-inference lip-sync. | **\`video_url\`**, **\`audio_url\`** (+7 more) |
 | \`heygen-lipsync-speed\` | Replace or dub audio on an existing video with fast audio-only lip-sync. | **\`video_url\`**, **\`audio_url\`** (+7 more) |
-| \`wan-2.2-speech-to-video-lipsync\` | Wan-S2V is a video model that generates high-quality videos from static images and audio, with realistic facial expressions, body movements, and professional… | **\`image_url\`**, **\`prompt\`**, **\`audio_url\`**, \`resolution\` (+11 more) |
 
 Prices change often, so they are not repeated here: see each route's \`cost\` in \`model_catalog\`, which is synced from fal's published pricing every week. Billing units differ a lot between these models: some charge per second of output, some per second of **input** video (Kling's lipsync rounds up to 5-second increments), and some per minute.
 
@@ -37,7 +36,6 @@ Prices change often, so they are not repeated here: see each route's \`cost\` in
 - **Feed the isolated vocal stem, not the full mix.** Drums and guitars read as mouth motion, and reverb tails smear word endings. Make the stem with \`fal_separate_audio({ model: "fal-ai/demucs", audio: "./song.wav", output_dir: "./stems", stems: ["vocals"] })\`, then lay the full master back over the finished edit.
 - **Chunk long passages at phrase boundaries** to fit per-call caps (from the #20 research: OmniHuman 1.5 about 30s per call at 1080p, MiniMax H3 Max 5–15s). Start each chunk slightly before the vocal entrance so the first consonant has room.
 - **Duets:** no fal model reliably renders two faces singing at once. Default to single-singer shots. For a two-shot, re-sync one face per pass (Sync-3 handles one face per pass). Demucs puts both singers in one \`vocals\` stem, so split a duet by timestamp (mute the other singer's lines) before each pass.
-- **Resolution ceilings:** Wan 2.2 speech-to-video is 720p at most, which rules them out for 1080p hero shots.
 - **MiniMax H3 Max lip-sync:** per #20, set \`enable_transcription: false\` for singing.
 
 ## Example calls
@@ -77,7 +75,6 @@ fal_generate_video({
 | \`veed-lipsync-2\` | \`veed/lipsync/v2\` |
 | \`heygen-lipsync-precision\` | \`fal-ai/heygen/v3/lipsync/precision\` |
 | \`heygen-lipsync-speed\` | \`fal-ai/heygen/v3/lipsync/speed\` |
-| \`wan-2.2-speech-to-video-lipsync\` | \`fal-ai/wan/v2.2-14b/speech-to-video\` |
 
 ## Last verified
 2026-09-24 against fal's live OpenAPI specs and llms.txt (inputs, descriptions, pricing via the catalog). Singing guidance comes from the TODO #20 research. Singing quality has not been compared side by side; a short test with one sustained-note phrase and one fast-lyric phrase through OmniHuman 1.5, H3 Max and Sync-3 would settle the ranking.
@@ -87,7 +84,7 @@ export function registerFalLipsyncPromptGuide(server: McpServer): void {
   registerPromptGuide(
     server,
     'fal_lipsync_prompt_guide',
-    'Grouped guide for fal lip-sync and audio-driven performance models: still + audio → video (OmniHuman 1.5, MiniMax H3 Max lip-sync, Sync-3 avatar, Wan 2.2 S2V) and video + audio re-sync (Sync-3, Sync React-1, Kling, VEED, Heygen). Includes singing advice: isolated vocal stem, phrase chunking, duets. Ends with live model status, prices and options from fal; no generation, no cost.',
+    'Grouped guide for fal lip-sync and audio-driven performance models: still + audio → video (OmniHuman 1.5, MiniMax H3 Max lip-sync, Sync-3 avatar) and video + audio re-sync (Sync-3, Sync React-1, Kling, VEED, Heygen). Includes singing advice: isolated vocal stem, phrase chunking, duets. Ends with live model status, prices and options from fal; no generation, no cost.',
     FAL_LIPSYNC_GUIDE,
   );
 }

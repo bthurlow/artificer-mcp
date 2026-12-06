@@ -355,10 +355,16 @@ export function formatPrice(p: LivePrice): string {
 }
 
 /**
- * Why a non-active model is unavailable, in one line: what fal says, when
- * it retires, and what it re-routes to.
+ * Why a model is unavailable, in one line: what fal says, when it retires,
+ * and what it re-routes to. A model still active but scheduled to retire
+ * says so, and names its replacement.
  */
 export function liveNotice(m: LiveModel, now: Date = new Date()): string {
+  if (m.status === 'active' && m.retiresAt && new Date(m.retiresAt) > now) {
+    const day = m.retiresAt.slice(0, 10);
+    const rep = m.replacement ? `; fal names ${m.replacement} as its replacement` : '';
+    return `fal has scheduled this endpoint to retire on ${day}${rep}.`;
+  }
   const parts = [`fal lists this endpoint as ${m.status}`];
   if (m.retiresAt) {
     const day = m.retiresAt.slice(0, 10);
