@@ -92,7 +92,7 @@ function deps(over: Partial<LiveDeps> = {}): LiveDeps {
             ? null
             : id === 'fal-ai/vidu/q1/text-to-video'
               ? model(id, { status: 'deprecated', retiresAt: '2027-01-15T00:00:00Z' })
-              : model(id),
+              : model(id, { publishedAt: '2026-06-01T00:00:00Z' }),
         ]),
       ),
     prices: async (ids) =>
@@ -105,7 +105,12 @@ function deps(over: Partial<LiveDeps> = {}): LiveDeps {
         category: 'image-to-video',
         displayName: 'Vidu Q4',
       }),
-      model('fal-ai/vidu/q4/text-to-video', { displayName: 'Vidu Q4 T2V' }),
+      model('fal-ai/vidu/q4/text-to-video', {
+        displayName: 'Vidu Q4 T2V',
+        publishedAt: '2026-10-05T00:00:00Z',
+      }),
+      // Older than the guide's newest model: a version the catalog skipped.
+      model('fal-ai/vidu/q2/text-to-video/legacy', { publishedAt: '2026-01-01T00:00:00Z' }),
       model('fal-ai/vidu/q5/text-to-video', { status: 'deprecated' }),
       model('fal-ai/vidu/q2/text-to-video'),
       model('fal-ai/other/text-to-video'),
@@ -155,9 +160,10 @@ describe('currentModelsSection', () => {
 
   it('lists active, uncatalogued models of the family in the same category', async () => {
     const text = await currentModelsSection('vidu_prompt_guide', { families: ['vidu'] }, deps());
-    expect(text).toContain("**In fal's catalog but not artificer's** (1)");
+    expect(text).toContain("**Newer on fal, not in artificer's catalog** (1)");
     expect(text).toContain('- `fal-ai/vidu/q4/text-to-video`: Vidu Q4 T2V');
-    // Other category, deprecated, catalogued (under another guide), other family: left out.
+    // Other category, deprecated, catalogued (under another guide), older, other family: left out.
+    expect(text).not.toContain('legacy');
     expect(text).not.toContain('q4/image-to-video');
     expect(text).not.toContain('q5');
     expect(text).not.toMatch(/- `fal-ai\/vidu\/q2/);
@@ -177,7 +183,7 @@ describe('currentModelsSection', () => {
       }),
     );
     expect(searched).toBe(false);
-    expect(none).not.toContain("not artificer's");
+    expect(none).not.toContain('Newer on fal');
     const failed = await currentModelsSection(
       'vidu_prompt_guide',
       { families: ['vidu'] },

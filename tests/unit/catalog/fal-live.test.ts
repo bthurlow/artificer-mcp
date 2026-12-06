@@ -69,6 +69,13 @@ describe('fal-live', () => {
       toLiveModel(raw('a', 'active', { replacement: { endpoint_id: 'c' } }))?.replacement,
     ).toBe('c');
     expect(toLiveModel({})).toBeNull();
+    // Publish date and release group, when fal gives them.
+    expect(
+      toLiveModel({
+        endpoint_id: 'd',
+        metadata: { status: 'active', date: '2026-10-05T17:04:50Z', group: { key: 'vidu-q4' } },
+      }),
+    ).toMatchObject({ publishedAt: '2026-10-05T17:04:50Z', group: 'vidu-q4' });
   });
 
   it('finds models in batches of 50, marks unlisted ids null, and caches', async () => {
