@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.16.0](https://github.com/bthurlow/artificer-mcp/compare/v0.15.0...v0.16.0) (2026-12-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* **catalog:** drop fal routes fal has scheduled to retire; Mirelo SFX 2.0 and ElevenLabs SFX v3 replace their predecessors ([#99](https://github.com/bthurlow/artificer-mcp/issues/99))
+* **catalog:** drop fal routes fal marks deprecated or retired; remove 8 empty guides ([#94](https://github.com/bthurlow/artificer-mcp/issues/94))
+* **catalog:** retire 22 dead fal route(s) + spec drift sync ([#91](https://github.com/bthurlow/artificer-mcp/issues/91))
+
+### Features
+
+* **catalog:** fal model check files issues to the "fal catalog upkeep" milestone; README covers the fal MCP ([#101](https://github.com/bthurlow/artificer-mcp/issues/101)) ([59ae811](https://github.com/bthurlow/artificer-mcp/commit/59ae8119429741e76b824ac6e9fa4d50fbc3b76f))
+* **catalog:** read fal's live model catalog; add fal_model_info; remove spec snapshots ([#96](https://github.com/bthurlow/artificer-mcp/issues/96)) ([385edd4](https://github.com/bthurlow/artificer-mcp/commit/385edd4e3dbcfeff81847bdb000394b65c41bbf0))
+* **guides:** every prompt guide ends with a live "Current models" section from fal ([#98](https://github.com/bthurlow/artificer-mcp/issues/98)) ([f31f1a0](https://github.com/bthurlow/artificer-mcp/commit/f31f1a01ab5dc03c3f8c32c903eeb77f1993ac0f))
+* **video:** dissolve, dip, fades and tinted flash in video_assemble_edl ([#92](https://github.com/bthurlow/artificer-mcp/issues/92)) ([cb5269d](https://github.com/bthurlow/artificer-mcp/commit/cb5269d3f1d979aaeefda4dabf6f5661b54eeec0))
+
+
+### Bug Fixes
+
+* **catalog:** drop fal routes fal has scheduled to retire; Mirelo SFX 2.0 and ElevenLabs SFX v3 replace their predecessors ([#99](https://github.com/bthurlow/artificer-mcp/issues/99)) ([76bba10](https://github.com/bthurlow/artificer-mcp/commit/76bba100018183a2338ea87a65a16885cf2cdf79))
+* **catalog:** drop fal routes fal marks deprecated or retired; remove 8 empty guides ([#94](https://github.com/bthurlow/artificer-mcp/issues/94)) ([886ad81](https://github.com/bthurlow/artificer-mcp/commit/886ad811859bfbb12caae534da42b00f5e571fe9))
+* **catalog:** retire 22 dead fal route(s) + spec drift sync ([#91](https://github.com/bthurlow/artificer-mcp/issues/91)) ([a8eafe1](https://github.com/bthurlow/artificer-mcp/commit/a8eafe11c4f3232f7732c5a531ef238744df2fbe))
+* **video:** EDL dips and fades land on their frames at 30 fps; no extra frame ([#97](https://github.com/bthurlow/artificer-mcp/issues/97)) ([83dc544](https://github.com/bthurlow/artificer-mcp/commit/83dc5449823028336f4ba087a80905f2dd10f952))
+
 ## [0.15.0](https://github.com/bthurlow/artificer-mcp/compare/v0.14.0...v0.15.0) (2026-11-12)
 
 
