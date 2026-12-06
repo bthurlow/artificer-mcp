@@ -66,10 +66,22 @@ describe('listFalJobs', () => {
   });
 
   it('folds events per request, newest submission first, keeping the output path', async () => {
-    await recordFalJob({ event: 'submitted', tool: 't', model: 'm1', request_id: 'a', output: 'a.mp4' });
+    await recordFalJob({
+      event: 'submitted',
+      tool: 't',
+      model: 'm1',
+      request_id: 'a',
+      output: 'a.mp4',
+    });
     await new Promise((r) => setTimeout(r, 5));
     await recordFalJob({ event: 'submitted', tool: 't', model: 'm2', request_id: 'b' });
-    await recordFalJob({ event: 'timed_out', tool: 't', model: 'm1', request_id: 'a', detail: 'x' });
+    await recordFalJob({
+      event: 'timed_out',
+      tool: 't',
+      model: 'm1',
+      request_id: 'a',
+      detail: 'x',
+    });
     const jobs = await listFalJobs();
     expect(jobs.map((j) => [j.request_id, j.event, j.output])).toEqual([
       ['b', 'submitted', undefined],
@@ -110,7 +122,12 @@ describe('fal_fetch_result / fal_cancel (MCP)', () => {
   };
 
   it('lists recent jobs when no request_id is given', async () => {
-    await recordFalJob({ event: 'submitted', tool: 'fal_generate_video', model: 'fal-ai/x', request_id: 'r1' });
+    await recordFalJob({
+      event: 'submitted',
+      tool: 'fal_generate_video',
+      model: 'fal-ai/x',
+      request_id: 'r1',
+    });
     const { text } = await call('fal_fetch_result', {});
     expect(JSON.parse(text).jobs).toEqual([
       expect.objectContaining({ request_id: 'r1', model: 'fal-ai/x', event: 'submitted' }),
@@ -125,7 +142,12 @@ describe('fal_fetch_result / fal_cancel (MCP)', () => {
   });
 
   it('looks the model up in the job log', async () => {
-    await recordFalJob({ event: 'submitted', tool: 'fal_generate_video', model: 'fal-ai/logged', request_id: 'r1' });
+    await recordFalJob({
+      event: 'submitted',
+      tool: 'fal_generate_video',
+      model: 'fal-ai/logged',
+      request_id: 'r1',
+    });
     mockQueue.status.mockResolvedValue({ status: 'IN_PROGRESS', logs: [{ message: 'step 3' }] });
     const { text } = await call('fal_fetch_result', { request_id: 'r1' });
     expect(mockQueue.status).toHaveBeenCalledWith('fal-ai/logged', { requestId: 'r1', logs: true });
@@ -141,7 +163,9 @@ describe('fal_fetch_result / fal_cancel (MCP)', () => {
   it('downloads every media file of a completed job', async () => {
     mockQueue.status.mockResolvedValue({ status: 'COMPLETED' });
     mockQueue.result.mockResolvedValue({
-      data: { images: [{ url: 'https://v3.fal.media/1.png' }, { url: 'https://v3.fal.media/2.png' }] },
+      data: {
+        images: [{ url: 'https://v3.fal.media/1.png' }, { url: 'https://v3.fal.media/2.png' }],
+      },
     });
     vi.stubGlobal(
       'fetch',
@@ -159,7 +183,10 @@ describe('fal_fetch_result / fal_cancel (MCP)', () => {
       output: '/tmp/out.png',
     });
     const body = JSON.parse(text);
-    expect(body.saved.map((s: { uri: string }) => s.uri)).toEqual(['/tmp/out.png', '/tmp/out_2.png']);
+    expect(body.saved.map((s: { uri: string }) => s.uri)).toEqual([
+      '/tmp/out.png',
+      '/tmp/out_2.png',
+    ]);
     expect(mockProviderWrite).toHaveBeenCalledTimes(2);
   });
 
@@ -167,7 +194,11 @@ describe('fal_fetch_result / fal_cancel (MCP)', () => {
     mockQueue.status.mockResolvedValue({ status: 'COMPLETED' });
     mockQueue.result.mockResolvedValue({ data: { text: 'hello' } });
     const { text } = await call('fal_fetch_result', { request_id: 'r1', model: 'fal-ai/x' });
-    expect(JSON.parse(text)).toMatchObject({ status: 'COMPLETED', media: [], result: { text: 'hello' } });
+    expect(JSON.parse(text)).toMatchObject({
+      status: 'COMPLETED',
+      media: [],
+      result: { text: 'hello' },
+    });
   });
 
   it('refuses `output` for a result without media', async () => {

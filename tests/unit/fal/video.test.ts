@@ -11,7 +11,8 @@ const mockUpload = vi.fn();
 
 vi.mock('../../../src/generation/fal/client.js', () => ({
   getFalClient: () => ({
-    subscribe: mockSubscribe, queue: queueFromSubscribe(mockSubscribe),
+    subscribe: mockSubscribe,
+    queue: queueFromSubscribe(mockSubscribe),
     storage: { upload: mockUpload },
   }),
 }));
@@ -20,9 +21,9 @@ vi.mock('../../../src/generation/fal/client.js', () => ({
 // of the tool doesn't try to hit a real filesystem/gcs/etc.
 const mockProviderWrite = vi.fn();
 vi.mock('../../../src/storage/providers/registry.js', async () => {
-  const actual = await vi.importActual<
-    typeof import('../../../src/storage/providers/registry.js')
-  >('../../../src/storage/providers/registry.js');
+  const actual = await vi.importActual<typeof import('../../../src/storage/providers/registry.js')>(
+    '../../../src/storage/providers/registry.js',
+  );
   return {
     ...actual,
     getProvider: () => ({
@@ -40,10 +41,9 @@ vi.mock('../../../src/storage/providers/registry.js', async () => {
 
 // Stub resolveInput so tests don't touch real filesystem / GCS.
 vi.mock('../../../src/utils/resource.js', async () => {
-  const actual =
-    await vi.importActual<typeof import('../../../src/utils/resource.js')>(
-      '../../../src/utils/resource.js',
-    );
+  const actual = await vi.importActual<typeof import('../../../src/utils/resource.js')>(
+    '../../../src/utils/resource.js',
+  );
   return {
     ...actual,
     resolveInput: vi.fn(async (uri: string) => ({
@@ -55,10 +55,7 @@ vi.mock('../../../src/utils/resource.js', async () => {
 
 // Stub readFile so the Blob construction path doesn't read a real file.
 vi.mock('node:fs/promises', async () => {
-  const actual =
-    await vi.importActual<typeof import('node:fs/promises')>(
-      'node:fs/promises',
-    );
+  const actual = await vi.importActual<typeof import('node:fs/promises')>('node:fs/promises');
   return {
     ...actual,
     readFile: vi.fn(async () => Buffer.from('fake-bytes')),
@@ -86,8 +83,7 @@ function stubFetch(contentType = 'video/mp4') {
     status: 200,
     statusText: 'OK',
     headers: {
-      get: (key: string) =>
-        key.toLowerCase() === 'content-type' ? contentType : null,
+      get: (key: string) => (key.toLowerCase() === 'content-type' ? contentType : null),
     },
     arrayBuffer: () => Promise.resolve(new ArrayBuffer(16)),
   });
@@ -195,9 +191,9 @@ describe('buildFalInput', () => {
 
 describe('extractVideoUrl', () => {
   it('pulls video.url from fal response data', () => {
-    expect(
-      extractVideoUrl({ video: { url: 'https://v3.fal.media/x.mp4' } }),
-    ).toBe('https://v3.fal.media/x.mp4');
+    expect(extractVideoUrl({ video: { url: 'https://v3.fal.media/x.mp4' } })).toBe(
+      'https://v3.fal.media/x.mp4',
+    );
   });
 
   it('throws descriptively when data is not an object', () => {
@@ -211,12 +207,8 @@ describe('extractVideoUrl', () => {
 
   it('throws when video.url is missing or empty', () => {
     expect(() => extractVideoUrl({ video: {} })).toThrow(/url.*missing/);
-    expect(() => extractVideoUrl({ video: { url: '' } })).toThrow(
-      /url.*missing/,
-    );
-    expect(() => extractVideoUrl({ video: { url: 42 } })).toThrow(
-      /not a string/,
-    );
+    expect(() => extractVideoUrl({ video: { url: '' } })).toThrow(/url.*missing/);
+    expect(() => extractVideoUrl({ video: { url: 42 } })).toThrow(/not a string/);
   });
 });
 
@@ -235,8 +227,7 @@ describe('fal_generate_video (MCP)', () => {
     registerFalVideoTools(server);
 
     client = new Client({ name: 'test-client', version: '1.0.0' });
-    const [clientTransport, serverTransport] =
-      InMemoryTransport.createLinkedPair();
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
     await server.connect(serverTransport);
     await client.connect(clientTransport);
 
@@ -280,12 +271,8 @@ describe('fal_generate_video (MCP)', () => {
 
     const [modelArg, opts] = mockSubscribe.mock.calls[0];
     expect(modelArg).toBe('fal-ai/wan/v2.7/image-to-video');
-    expect(opts.input.image_url).toBe(
-      'https://storage.googleapis.com/b/cat.jpg',
-    );
-    expect(opts.input.audio_url).toBe(
-      'https://storage.googleapis.com/b/cat.mp3',
-    );
+    expect(opts.input.image_url).toBe('https://storage.googleapis.com/b/cat.jpg');
+    expect(opts.input.audio_url).toBe('https://storage.googleapis.com/b/cat.mp3');
     expect(opts.input.duration).toBe(7);
     expect(opts.input.resolution).toBe('720p');
     expect(opts.input.prompt).toBe('A cat.');
@@ -517,4 +504,3 @@ describe('fal_generate_video (MCP)', () => {
     ]);
   });
 });
-

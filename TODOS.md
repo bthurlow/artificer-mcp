@@ -202,6 +202,27 @@ From btmusic's 2026-11-06 video-model cost review. Checked against fal's own pag
 
 ---
 
+## 37. `video_assemble_edl` fades/dips: one opaque black frame at the fade-out start; layers 1 frame late; +1 output frame (NEW, filed 2026-12-06)
+
+First live run of #36 (btmusic Album 3 t03, `albums/03-learned-by-heart/tracks/enemies-to-lovers/video/tests/transitions/`:
+`edl-transitions-test.json`, `transitions-test.mp4`; 1280x720@30, song 52-72 s, fade_in 1.5, tinted flash, dissolve,
+2 s end-aligned dissolve, dip, fade_out 2 + audio). Verified good: fade_in ramp (Y 16 → 62 linear over 45 frames),
+tinted flash (peaks on the cut frame, warm, decays over 0.5 s), both dissolves (mid-window frames are true mixes;
+the moving clip keeps playing), audio fade-out (−20 → −58 dB).
+
+- **Bug A, a black frame:** frame 540 (t = 18.000, the fade_out's first frame) is fully black (YAVG 16) between lit
+  frames 539 (63) and 541 (63). Likely `layerChain`: `tpad=start=N:start_mode=add` pads with **opaque** black, and the
+  layer reaches the overlay one frame late (see Bug B), so the last pad frame shows through the window gate. Fix: pad
+  transparent (`tpad ... color=black@0`) and/or correct the one-frame lag.
+- **Bug B, layers 1 frame late:** the dip's full-black frame is 514; the cut (shot 4 `out_start` 17.1 s) is frame 513.
+  Same lag probably explains Bug A. Fades/dips should land on the documented frame.
+- **Bug C, frame count:** the tool reports `frames: 600` / `duration_s: 20`; the file has 601 frames (ffprobe
+  `nb_read_frames=601`, last pts 20.000). One extra trailing frame.
+- **Test to add:** per-frame YAVG over a fade_out and a dip with no isolated black frame, the dip minimum ON the cut
+  frame, and `nb_read_frames == frames`.
+- **Not a bug, note for docs:** `snap: "kick"` on this track moved a 57.84 s request to 57.244 (the kick sits on beat 4
+  of the bar here), so a chorus-entry flash should use `snap: "half"` or no snap (only "kick" and "half" exist; a plain "beat" snap could be a nicety).
+
 ## Loose ends from completed items
 
 These are small follow-ups left by items in [the history](docs/history/completed-todos.md). None of them is worth its own number until a trigger fires.

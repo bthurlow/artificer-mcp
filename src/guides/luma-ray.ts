@@ -105,7 +105,7 @@ For first-last-frame and keyframed i2v, describe the **transition arc**: what ch
 Both route through \`fal_generate_video\` with \`FAL_KEY\`. No Google or direct-Luma route in this catalog.
 
 ## Last verified
-2026-11-11 — rewritten for Ray 3.2 after fal retired Ray 2 / Ray 2 Flash. Inputs and pricing from the committed fal specs (\`src/catalog/fal-specs/luma-ray-3.2-t2v\`, \`luma-ray-3.2-i2v\`). The prompt-structure advice carries over from Ray 2 and has not been re-tested on 3.2.
+2026-11-11 — rewritten for Ray 3.2 after fal retired Ray 2 / Ray 2 Flash. Inputs and pricing from fal's published specs for \`luma-ray-3.2-t2v\` and \`luma-ray-3.2-i2v\`. The prompt-structure advice carries over from Ray 2 and has not been re-tested on 3.2.
 
 ## Official references
 - Ray 3.2 (t2v): https://fal.ai/models/luma/agent/ray/v3.2/text-to-video

@@ -15,7 +15,12 @@ import {
 
 /** Aligner-style words, one per token, 0.5s each starting at `t0`. */
 function words(tokens: string[], t0 = 0): AlignedWord[] {
-  return tokens.map((text, i) => ({ text, start: t0 + i * 0.5, end: t0 + i * 0.5 + 0.4, loss: 0.1 }));
+  return tokens.map((text, i) => ({
+    text,
+    start: t0 + i * 0.5,
+    end: t0 + i * 0.5 + 0.4,
+    loss: 0.1,
+  }));
 }
 
 describe('normalizeToken / splitLines', () => {
@@ -49,10 +54,27 @@ describe('parseAlignerWords', () => {
 
 describe('alignLines', () => {
   it('gives each script line the span of its words', () => {
-    const lines = alignLines('Hello there\nGeneral Kenobi', words(['Hello', 'there', 'General', 'Kenobi']));
+    const lines = alignLines(
+      'Hello there\nGeneral Kenobi',
+      words(['Hello', 'there', 'General', 'Kenobi']),
+    );
     expect(lines).toEqual([
-      { text: 'Hello there', start: 0, end: 0.9, matched_words: 2, total_words: 2, interpolated: false },
-      { text: 'General Kenobi', start: 1, end: 1.9, matched_words: 2, total_words: 2, interpolated: false },
+      {
+        text: 'Hello there',
+        start: 0,
+        end: 0.9,
+        matched_words: 2,
+        total_words: 2,
+        interpolated: false,
+      },
+      {
+        text: 'General Kenobi',
+        start: 1,
+        end: 1.9,
+        matched_words: 2,
+        total_words: 2,
+        interpolated: false,
+      },
     ]);
   });
 
@@ -105,7 +127,10 @@ describe('LRC / SRT', () => {
   });
 
   it('renders one line per LRC entry and numbered SRT cues', () => {
-    const lines = alignLines('Hello there\nGeneral Kenobi', words(['Hello', 'there', 'General', 'Kenobi']));
+    const lines = alignLines(
+      'Hello there\nGeneral Kenobi',
+      words(['Hello', 'there', 'General', 'Kenobi']),
+    );
     expect(toLrc(lines)).toBe('[00:00.00]Hello there\n[00:01.00]General Kenobi\n');
     expect(toSrt(lines)).toBe(
       '1\n00:00:00,000 --> 00:00:00,900\nHello there\n\n2\n00:00:01,000 --> 00:00:01,900\nGeneral Kenobi\n',
@@ -118,13 +143,17 @@ describe('LRC / SRT', () => {
 const mockSubscribe = vi.fn();
 const mockUpload = vi.fn(async () => 'https://fal.media/uploaded/vocal.wav');
 vi.mock('../../../src/generation/fal/client.js', () => ({
-  getFalClient: () => ({ subscribe: mockSubscribe, queue: queueFromSubscribe(mockSubscribe), storage: { upload: mockUpload } }),
+  getFalClient: () => ({
+    subscribe: mockSubscribe,
+    queue: queueFromSubscribe(mockSubscribe),
+    storage: { upload: mockUpload },
+  }),
 }));
 const mockProviderWrite = vi.fn();
 vi.mock('../../../src/storage/providers/registry.js', async () => {
-  const actual = await vi.importActual<
-    typeof import('../../../src/storage/providers/registry.js')
-  >('../../../src/storage/providers/registry.js');
+  const actual = await vi.importActual<typeof import('../../../src/storage/providers/registry.js')>(
+    '../../../src/storage/providers/registry.js',
+  );
   return { ...actual, getProvider: () => ({ scheme: 'file', write: mockProviderWrite }) };
 });
 vi.mock('../../../src/utils/resource.js', async () => {
@@ -133,7 +162,10 @@ vi.mock('../../../src/utils/resource.js', async () => {
   );
   return {
     ...actual,
-    resolveInput: vi.fn(async (uri: string) => ({ localPath: `/tmp/${uri.split('/').pop()}`, cleanup: vi.fn() })),
+    resolveInput: vi.fn(async (uri: string) => ({
+      localPath: `/tmp/${uri.split('/').pop()}`,
+      cleanup: vi.fn(),
+    })),
   };
 });
 vi.mock('node:fs/promises', async () => {
@@ -194,7 +226,11 @@ describe('align_text_to_audio — tool', () => {
   it('writes LRC when the output ends in .lrc', async () => {
     const r = await client.callTool({
       name: 'align_text_to_audio',
-      arguments: { audio: 'https://x/vocal.wav', text: 'Hello there\nGeneral Kenobi', output: './song.lrc' },
+      arguments: {
+        audio: 'https://x/vocal.wav',
+        text: 'Hello there\nGeneral Kenobi',
+        output: './song.lrc',
+      },
     });
     const [path, buf, mime] = mockProviderWrite.mock.calls[0];
     expect(path).toBe('./song.lrc');
@@ -206,7 +242,12 @@ describe('align_text_to_audio — tool', () => {
   it('honors an explicit format over the extension', async () => {
     await client.callTool({
       name: 'align_text_to_audio',
-      arguments: { audio: 'https://x/v.wav', text: 'Hello there', output: './captions.txt', format: 'srt' },
+      arguments: {
+        audio: 'https://x/v.wav',
+        text: 'Hello there',
+        output: './captions.txt',
+        format: 'srt',
+      },
     });
     expect(mockProviderWrite.mock.calls[0][1].toString()).toMatch(/^1\n00:00:00,000 --> /);
   });

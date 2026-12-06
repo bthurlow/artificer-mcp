@@ -28,7 +28,7 @@ High-quality music and sound effect generation from text, with diffusion-style c
 - **seed** (optional) — integer. Via \`extra_params\`.
 - **sync_mode** (optional, boolean) — default false. When true, returns data URI directly (bypasses artificer's download flow). Leave false for normal operation.
 
-Source: \`src/catalog/fal-specs/stable-audio-2.5/llms.md\`.
+Source: fal's published spec for \`stable-audio-2.5\`.
 
 ## Prompt structure
 Stable Audio handles both descriptive prose and keyword stacks. For music, use prose. For SFX, use short concrete keywords.
@@ -83,7 +83,7 @@ Stable Audio handles both descriptive prose and keyword stacks. For music, use p
 | fal      | \`fal_generate_music\` | \`fal-ai/stable-audio-3/medium/text-to-audio\` (slug \`stable-audio-3-medium\`) | $0.0376 per audio | Stable Audio 3 Medium, added 2026-09-24. Instrumental only. Knobs via extra_params: \`duration\`, \`negative_prompt\`, \`num_inference_steps\`, \`guidance_scale\`, \`seed\`, \`enable_prompt_expansion\`, \`output_format\`, \`bitrate\`. For sound effects see \`fal_sfx_prompt_guide\` (Stable Audio 3 Small SFX). |
 
 ## Last verified
-2026-04-24 against artificer-mcp v0.9.0 — schema from \`src/catalog/fal-specs/stable-audio-2.5/llms.md\`. Parameter ranges validated.
+2026-04-24 against artificer-mcp v0.9.0 — schema from fal's published spec for \`stable-audio-2.5\`. Parameter ranges validated.
 
 ## Official references
 - Model page: https://fal.ai/models/fal-ai/stable-audio-25/text-to-audio

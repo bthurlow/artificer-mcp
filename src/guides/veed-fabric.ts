@@ -20,7 +20,7 @@ Fast-preview and disaster-recovery talking-head generation. Cheapest and fastest
 
 ## Input requirements
 
-Sourced from \`src/catalog/fal-specs/veed-fabric-1.0/llms.md\`:
+Sourced from fal's published spec for \`veed-fabric-1.0\`:
 
 - **image** — REQUIRED. First frame / avatar reference.
 - **audio** — REQUIRED. Format: WAV / MP3.
@@ -61,7 +61,7 @@ No Google route — veed is fal-hosted only.
 
 ## Official references
 - Model page: https://fal.ai/models/veed/fabric-1.0
-- Input schema (committed): src/catalog/fal-specs/veed-fabric-1.0/openapi.json
+- Input schema (live): \`fal_model_info\` with \`veed-fabric-1.0\`
 - Bake-off results: docs/plans/fal-bakeoff-2026-04-23.md
 `;
 

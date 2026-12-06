@@ -7,8 +7,8 @@ const FAL_LIPSYNC_GUIDE = `# fal Lip-Sync & Audio-Driven Performance (grouped) �
 ## What's in this guide
 Putting a real vocal or voice line onto a face, through \`fal_generate_video\`. Two kinds of model:
 
-- **Still + audio → video**: generate a singing or talking shot from one keyframe (OmniHuman 1.5, MiniMax H3 Max lip-sync, Sync-3 avatar, InfiniteTalk, AI Avatar Multi, Wan 2.2 speech-to-video).
-- **Video + audio → video**: re-lip-sync an existing clip to new audio (Sync-3, Sync React-1, Kling lipsync, VEED, Heygen, InfiniteTalk v2v).
+- **Still + audio → video**: generate a singing or talking shot from one keyframe (OmniHuman 1.5, MiniMax H3 Max lip-sync, Sync-3 avatar, Wan 2.2 speech-to-video).
+- **Video + audio → video**: re-lip-sync an existing clip to new audio (Sync-3, Sync React-1, Kling lipsync, VEED, Heygen).
 
 For audio-driven video that isn't specifically a lip-sync tool, see the LTX audio-to-video routes in \`ltx_video_prompt_guide\`, and the talking-head models in \`kling_avatar_prompt_guide\` / \`veed_fabric_prompt_guide\`.
 
@@ -32,7 +32,7 @@ Prices change often, so they are not repeated here: see each route's \`cost\` in
 - \`image\` → \`image_url\`: the still for image + audio models.
 - \`video\` → \`video_url\`: the clip to re-sync, for video + audio models.
 - \`audio\` → \`audio_url\`: the vocal or voice line.
-- Everything else goes in \`extra_params\` (e.g. Sync-3's \`sync_mode\`, React-1's \`emotion\`, H3 Max's \`enable_transcription\`), or in \`extra_files\` for extra file inputs such as a second person's image and audio on AI Avatar Multi. Check each model's exact keys in its spec: \`src/catalog/fal-specs/<slug>/openapi.json\`.
+- Everything else goes in \`extra_params\` (e.g. Sync-3's \`sync_mode\`, React-1's \`emotion\`, H3 Max's \`enable_transcription\`), or in \`extra_files\` for extra file inputs. Check each model's exact keys in its live schema (\`fal_model_info\`).
 
 ## Singing: what the vendor docs don't cover
 - **Feed the isolated vocal stem, not the full mix.** Drums and guitars read as mouth motion, and reverb tails smear word endings. Make the stem with \`fal_separate_audio({ model: "fal-ai/demucs", audio: "./song.wav", output_dir: "./stems", stems: ["vocals"] })\`, then lay the full master back over the finished edit.
@@ -88,7 +88,7 @@ export function registerFalLipsyncPromptGuide(server: McpServer): void {
   registerTool<Record<string, never>>(
     server,
     'fal_lipsync_prompt_guide',
-    'Grouped guide for fal lip-sync and audio-driven performance models: still + audio → video (OmniHuman 1.5, MiniMax H3 Max lip-sync, Sync-3 avatar, InfiniteTalk, AI Avatar Multi, Wan 2.2 S2V) and video + audio re-sync (Sync-3, Sync React-1, Kling, VEED, Heygen). Includes singing advice: isolated vocal stem, phrase chunking, duets. No API call — pure reference.',
+    'Grouped guide for fal lip-sync and audio-driven performance models: still + audio → video (OmniHuman 1.5, MiniMax H3 Max lip-sync, Sync-3 avatar, Wan 2.2 S2V) and video + audio re-sync (Sync-3, Sync React-1, Kling, VEED, Heygen). Includes singing advice: isolated vocal stem, phrase chunking, duets. No API call — pure reference.',
     z.object({}).shape,
     async () => ({ content: [{ type: 'text', text: FAL_LIPSYNC_GUIDE }] }),
   );

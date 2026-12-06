@@ -5,14 +5,18 @@ const mockSubscribe = vi.fn();
 const mockUpload = vi.fn(async () => 'https://fal.media/uploaded/song.wav');
 
 vi.mock('../../../src/generation/fal/client.js', () => ({
-  getFalClient: () => ({ subscribe: mockSubscribe, queue: queueFromSubscribe(mockSubscribe), storage: { upload: mockUpload } }),
+  getFalClient: () => ({
+    subscribe: mockSubscribe,
+    queue: queueFromSubscribe(mockSubscribe),
+    storage: { upload: mockUpload },
+  }),
 }));
 
 const mockProviderWrite = vi.fn();
 vi.mock('../../../src/storage/providers/registry.js', async () => {
-  const actual = await vi.importActual<
-    typeof import('../../../src/storage/providers/registry.js')
-  >('../../../src/storage/providers/registry.js');
+  const actual = await vi.importActual<typeof import('../../../src/storage/providers/registry.js')>(
+    '../../../src/storage/providers/registry.js',
+  );
   return { ...actual, getProvider: () => ({ scheme: 'file', write: mockProviderWrite }) };
 });
 

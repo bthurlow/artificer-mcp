@@ -1,4 +1,5 @@
-import { loadFalInputKeys, type FalInputKeys } from '../../catalog/fal-input-keys.js';
+import { getModelSchema } from '../../catalog/fal-live.js';
+import { collectKeys, type FalInputKeys } from '../../catalog/openapi-keys.js';
 
 /** Most suggestions we will offer for one unknown key before it reads as noise. */
 const MAX_SUGGESTIONS = 3;
@@ -71,24 +72,26 @@ export function describeUnknownExtraParams(
 }
 
 /**
- * Look up a model and describe any unrecognized `extra_params` keys.
+ * Look up a model's live input schema and describe any unrecognized
+ * `extra_params` keys. Works for any fal endpoint, catalogued or not.
  *
- * Returns `[]` — silently — when the model is not in the distilled map or
- * the map could not be loaded. A caller reaching a brand-new fal route,
- * or running a build without the data file, must not be told their valid
- * keys are wrong. A missed warning costs a surprise; a false warning
- * costs trust in every warning after it.
+ * Returns `[]` — silently — when the schema can't be fetched (offline,
+ * unknown model, live lookups off) or has no input schema. A caller must
+ * not be told their valid keys are wrong because a lookup failed. A missed
+ * warning costs a surprise; a false warning costs trust in every warning
+ * after it.
  */
 export async function checkExtraParams(
   toolName: string,
   model: string,
   extra: Record<string, unknown> | undefined,
+  /** Override for tests. */
+  fetchSchema: (id: string) => Promise<unknown> = getModelSchema,
 ): Promise<string[]> {
   const extraKeys = Object.keys(extra ?? {});
   if (extraKeys.length === 0) return [];
 
-  const map = await loadFalInputKeys();
-  const keys = map?.[model];
+  const keys = collectKeys(await fetchSchema(model));
   if (!keys || keys.top.length === 0) return [];
 
   return describeUnknownExtraParams(toolName, model, extraKeys, keys);

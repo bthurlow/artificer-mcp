@@ -18,7 +18,7 @@ Prices change often, so they are not repeated here: see each route's \`cost\` in
 ## Inputs
 - \`prompt\`: the shot description.
 - \`image\` → \`image_url\`: the start frame, for image-to-video.
-- \`duration_seconds\` → \`duration\`, \`aspect_ratio\` and \`resolution\` are structural args; other knobs go in \`extra_params\`. Check the accepted values in \`src/catalog/fal-specs/<slug>/openapi.json\`.
+- \`duration_seconds\` → \`duration\`, \`aspect_ratio\` and \`resolution\` are structural args; other knobs go in \`extra_params\`. Check the accepted values in the model's live schema (\`fal_model_info\`).
 
 ## Example calls
 \`\`\`

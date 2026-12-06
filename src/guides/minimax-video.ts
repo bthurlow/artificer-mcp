@@ -53,7 +53,7 @@ Director variant: lead with camera direction, then subject. Example: "Slow dolly
 | \`minimax-video-01-subject-ref-i2v\` | \`fal-ai/minimax/video-01-subject-reference\` |
 
 ## Newer routes (added 2026-09-24)
-Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; inputs come from each route's committed spec (\`src/catalog/fal-specs/<slug>/openapi.json\`). The sections above predate these routes and were not re-verified against them, so check a newer model's spec before assuming it matches.
+Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; inputs came from each route's fal spec at the time. The sections above predate these routes and were not re-verified against them, so check a newer model's current inputs with \`fal_model_info\` before assuming it matches.
 
 | Slug | Model (fal's description) | Inputs (**required**, then notable) |
 |------|----------------------------|--------------------------------------|

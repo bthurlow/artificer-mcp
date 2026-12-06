@@ -88,7 +88,8 @@ Add to your MCP config:
 | `GOOGLE_APPLICATION_CREDENTIALS` | Required for `gs://` storage URIs. Path to a GCP service-account JSON. |
 | `GOOGLE_CLOUD_PROJECT` | Vertex AI project, for Google methods that are Vertex-only: `gemini_generate_video` (Veo). Authenticate with Application Default Credentials. |
 | `GOOGLE_CLOUD_LOCATION` | Vertex AI region (default: `us-central1`). |
-| `FAL_KEY` | Required for all `fal_*` tools. |
+| `FAL_KEY` | Required for all `fal_*` tools. Also used by `model_catalog` and `fal_model_info` for fal's live prices and a higher rate limit on its model API. |
+| `ARTIFICER_FAL_LIVE` | Set to `off` to stop `model_catalog`, `fal_model_info` and the `extra_params` check from calling fal's live model API (offline use). Default on. |
 | `MVSEP_API_TOKEN` | Required for `mvsep_separate_audio` (MVSep: one stem per singer of a duet). Get it at mvsep.com/user-api; keys from before 6 October 2026 were reset after MVSep's security incident. |
 | `MVSEP_API_URL` | Optional MVSep API base (default `https://mvsep.com/api`, geo-routed). Pin a region, e.g. `https://de.mvsep.com/api`; a job can only be collected from the region that created it. |
 | `ARTIFICER_VEO_MODEL` | Override default model for `gemini_generate_video` (fallback: `veo-3.1-generate-001`, on Vertex AI). |

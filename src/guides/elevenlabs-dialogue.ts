@@ -25,7 +25,7 @@ Generating multi-speaker dialogue clips in a single call — two or more named s
 - **language_code** (optional) — ISO 639-1. Errors if not supported.
 - **seed** (optional) — integer for reproducibility.
 
-Source: \`src/catalog/fal-specs/eleven-dialogue-v3/llms.md\`.
+Source: fal's published spec for \`eleven-dialogue-v3\`.
 
 ## Prompt structure
 Each \`inputs\` block is a turn. Structure them like a script:
@@ -73,7 +73,7 @@ Each \`inputs\` block is a turn. Structure them like a script:
 | fal      | \`fal_generate_speech\` | \`fal-ai/elevenlabs/text-to-dialogue/eleven-v3\`  | $0.10 per 1000 characters  | Same voice library as Eleven v3 TTS. Input shape is \`inputs[]\`, NOT the tool-level \`text\` arg. |
 
 ## Last verified
-2026-04-24 against artificer-mcp v0.9.0 — schema from \`src/catalog/fal-specs/eleven-dialogue-v3/llms.md\`. Inline tag list validated against fal's example payload.
+2026-04-24 against artificer-mcp v0.9.0 — schema from fal's published spec for \`eleven-dialogue-v3\`. Inline tag list validated against fal's example payload.
 
 ## Official references
 - Model page: https://fal.ai/models/fal-ai/elevenlabs/text-to-dialogue/eleven-v3

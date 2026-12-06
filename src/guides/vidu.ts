@@ -46,7 +46,7 @@ Q3 pricing: $0.07/s for 360/540p, 2.2× for 720/1080p.
 - **image** (required for most i2v variants) — maps to \`image_url\`.
 - For FLF variants: pass \`extra_params: { start_image_url: <url>, end_image_url: <url> }\`. The structural \`image\` arg is ignored on FLF.
 - For reference / ref-mix variants: pass \`extra_params: { reference_image_urls: [...] }\` array.
-- For \`vidu-template-i2v\`: pass \`extra_params: { template: <enum> }\` — the available templates are listed in the synced spec at \`src/catalog/fal-specs/vidu-template-i2v/openapi.json\`.
+- For \`vidu-template-i2v\`: pass \`extra_params: { template: <enum> }\` — the available templates are listed in the live schema (\`fal_model_info\` with \`vidu-template-i2v\`).
 
 ## Prompt structure
 Q1 (anime): booru-tag-style prompts work well alongside prose. Q3 (modern): standard subject + action + camera framing. Reference variants: describe the desired scene; the references provide identity / style anchors.

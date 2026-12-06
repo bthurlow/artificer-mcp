@@ -177,7 +177,7 @@ describe('catalog integrity', () => {
   });
 
   it('no route smuggles a deprecation notice into its cost field', () => {
-    // sync-fal-specs used to read fal's retirement notice out of the
+    // The old sync script (removed in 0.16.0) used to read fal's retirement notice out of the
     // `## Pricing` block — where fal publishes it, in place of a price —
     // and write it straight into `cost`. That destroyed the last known
     // price and left prose that isn't a price in a field callers read as

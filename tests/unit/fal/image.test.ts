@@ -6,14 +6,18 @@ const mockSubscribe = vi.fn();
 const mockUpload = vi.fn(async () => 'https://fal.media/uploaded.png');
 
 vi.mock('../../../src/generation/fal/client.js', () => ({
-  getFalClient: () => ({ subscribe: mockSubscribe, queue: queueFromSubscribe(mockSubscribe), storage: { upload: mockUpload } }),
+  getFalClient: () => ({
+    subscribe: mockSubscribe,
+    queue: queueFromSubscribe(mockSubscribe),
+    storage: { upload: mockUpload },
+  }),
 }));
 
 const mockProviderWrite = vi.fn();
 vi.mock('../../../src/storage/providers/registry.js', async () => {
-  const actual = await vi.importActual<
-    typeof import('../../../src/storage/providers/registry.js')
-  >('../../../src/storage/providers/registry.js');
+  const actual = await vi.importActual<typeof import('../../../src/storage/providers/registry.js')>(
+    '../../../src/storage/providers/registry.js',
+  );
   return { ...actual, getProvider: () => ({ scheme: 'file', write: mockProviderWrite }) };
 });
 
@@ -97,7 +101,9 @@ describe('fal_generate_image — pure helpers', () => {
   });
 
   it('rejects responses with no image', () => {
-    expect(() => extractImageOutputs({ masks: [] })).toThrow(/no `images\[\]\.url` or `image\.url`/);
+    expect(() => extractImageOutputs({ masks: [] })).toThrow(
+      /no `images\[\]\.url` or `image\.url`/,
+    );
     expect(() => extractImageOutputs('nope')).toThrow(/non-object/);
   });
 
@@ -184,7 +190,10 @@ describe('fal_generate_image — tool', () => {
 
     const input = mockSubscribe.mock.calls[0][1].input;
     // Local paths upload; the public URL passes through untouched.
-    expect(input.image_urls).toEqual(['https://fal.media/uploaded.png', 'https://example.com/b.png']);
+    expect(input.image_urls).toEqual([
+      'https://fal.media/uploaded.png',
+      'https://example.com/b.png',
+    ]);
     expect(input.mask_url).toBe('https://fal.media/uploaded.png');
     expect(mockUpload).toHaveBeenCalledTimes(2);
   });

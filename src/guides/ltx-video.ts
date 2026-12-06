@@ -81,7 +81,7 @@ The four \`ltx-2-pro-*\` / \`ltx-2-fast-*\` routes (\`fal-ai/ltx-2/*\`) and the 
 - **image** (required for i2v) — maps to \`image_url\`.
 - LoRA endpoints: pass \`extra_params: { loras: [{ path: <url>, scale: <float> }] }\`. Multiple LoRAs supported as array entries; \`scale\` typically 0.5–1.5.
 - LTX-2 audio: \`extra_params: { generate_audio: true }\` to enable native audio output.
-- Resolution: \`extra_params: { resolution: "1080p" | "2160p" | ... }\` per variant; check the synced spec at \`src/catalog/fal-specs/{slug}/openapi.json\`.
+- Resolution: \`extra_params: { resolution: "1080p" | "2160p" | ... }\` per variant; check the model's live schema (\`fal_model_info\`).
 
 ## Prompt structure
 LTX accepts standard scene + camera + style prompts. Open-weights variants respond to verbose prompts; closed-tier (LTX-2.3) is more efficient with concise prompts. LoRA-driven generation: keep the prompt about the scene, let the LoRA carry style.
@@ -95,7 +95,7 @@ LTX accepts standard scene + camera + style prompts. Open-weights variants respo
 See per-lineage tables above. Total: 31 routes spanning 5 lineages. (\`ltx-video-lora-i2v\` was dropped on 2026-08-15 — fal removed the endpoint and it now 404s.)
 
 ## Newer routes (added 2026-09-24)
-Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; inputs come from each route's committed spec (\`src/catalog/fal-specs/<slug>/openapi.json\`). The sections above predate these routes and were not re-verified against them, so check a newer model's spec before assuming it matches.
+Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; inputs came from each route's fal spec at the time. The sections above predate these routes and were not re-verified against them, so check a newer model's current inputs with \`fal_model_info\` before assuming it matches.
 
 | Slug | Model (fal's description) | Inputs (**required**, then notable) |
 |------|----------------------------|--------------------------------------|

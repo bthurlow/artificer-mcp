@@ -21,7 +21,7 @@ VibeVoice takes \`script\` and \`speakers\`, not \`text\`, so pass both in \`ext
 
 - **\`script\`**: the dialogue. The spec says it "can be formatted with 'Speaker X:' prefixes for multi-speaker dialogues".
 - **\`speakers\`**: a list, one object per speaker, each with either:
-  - \`preset\`: one of the model's voices, e.g. \`"Alice [EN]"\`, \`"Carter [EN]"\`, \`"Frank [EN]"\`, \`"Maya [EN]"\`, \`"Bowen [ZH]"\`, \`"Xinran [ZH]"\`. Some presets include background music, marked \`(Background Music)\` in their names. The full enum is in \`src/catalog/fal-specs/vibevoice-7b/openapi.json\`.
+  - \`preset\`: one of the model's voices, e.g. \`"Alice [EN]"\`, \`"Carter [EN]"\`, \`"Frank [EN]"\`, \`"Maya [EN]"\`, \`"Bowen [ZH]"\`, \`"Xinran [ZH]"\`. Some presets include background music, marked \`(Background Music)\` in their names. The full enum is in the live schema (\`fal_model_info\` with \`vibevoice-7b\`).
   - \`audio_url\`: a voice sample to clone. If set, \`preset\` is ignored.
 
 ## Example call

@@ -61,7 +61,7 @@ Prices change often, so they are not repeated here: see each route's \`cost\` in
 - Everything else goes in \`extra_params\` (e.g. \`seed\`, \`output_format\`), and extra file inputs (e.g. \`reference_image_urls\` on Luma Uni-1 and HiDream) go in \`extra_files\`.
 
 ## Output format
-The file is saved **exactly as the model returns it**; the tool does not convert. To choose a format, pass \`extra_params: { output_format: … }\` on models that accept it, using that model's own value (\`"png"\`, \`"jpeg"\`, \`"webp"\`; check the enum in \`src/catalog/fal-specs/<slug>/openapi.json\`), and use a matching output extension. If the extension and the returned bytes disagree, the result says so.
+The file is saved **exactly as the model returns it**; the tool does not convert. To choose a format, pass \`extra_params: { output_format: … }\` on models that accept it, using that model's own value (\`"png"\`, \`"jpeg"\`, \`"webp"\`; check the enum in the model's live schema (\`fal_model_info\`)), and use a matching output extension. If the extension and the returned bytes disagree, the result says so.
 
 ## Example calls
 \`\`\`

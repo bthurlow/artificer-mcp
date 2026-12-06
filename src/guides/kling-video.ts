@@ -81,8 +81,8 @@ The artificer transport (\`fal_generate_video\`) maps the structural arg \`image
 | Kling O3 reference-to-video (Pro / Std / 4k) | \`prompt\` (or \`multi_prompt\`) + \`image_urls\` (array) and/or \`elements\` array | \`start_image_url\`, \`end_image_url\`, \`generate_audio\` (default \`false\`), \`shot_type\`, \`aspect_ratio\` | **Wire key is \`image_urls\` (plural array).** Reference in prompt with \`@Image1\`, \`@Image2\`, etc. \`elements\` referenced as \`@Element1\`, \`@Element2\`. Max 4 total (elements + reference images). |
 | Kling 2.5-turbo Pro / Std i2v | \`prompt\`, \`image_url\` | \`tail_image_url\`, \`duration\` (\`"5"\` or \`"10"\`), \`negative_prompt\`, \`cfg_scale\` | Wire key is \`image_url\` — transport \`image\` arg flows through. End frame is \`tail_image_url\` (NOT \`end_image_url\`). |
 | Kling 2.5-turbo Pro t2v | \`prompt\` | \`duration\`, \`aspect_ratio\`, \`negative_prompt\`, \`cfg_scale\` | Plain t2v. |
-| Kling O1 i2v (first-last-frame) | \`prompt\`, \`image_url\`, end-frame wire key (see fal.ai listing) | \`duration\`, \`negative_prompt\`, \`cfg_scale\` | End-frame key not currently in synced specs; check fal.ai listing for \`end_image_url\` vs \`tail_image_url\` before calling. |
-| Kling O1 std reference-to-video | \`prompt\`, reference image keys | See fal.ai listing | Reference-image wire keys not currently in synced specs; check fal.ai listing. |
+| Kling O1 i2v (first-last-frame) | \`prompt\`, \`image_url\`, end-frame wire key (see fal.ai listing) | \`duration\`, \`negative_prompt\`, \`cfg_scale\` | Check the end-frame key with \`fal_model_info\` for \`end_image_url\` vs \`tail_image_url\` before calling. |
+| Kling O1 std reference-to-video | \`prompt\`, reference image keys | See fal.ai listing | Check the reference-image wire keys with \`fal_model_info\`. |
 
 Common knobs (artificer structural args):
 - \`prompt\` — required on most tiers; optional on v3 / O3 if \`multi_prompt\` is provided.
@@ -168,7 +168,7 @@ For older Kling tiers (2.x, O1): no audio in schema; treat as silent cinematic. 
 All slugs route through \`fal_generate_video\` with \`FAL_KEY\`. Avatar / talking-head models are out of scope here — see \`kling_avatar_prompt_guide\`.
 
 ## Newer routes (added 2026-09-24)
-Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; inputs come from each route's committed spec (\`src/catalog/fal-specs/<slug>/openapi.json\`). The sections above predate these routes and were not re-verified against them, so check a newer model's spec before assuming it matches.
+Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; inputs came from each route's fal spec at the time. The sections above predate these routes and were not re-verified against them, so check a newer model's current inputs with \`fal_model_info\` before assuming it matches.
 
 | Slug | Model (fal's description) | Inputs (**required**, then notable) |
 |------|----------------------------|--------------------------------------|
@@ -179,7 +179,7 @@ Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; i
 | \`kling-3-turbo-standard-i2v\` | Kling 3.0 Turbo Standard animates a first and last frame reference image into 720P video with native audio, delivering quick, affordable image-driven motion… | **\`image_url\`**, \`prompt\`, \`duration\` (+1 more) |
 
 ## Last verified
-2026-04-28 — initial seed of full fal video catalog. Pricing and input schemas grounded in committed fal-specs (kling-3-pro-t2v, kling-3-pro-i2v, kling-3-std-t2v, kling-3-4k-i2v, kling-o3-pro-ref, kling-2.5-turbo-pro-i2v). v2.6 and O1 specs are not currently in the local \`fal-specs\` sync — defer to the live fal.ai listing for those slugs' exact wire keys, durations, and pricing.
+2026-04-28 — initial seed of full fal video catalog. Pricing and input schemas grounded in fal's published specs at the time (kling-3-pro-t2v, kling-3-pro-i2v, kling-3-std-t2v, kling-3-4k-i2v, kling-o3-pro-ref, kling-2.5-turbo-pro-i2v). v2.6 and O1 were not checked then — use \`fal_model_info\` for those slugs' exact wire keys, durations, and pricing.
 
 ## Official references
 - Kling v3 Pro t2v: https://fal.ai/models/fal-ai/kling-video/v3/pro/text-to-video

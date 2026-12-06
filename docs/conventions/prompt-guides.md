@@ -135,22 +135,23 @@ lives in `index.ts`.
 For fal-hosted models, the "Input requirements" and (sometimes) "Known
 weaknesses" sections derive from:
 
-- `src/catalog/fal-specs/{slug}/llms.md` — fetched by
-  `scripts/sync-fal-specs.mjs`, human-readable
-- `src/catalog/fal-specs/{slug}/openapi.json` — same script, full schema
+- `fal_model_info` with the endpoint id or slug — fal's live status, price
+  and every input parameter (type, default, allowed values, range)
+- fal's model page (`https://fal.ai/models/<endpoint id>`) — fal's own
+  description and examples
 
-When either file updates (from a sync run), the corresponding guide
-should be re-reviewed. There is no automatic propagation — the sync
-script commits the raw specs, and the guide author decides which
-changes rise to the guide's level of detail.
+The live data can change under a guide. The guide author decides which
+changes rise to the guide's level of detail; issues in the "fal catalog
+upkeep" milestone flag when a guided model is deprecated or a newer
+version arrives.
 
 ## Adding a new guide
 
 1. Pick the logical model slug. Put it in `src/catalog/models.json` with
    a `prompt_guide` field pointing at the tool name you intend to
    register.
-2. For fal-hosted models, run `node scripts/sync-fal-specs.mjs --model <slug>`
-   to pull the specs.
+2. For fal-hosted models, read the live schema with `fal_model_info`
+   (and fal's model page) before writing the input section.
 3. Create `src/guides/{slug}.ts` with an exported `register*PromptGuide`
    function following the format above.
 4. Import and call it from `src/guides/index.ts`.

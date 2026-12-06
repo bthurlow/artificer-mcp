@@ -14,8 +14,8 @@
  * upscale / interp models, lipsync-only models (sync.so / latentsync), and
  * transitions / effects-only endpoints.
  *
- * Cost field is a placeholder — `scripts/sync-fal-specs.mjs` populates real
- * pricing from each model's llms.txt after this script runs.
+ * Cost field is a placeholder — model_catalog shows the live price from fal's
+ * pricing API next to it.
  *
  * Usage:
  *   node scripts/seed-video-catalog.mjs           # write merged models.json

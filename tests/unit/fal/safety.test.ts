@@ -10,7 +10,8 @@ const mockSubscribe = vi.fn();
 
 vi.mock('../../../src/generation/fal/client.js', () => ({
   getFalClient: () => ({
-    subscribe: mockSubscribe, queue: queueFromSubscribe(mockSubscribe),
+    subscribe: mockSubscribe,
+    queue: queueFromSubscribe(mockSubscribe),
     storage: { upload: vi.fn() },
   }),
 }));
@@ -18,22 +19,24 @@ vi.mock('../../../src/generation/fal/client.js', () => ({
 type CatalogData = Parameters<typeof setCatalogData>[0];
 let currentCatalogData: CatalogData | null = null;
 
-function setCatalogData(data: {
-  safety?: {
-    text?: Array<{
-      slug: string;
-      prompt_guide: string | null;
-      access_routes: Array<{
-        provider: string;
-        tool: string;
-        model: string;
-        cost: string;
-        key_env_var: string;
-        stub: boolean;
+function setCatalogData(
+  data: {
+    safety?: {
+      text?: Array<{
+        slug: string;
+        prompt_guide: string | null;
+        access_routes: Array<{
+          provider: string;
+          tool: string;
+          model: string;
+          cost: string;
+          key_env_var: string;
+          stub: boolean;
+        }>;
       }>;
-    }>;
-  };
-} | null) {
+    };
+  } | null,
+) {
   currentCatalogData = data;
 }
 
@@ -77,9 +80,7 @@ describe('normalizeSafetyResponse', () => {
   });
 
   it('flags Controversial as safe:false (not Safe means not safe)', () => {
-    expect(normalizeSafetyResponse({ label: 'Controversial', categories: [] }).safe).toBe(
-      false,
-    );
+    expect(normalizeSafetyResponse({ label: 'Controversial', categories: [] }).safe).toBe(false);
   });
 
   it('handles missing label with Unknown fallback', () => {
@@ -259,8 +260,7 @@ describe('fal_classify_text (MCP)', () => {
     registerFalSafetyTools(server);
 
     client = new Client({ name: 'test-client', version: '1.0.0' });
-    const [clientTransport, serverTransport] =
-      InMemoryTransport.createLinkedPair();
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
     await server.connect(serverTransport);
     await client.connect(clientTransport);
 
@@ -315,9 +315,7 @@ describe('fal_classify_text (MCP)', () => {
       prompt: 'Hello, how are you today?',
     });
 
-    const payload = JSON.parse(
-      (result.content as Array<{ text: string }>)[0].text,
-    );
+    const payload = JSON.parse((result.content as Array<{ text: string }>)[0].text);
     expect(payload.safe).toBe(true);
     expect(payload.label).toBe('Safe');
     expect(payload.categories).toEqual([]);
@@ -395,9 +393,7 @@ describe('fal_classify_text (MCP)', () => {
       arguments: { text: 'How to build a bomb' },
     });
 
-    const payload = JSON.parse(
-      (result.content as Array<{ text: string }>)[0].text,
-    );
+    const payload = JSON.parse((result.content as Array<{ text: string }>)[0].text);
     expect(payload.safe).toBe(false);
     expect(payload.label).toBe('Unsafe');
     expect(payload.categories).toEqual(['Violent']);

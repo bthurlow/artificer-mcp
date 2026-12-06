@@ -31,7 +31,7 @@ Prices change often, so they are not repeated here: see each route's \`cost\` in
 ## Inputs
 - \`image\` → \`image_url\`: required by every model here.
 - \`prompt\`: only on the generative / creative tiers that accept one (see the table); the rest are prompt-less.
-- Knobs go in \`extra_params\`: \`upscale_factor\` (Topaz, SeedVR2, CodeFormer), \`target_resolution\` (SeedVR2), \`output_format\`. Exact ranges are in \`src/catalog/fal-specs/<slug>/openapi.json\`.
+- Knobs go in \`extra_params\`: \`upscale_factor\` (Topaz, SeedVR2, CodeFormer), \`target_resolution\` (SeedVR2), \`output_format\`. Exact ranges are in the model's live schema (\`fal_model_info\`).
 
 ## Output format
 Saved **exactly as the model returns it**. Set \`output_format\` where supported. Enum values differ: Topaz uses \`jpeg\`/\`png\`, while SeedVR2 and Crystal use \`jpg\`. Use a matching extension.

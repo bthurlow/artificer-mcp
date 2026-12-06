@@ -23,7 +23,7 @@ Fast sound-effect generation with flat-per-call pricing. Use when you want predi
 - **prompt** (required) — short text description. Passes via the tool's structural \`prompt\` arg.
 - **duration** (required) — integer 1-30 (seconds). Passes via \`extra_params.duration\`.
 
-Source: \`src/catalog/fal-specs/cassette-sfx/llms.md\`.
+Source: fal's published spec for \`cassette-sfx\`.
 
 ## Prompt structure
 Short concrete descriptions work best, same pattern as other SFX models:
@@ -84,7 +84,7 @@ Keep it under ~10 words. Cassette is less prompt-reactive than Stable Audio or E
 | fal      | \`fal_generate_music\` | \`cassetteai/sound-effects-generator\` | $0.01 per generation | Duration (1-30s, integer) is required. No loop flag. |
 
 ## Last verified
-2026-04-24 against artificer-mcp v0.9.0 — schema from \`src/catalog/fal-specs/cassette-sfx/llms.md\`.
+2026-04-24 against artificer-mcp v0.9.0 — schema from fal's published spec for \`cassette-sfx\`.
 
 ## Official references
 - Model page: https://fal.ai/models/cassetteai/sound-effects-generator

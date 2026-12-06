@@ -21,7 +21,7 @@ Talking-head generation when native 1080p output is required or when auto-matche
 
 ## Input requirements
 
-Sourced from \`src/catalog/fal-specs/kling-ai-avatar-v2-pro/llms.md\`:
+Sourced from fal's published spec for \`kling-ai-avatar-v2-pro\`:
 
 - **image** — first frame / avatar reference. REQUIRED. The model animates this face to match the audio.
 - **audio** — WAV or MP3. REQUIRED.
@@ -69,7 +69,7 @@ No Google route — Kling is fal-hosted only.
 
 ## Official references
 - Model page: https://fal.ai/models/fal-ai/kling-video/ai-avatar/v2/pro
-- Input schema (committed): src/catalog/fal-specs/kling-ai-avatar-v2-pro/openapi.json
+- Input schema (live): \`fal_model_info\` with \`kling-ai-avatar-v2-pro\`
 - Bake-off results: docs/plans/fal-bakeoff-2026-04-23.md
 `;
 

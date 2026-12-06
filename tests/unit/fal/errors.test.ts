@@ -265,11 +265,7 @@ describe('parseFalError — unknown / catchall', () => {
 
   it('preserves requestId on every dispatched class', () => {
     const nested = parseFalError(
-      apiError(
-        422,
-        { detail: [{ type: 'content_policy_violation' }] },
-        'req-nested-1',
-      ),
+      apiError(422, { detail: [{ type: 'content_policy_violation' }] }, 'req-nested-1'),
     );
     expect(nested.requestId).toBe('req-nested-1');
 
