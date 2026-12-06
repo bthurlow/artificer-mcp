@@ -67,8 +67,8 @@ function buildFalInput(
 /**
  * Extract the output video URL from fal's response. All three Phase 1
  * target models (Wan 2.7, Kling AI Avatar v2 Pro, veed/fabric-1.0) return
- * `{ video: { url: string, ... } }` per their committed OpenAPI specs in
- * `src/catalog/fal-specs/`. Future models may differ; expand here when a
+ * `{ video: { url: string, ... } }` per their OpenAPI specs (see
+ * `fal_model_info`). Future models may differ; expand here when a
  * new output shape shows up.
  */
 function extractVideoUrl(data: unknown): string {

@@ -184,7 +184,7 @@ const EXPECTED_TOOLS = {
     'fal_background_removal_prompt_guide',
     'brand_spec_get',
   ],
-  catalog: ['model_catalog'],
+  catalog: ['model_catalog', 'fal_model_info'],
   workflows: [
     'workflow_brand_asset_pack',
     'workflow_social_carousel',
@@ -233,15 +233,15 @@ describe('MCP Protocol — artificer-mcp Server', () => {
   // ── 2. Tool discovery ─────────────────────────────────────────────────────
 
   describe('tool discovery', () => {
-    it('should return exactly 172 tools', () => {
-      expect(tools).toHaveLength(172);
+    it('should return exactly 173 tools', () => {
+      expect(tools).toHaveLength(173);
     });
   });
 
   // ── 3. Tool names ─────────────────────────────────────────────────────────
 
   describe('tool names', () => {
-    it('should contain all 172 expected tool names', () => {
+    it('should contain all 173 expected tool names', () => {
       const registeredNames = tools.map((t) => t.name).sort();
       const expectedNames = [...ALL_TOOL_NAMES].sort();
 

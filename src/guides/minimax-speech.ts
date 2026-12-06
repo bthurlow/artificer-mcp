@@ -28,7 +28,7 @@ High-quality single-voice TTS from MiniMax, with strong multilingual coverage (3
 - **output_format** (optional) — \`"url"\` or \`"hex"\`. Set to \`"url"\` for artificer's download flow.
 - **pronunciation_dict** / **normalization_setting** / **voice_modify** — advanced knobs, via \`extra_params\`.
 
-Source: \`src/catalog/fal-specs/minimax-speech-2.8-hd/llms.md\`.
+Source: fal's published spec for \`minimax-speech-2.8-hd\`.
 
 ## Prompt structure
 Write natural prose in the target language. Use timing markers and interjections sparingly:
@@ -89,7 +89,7 @@ Write natural prose in the target language. Use timing markers and interjections
 Other MiniMax speech variants on fal (Speech 2.8 Turbo, 2.6 HD, 2.6 Turbo, 02 HD, 02 Turbo) share this prompt language; pick per cost / latency trade-off. See \`model_catalog\` with capability:"speech".
 
 ## Last verified
-2026-04-24 against artificer-mcp v0.9.0 — schema from \`src/catalog/fal-specs/minimax-speech-2.8-hd/llms.md\`. 38-language list and interjection tags validated against fal's published spec.
+2026-04-24 against artificer-mcp v0.9.0 — schema from fal's published spec for \`minimax-speech-2.8-hd\`. 38-language list and interjection tags validated against fal's published spec.
 
 ## Official references
 - Model page: https://fal.ai/models/fal-ai/minimax/speech-2.8-hd

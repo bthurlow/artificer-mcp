@@ -139,7 +139,7 @@ All fal slugs route through \`fal_generate_video\` with \`FAL_KEY\`. The Veo 3.1
 ## Last verified
 2026-11-11 — Google routes moved to Vertex AI (the Gemini API's Veo models were shut down 2026-10-22; Vertex model ids from Google Cloud's Veo docs).
 2026-11-06 — \`veo-2-t2v\` retired: \`fal-ai/veo2\` returns 404 on both fal surfaces.
-2026-04-28 — initial seed of full fal video catalog. Pricing and input schemas grounded in committed fal-specs (veo-3.1, veo-3.1-t2v, veo-3.1-flf, veo-3.1-ref-to-video, veo-3.1-lite-t2v, veo-3-fast-t2v). Some Fast-tier per-second prices are not currently in synced specs and reference the live fal.ai listing.
+2026-04-28 — initial seed of full fal video catalog. Pricing and input schemas grounded in fal's published specs at the time (veo-3.1, veo-3.1-t2v, veo-3.1-flf, veo-3.1-ref-to-video, veo-3.1-lite-t2v, veo-3-fast-t2v). Current prices are live in \`model_catalog\`.
 
 ## Official references
 - Veo 3.1 (i2v): https://fal.ai/models/fal-ai/veo3.1

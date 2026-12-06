@@ -33,7 +33,7 @@ For Ken Burns-style motion on a still, prompt a general i2v model for camera-onl
 - Example: \`prompt: "A glass shattering on tile, with audio"\`
 
 ## Wire-key quirks
-None of these models share a uniform schema — read each model's \`fal-specs/{slug}/openapi.json\` before integrating. Most accept the artificer transport's structural args (\`prompt\`, \`image\`, \`negative_prompt\`) but model-specific knobs vary.
+None of these models share a uniform schema — read each model's live schema (\`fal_model_info\`) before integrating. Most accept the artificer transport's structural args (\`prompt\`, \`image\`, \`negative_prompt\`) but model-specific knobs vary.
 
 ## Access routes (combined)
 | Slug | fal endpoint |

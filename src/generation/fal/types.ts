@@ -12,9 +12,8 @@ import { falPollTimeout } from './queue.js';
  * carry anything model-specific through to fal. Fal's own 422 errors surface
  * verbatim when the caller sends something a particular model rejects.
  *
- * Per-model schemas in `src/catalog/fal-specs/{slug}/openapi.json` stay
- * available for prompt guides and docs. No Zod mirror is generated — if
- * `model_catalog` later needs machine-readable per-model shapes, revisit.
+ * Per-model schemas come live from fal (`fal_model_info`, and the
+ * extra_params check in `extra-params.ts`). No Zod mirror is generated.
  */
 export interface FalGenerateVideoParams {
   model: string;

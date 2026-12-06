@@ -27,7 +27,7 @@ Short, descriptive sound effects — impacts, ambient textures, Foley cues, tran
 - **loop** (optional, boolean) — default false. Pass via \`extra_params\`.
 - **output_format** (optional) — codec_samplerate_bitrate. Default "mp3_44100_128".
 
-Source: \`src/catalog/fal-specs/eleven-sfx-v2/llms.md\`.
+Source: fal's published spec for \`eleven-sfx-v2\`.
 
 Note on tool mapping: \`fal_generate_music\`'s structural \`prompt\` arg is what you pass — it's mapped to fal's \`text\` key transparently. If you bypass via \`extra_params.text\` you get the same result.
 
@@ -80,7 +80,7 @@ Keep prompts under ~15 words. Long prompts don't help SFX the way they help musi
 | fal      | \`fal_generate_music\` | \`fal-ai/elevenlabs/sound-effects/v2\`  | $0.002 per second    | Max 22s. Use \`loop: true\` for ambient beds. |
 
 ## Last verified
-2026-04-24 against artificer-mcp v0.9.0 — schema from \`src/catalog/fal-specs/eleven-sfx-v2/llms.md\`. Cost verified against llms.md Pricing block.
+2026-04-24 against artificer-mcp v0.9.0 — schema from fal's published spec for \`eleven-sfx-v2\`. Cost verified against llms.md Pricing block.
 
 ## Official references
 - Model page: https://fal.ai/models/fal-ai/elevenlabs/sound-effects/v2

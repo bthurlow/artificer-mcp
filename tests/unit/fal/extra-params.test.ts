@@ -4,7 +4,7 @@ import {
   suggestNestedPaths,
   checkExtraParams,
 } from '../../../src/generation/fal/extra-params.js';
-import type { FalInputKeys } from '../../../src/catalog/fal-input-keys.js';
+import type { FalInputKeys } from '../../../src/catalog/openapi-keys.js';
 
 // The real MiniMax Music 2.6 shape — the model that motivated this check.
 // A caller passed top-level `audio_format: "wav"`, fal ignored it, and the
@@ -72,36 +72,78 @@ describe('describeUnknownExtraParams', () => {
   });
 });
 
+// A minimal OpenAPI doc in fal's shape for MiniMax Music 2.6, standing in
+// for the live schema fetch.
+const MINIMAX_DOC = {
+  paths: {
+    '/fal-ai/minimax-music/v2.6': {
+      post: {
+        requestBody: {
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/In' } } },
+        },
+      },
+    },
+  },
+  components: {
+    schemas: {
+      In: {
+        'x-fal-order-properties': MINIMAX.top,
+        properties: {
+          lyrics_optimizer: {},
+          is_instrumental: {},
+          audio_setting: { $ref: '#/components/schemas/AudioSetting' },
+          prompt: {},
+          lyrics: {},
+        },
+      },
+      AudioSetting: { properties: { bitrate: {}, format: {}, sample_rate: {} } },
+    },
+  },
+};
+const fetchSchema = (id: string): Promise<unknown> =>
+  Promise.resolve(id === 'fal-ai/minimax-music/v2.6' ? MINIMAX_DOC : undefined);
+
 describe('checkExtraParams — safety rails', () => {
-  it('stays silent for a model absent from the map', () => {
-    // A brand-new fal route is not in the distilled specs yet. Telling
-    // that caller their valid keys are wrong would be worse than saying
-    // nothing — a false warning poisons every later warning.
+  it('stays silent when the schema cannot be fetched', () => {
+    // An unknown model, or fal unreachable. Telling that caller their valid
+    // keys are wrong would be worse than saying nothing — a false warning
+    // poisons every later warning.
     return expect(
-      checkExtraParams('t', 'fal-ai/not-a-real-model-xyz', { anything: 1 }),
+      checkExtraParams('t', 'fal-ai/not-a-real-model-xyz', { anything: 1 }, fetchSchema),
     ).resolves.toEqual([]);
   });
 
-  it('stays silent when extra_params is empty or absent', async () => {
-    expect(await checkExtraParams('t', 'fal-ai/minimax-music/v2.6', {})).toEqual([]);
-    expect(await checkExtraParams('t', 'fal-ai/minimax-music/v2.6', undefined)).toEqual([]);
+  it('stays silent with live lookups off (the unit-test default)', async () => {
+    expect(
+      await checkExtraParams('t', 'fal-ai/minimax-music/v2.6', { audio_format: 'wav' }),
+    ).toEqual([]);
   });
 
-  it('warns against the real committed map for the real model', async () => {
-    // End-to-end through the actual generated fal-input-keys.json, so a
-    // regeneration that broke the shape would fail here.
-    const out = await checkExtraParams('fal_generate_music', 'fal-ai/minimax-music/v2.6', {
-      audio_format: 'wav',
-    });
+  it('stays silent when extra_params is empty or absent', async () => {
+    expect(await checkExtraParams('t', 'fal-ai/minimax-music/v2.6', {}, fetchSchema)).toEqual([]);
+    expect(
+      await checkExtraParams('t', 'fal-ai/minimax-music/v2.6', undefined, fetchSchema),
+    ).toEqual([]);
+  });
+
+  it('warns from the live schema, pointing at the nested path', async () => {
+    const out = await checkExtraParams(
+      'fal_generate_music',
+      'fal-ai/minimax-music/v2.6',
+      { audio_format: 'wav' },
+      fetchSchema,
+    );
     expect(out).toHaveLength(1);
     expect(out[0]).toContain('audio_setting.format');
   });
 
-  it('does not warn for keys the real model does accept', async () => {
-    const out = await checkExtraParams('fal_generate_music', 'fal-ai/minimax-music/v2.6', {
-      audio_setting: { format: 'wav' },
-      is_instrumental: false,
-    });
+  it('does not warn for keys the model does accept', async () => {
+    const out = await checkExtraParams(
+      'fal_generate_music',
+      'fal-ai/minimax-music/v2.6',
+      { audio_setting: { format: 'wav' }, is_instrumental: false },
+      fetchSchema,
+    );
     expect(out).toEqual([]);
   });
 });

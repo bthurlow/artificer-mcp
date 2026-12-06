@@ -31,7 +31,7 @@ One guide covers all three because the prompt language is identical. Cost, laten
 - **language_code** (optional) — ISO 639-1 like "en", "es", "fr". Required on Multilingual v2 for reliable non-English output.
 - **apply_text_normalization** — "auto" | "on" | "off". Controls whether numbers are spelled out. Default "auto".
 
-Source: \`src/catalog/fal-specs/eleven-turbo-v2.5/llms.md\` + siblings for v2/v3.
+Source: fal's published spec for \`eleven-turbo-v2.5\` + siblings for v2/v3.
 
 ## Prompt structure
 The \`text\` field carries the full script. There is no separate "style prompt" — tone is controlled via voice selection + knob tuning, not prose instructions. Tips:
@@ -67,7 +67,7 @@ Multilingual v2 with an explicit \`language_code\` is the reliable path. Without
 | fal      | \`fal_generate_speech\` | \`fal-ai/elevenlabs/tts/eleven-v3\`         | $0.10 per 1000 characters   | Highest expressiveness; best with emotion-heavy scripts. |
 
 ## Last verified
-2026-04-24 against artificer-mcp v0.9.0 — schema sourced from the three llms.md files committed under \`src/catalog/fal-specs/\`. Voice list and parameter ranges match fal's published specs.
+2026-04-24 against artificer-mcp v0.9.0 — schema sourced from fal's published specs. Voice list and parameter ranges match fal's published specs.
 
 ## Official references
 - Eleven Turbo v2.5: https://fal.ai/models/fal-ai/elevenlabs/tts/turbo-v2.5

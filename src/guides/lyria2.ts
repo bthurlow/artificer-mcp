@@ -26,7 +26,7 @@ Lyria 3 is also available via Google directly (\`gemini_generate_music\` — see
 - **negative_prompt** (optional) — content to exclude. Default "low quality". Via \`extra_params\`.
 - **seed** (optional) — integer for deterministic generation. Via \`extra_params\`.
 
-Source: \`src/catalog/fal-specs/lyria-2/llms.md\`.
+Source: fal's published spec for \`lyria-2\`.
 
 ## Prompt structure
 Lyria responds best to atmospheric / descriptive prose rather than keyword stacks. Write prompts as scene descriptions:
@@ -78,7 +78,7 @@ Lyria handles longer, more literary prompts gracefully. Don't feel compelled to 
 Google route: \`gemini_generate_music\` for Lyria 3 (batch) / \`gemini_generate_music_live\` for Lyria RealTime — see \`gemini_lyria_prompt_guide\`. The prompt language transfers between Lyria 2 and 3, but Lyria 3 Pro adds timeline-marker support and song structure that Lyria 2 does not.
 
 ## Last verified
-2026-04-24 against artificer-mcp v0.9.0 — schema from \`src/catalog/fal-specs/lyria-2/llms.md\`.
+2026-04-24 against artificer-mcp v0.9.0 — schema from fal's published spec for \`lyria-2\`.
 
 ## Official references
 - Model page: https://fal.ai/models/fal-ai/lyria2

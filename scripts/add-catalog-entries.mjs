@@ -12,8 +12,8 @@
  *
  * An endpoint already present anywhere in the catalog is skipped, so the
  * script is safe to re-run. Costs from the input are placeholders at best;
- * run `node scripts/sync-fal-specs.mjs` afterwards to fetch specs and real
- * pricing, then `yarn catalog:keys`.
+ * check each one afterwards with `fal_model_info` (live status, price and
+ * input schema come from fal's API; nothing to sync).
  *
  * Input: a JSON file `{ "entries": [ { capability, sub_class, slug, model,
  * tool, prompt_guide, add_to_existing_slug?, cost?, vocals? } ] }`.
@@ -87,8 +87,8 @@ async function main() {
     if (e.add_to_existing_slug) {
       const target = slugs.get(e.add_to_existing_slug);
       if (!target) throw new Error(`${e.model}: add_to_existing_slug "${e.add_to_existing_slug}" not found`);
-      // fal specs are stored per slug (src/catalog/fal-specs/<slug>/), so a
-      // second fal route on one slug would overwrite the first one's specs.
+      // One fal route per slug, so a slug names exactly one fal endpoint
+      // (fal_model_info resolves slugs to endpoints).
       if ((e.provider ?? 'fal') === 'fal' && target.access_routes.some((r) => r.provider === 'fal')) {
         throw new Error(
           `${e.model}: slug "${target.slug}" already has a fal route; give it its own slug instead`,
@@ -123,7 +123,7 @@ async function main() {
     return;
   }
   await writeFile(MODELS_JSON, JSON.stringify(catalog, null, 2) + '\n');
-  console.log(`Wrote ${MODELS_JSON}. Next: node scripts/sync-fal-specs.mjs && yarn catalog:keys`);
+  console.log(`Wrote ${MODELS_JSON}. Next: check each new route with fal_model_info.`);
 }
 
 main().catch((err) => {

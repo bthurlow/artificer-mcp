@@ -43,7 +43,7 @@ V5.5 / v5 / v4.5 typically: $0.15–0.4 per 5-second clip depending on resolutio
 - **prompt** (required, all variants).
 - **image** (required for i2v) — maps to \`image_url\`.
 - C1 audio: pass \`extra_params: { generate_audio_switch: true }\` to enable native audio.
-- Resolution / duration vary by generation — read the synced spec at \`src/catalog/fal-specs/{slug}/openapi.json\` for exact knobs.
+- Resolution / duration vary by generation — read the model's live schema (\`fal_model_info\`) for exact knobs.
 
 ## Prompt structure
 Realistic variants (v4+): standard subject + action + camera framing. Stylized v3.5: anime-tag prompts work better than full prose. C1: cinematic vocabulary (shot types, camera moves, lighting cues) lands well.

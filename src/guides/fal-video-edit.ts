@@ -32,7 +32,7 @@ Prices change often, so they are not repeated here: see each route's \`cost\` in
 ## Inputs
 - \`video\` → \`video_url\`: the clip to edit.
 - \`prompt\`: the change you want, on prompt-driven models (modify, restyle, erase-by-prompt, VACE edit).
-- Masks and references go in \`extra_files\` under the model's own key, e.g. a mask video or reference images. Check \`src/catalog/fal-specs/<slug>/openapi.json\` for the exact name, since it varies per model.
+- Masks and references go in \`extra_files\` under the model's own key, e.g. a mask video or reference images. Check the model's live schema (\`fal_model_info\`) for the exact name, since it varies per model.
 - Other knobs (aspect ratio for reframe, strength, seed) go in \`extra_params\`.
 
 ## Example calls

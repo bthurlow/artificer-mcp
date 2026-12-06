@@ -28,7 +28,7 @@ Prices change often, so they are not repeated here: see each route's \`cost\` in
 
 Check a model's spec before assuming it matches: several fal TTS models outside this guide take the text as \`prompt\` instead (Gemini 3.1 Flash TTS, MiniMax Speech) or as \`script\` (VibeVoice). For those, \`text\` is silently dropped; see their own guides.
 
-Voice names and language codes are model-specific. Read the enum in \`src/catalog/fal-specs/<slug>/openapi.json\`.
+Voice names and language codes are model-specific. Read the enum in the model's live schema (\`fal_model_info\`).
 
 ## Example calls
 \`\`\`

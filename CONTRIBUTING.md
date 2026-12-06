@@ -36,19 +36,13 @@ Upgrading `@fal-ai/client` is not a routine dependency bump. The SDK is on the c
 1. Read the upstream changelog. Flag any queue, storage, or error-handling changes.
 2. Re-run the talking-head bake-off against the current default model (Wan 2.7). The script is `scripts/fal-bakeoff.mjs`; expected spend is ~$2–3.
 3. Update `docs/plans/fal-bakeoff-2026-04-23.md` with the new SDK version and re-confirm the Wan / Kling / veed rubric scores.
-4. If schemas drifted, re-run `node scripts/sync-fal-specs.mjs` and commit any changes under `src/catalog/fal-specs/` alongside the SDK bump.
+4. Spot-check the models the bake-off uses with `fal_model_info`: input schemas come live from fal, so there is nothing to re-sync.
 
-### Fal spec drift
+### fal's live catalog
 
-`scripts/sync-fal-specs.mjs` is the canonical way to refresh `src/catalog/fal-specs/{slug}/openapi.json` and `llms.md`. Run it on demand:
+artificer reads fal's model data live, through fal's Platform APIs (`src/catalog/fal-live.ts`): status, retirement date and replacement from `GET https://api.fal.ai/v1/models`, input schemas from the same endpoint with `expand=openapi-3.0`, and prices from `/v1/models/pricing` (needs `FAL_KEY`). Lookups are cached for an hour and fall back silently to `models.json` when fal can't be reached. `ARTIFICER_FAL_LIVE=off` turns them off; the unit tests set it, so they never touch the network.
 
-```bash
-node scripts/sync-fal-specs.mjs              # refresh every fal route in models.json
-node scripts/sync-fal-specs.mjs --model wan-2.7
-node scripts/sync-fal-specs.mjs --dry-run    # preview, no writes
-```
-
-The script also refreshes each route's `cost` string in `src/catalog/models.json` from the llms.txt Pricing block. Commit all diffs together.
+So there are no spec snapshots to sync. `models.json` holds only what fal doesn't publish: our slugs, capability and sub-class, prompt guide, and the `cost` description last copied from fal's model page. The catalog rule: a fal route is removed as soon as fal marks it deprecated or retired (see UPGRADING 0.16.0).
 
 ## Tests
 

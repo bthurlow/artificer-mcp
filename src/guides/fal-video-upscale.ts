@@ -30,7 +30,7 @@ Prices change often, so they are not repeated here: see each route's \`cost\` in
 
 ## Inputs
 - \`video\` → \`video_url\`: the source clip (required by every model here). Local paths are uploaded for you.
-- Model knobs go in \`extra_params\`: e.g. \`upscale_factor\`, \`target_fps\` (Topaz), \`target_resolution\` (some upscalers), and a \`prompt\` on the creative/generative Topaz tiers. Exact names and ranges are in \`src/catalog/fal-specs/<slug>/openapi.json\`.
+- Model knobs go in \`extra_params\`: e.g. \`upscale_factor\`, \`target_fps\` (Topaz), \`target_resolution\` (some upscalers), and a \`prompt\` on the creative/generative Topaz tiers. Exact names and ranges are in the model's live schema (\`fal_model_info\`).
 - \`prompt\` is optional or absent on most of these; they are task models.
 
 ## Example calls

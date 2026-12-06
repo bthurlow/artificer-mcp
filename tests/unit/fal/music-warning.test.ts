@@ -1,26 +1,62 @@
 import { queueFromSubscribe } from '../../helpers/fal-queue.js';
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 
-// Deliberately a separate file from music.test.ts, which mocks
-// node:fs/promises wholesale. The point here is the OPPOSITE: let the
-// real fal-input-keys.json load off disk so the warning is exercised
-// against the actually-committed data, end to end through the tool.
+// End to end through the tool: the extra_params warning comes from the
+// model's live schema (src/catalog/fal-live.ts), stubbed here with MiniMax
+// Music 2.6's real input shape.
 
 const mockSubscribe = vi.fn();
 
+const MINIMAX_DOC = {
+  paths: {
+    '/fal-ai/minimax-music/v2.6': {
+      post: {
+        requestBody: {
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/In' } } },
+        },
+      },
+    },
+  },
+  components: {
+    schemas: {
+      In: {
+        properties: {
+          prompt: {},
+          lyrics: {},
+          is_instrumental: {},
+          lyrics_optimizer: {},
+          audio_setting: { $ref: '#/components/schemas/AudioSetting' },
+        },
+      },
+      AudioSetting: { properties: { format: {}, sample_rate: {}, bitrate: {} } },
+    },
+  },
+};
+
+vi.mock('../../../src/catalog/fal-live.js', async () => {
+  const actual = await vi.importActual<typeof import('../../../src/catalog/fal-live.js')>(
+    '../../../src/catalog/fal-live.js',
+  );
+  return {
+    ...actual,
+    getModelSchema: (id: string) =>
+      Promise.resolve(id === 'fal-ai/minimax-music/v2.6' ? MINIMAX_DOC : undefined),
+  };
+});
+
 vi.mock('../../../src/generation/fal/client.js', () => ({
   getFalClient: () => ({
-    subscribe: mockSubscribe, queue: queueFromSubscribe(mockSubscribe),
+    subscribe: mockSubscribe,
+    queue: queueFromSubscribe(mockSubscribe),
     storage: { upload: vi.fn() },
   }),
 }));
 
 const mockProviderWrite = vi.fn();
 vi.mock('../../../src/storage/providers/registry.js', async () => {
-  const actual =
-    await vi.importActual<typeof import('../../../src/storage/providers/registry.js')>(
-      '../../../src/storage/providers/registry.js',
-    );
+  const actual = await vi.importActual<typeof import('../../../src/storage/providers/registry.js')>(
+    '../../../src/storage/providers/registry.js',
+  );
   return {
     ...actual,
     getProvider: () => ({
@@ -40,11 +76,10 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { registerFalMusicTools } from '../../../src/generation/fal/music.js';
-import { __resetFalInputKeysCacheForTests } from '../../../src/catalog/fal-input-keys.js';
 
 const MINIMAX = 'fal-ai/minimax-music/v2.6';
 
-describe('fal_generate_music — warns against the real committed key map', () => {
+describe('fal_generate_music — warns from the live input schema', () => {
   let client: Client;
   let server: McpServer;
   let cleanup: () => Promise<void>;
@@ -68,7 +103,6 @@ describe('fal_generate_music — warns against the real committed key map', () =
 
   beforeEach(() => {
     vi.clearAllMocks();
-    __resetFalInputKeysCacheForTests();
     mockSubscribe.mockResolvedValue({ data: { audio: { url: 'https://x/a.mp3' } } });
     vi.stubGlobal(
       'fetch',

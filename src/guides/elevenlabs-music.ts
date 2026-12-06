@@ -28,7 +28,7 @@ Full music track generation from a text description — genre, mood, instrumenta
 - **respect_sections_durations** (optional, boolean) — strict enforcement of composition_plan section durations. Only applies when \`composition_plan\` is used.
 - **output_format** (optional) — codec_samplerate_bitrate string. Default "mp3_44100_128".
 
-Source: \`src/catalog/fal-specs/eleven-music/llms.md\`.
+Source: fal's published spec for \`eleven-music\`.
 
 ## Prompt structure
 Stack these descriptors:
@@ -84,7 +84,7 @@ Lead with genre, then mood, then instrumentation. Tempo and soundscape go last.
 | fal      | \`fal_generate_music\` | \`elevenlabs/music/v2.5\` (slug \`elevenlabs-music-v2.5\`) | $0.60 per output audio minute (rounded up to the nearest whole minute) | v2.5, added 2026-09-24. Same knobs as above: \`composition_plan\`, \`music_length_ms\`, \`force_instrumental\`, \`seed\`, \`output_format\` (all via extra_params). |
 
 ## Last verified
-2026-08-15 against artificer-mcp — schema from \`src/catalog/fal-specs/eleven-music/llms.md\`; vocals/lyrics behavior re-verified against the ElevenLabs Music API reference (composition-plan \`lines\` field). Output format list matches committed spec.
+2026-08-15 against artificer-mcp — schema from fal's published spec for \`eleven-music\`; vocals/lyrics behavior re-verified against the ElevenLabs Music API reference (composition-plan \`lines\` field). Output format list matched fal's spec at the time.
 
 ## Official references
 - Model page: https://fal.ai/models/fal-ai/elevenlabs/music

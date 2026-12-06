@@ -27,7 +27,7 @@ Cloning a custom voice from a short audio sample and returning a \`custom_voice_
 - **accuracy** (optional) — float 0-1, text validation threshold. Via \`extra_params\`.
 - **model** (optional) — which preview TTS model to use: speech-02-hd (default), speech-02-turbo, speech-01-hd, speech-01-turbo. Via \`extra_params.model\` (inner key name) — NOTE: this is the inner fal field, distinct from the outer fal_generate_speech \`model\` arg.
 
-Source: \`src/catalog/fal-specs/minimax-voice-clone/llms.md\`.
+Source: fal's published spec for \`minimax-voice-clone\`.
 
 ## Prompt structure
 There is no creative prompt here — the \`text\` is just a preview script. Keep it short and neutral (15-30 words) so you can judge tone quickly without paying for a long preview.
@@ -89,7 +89,7 @@ Capture \`custom_voice_id\` from the response and use it in subsequent \`fal_gen
 | fal      | \`fal_generate_speech\` | \`fal-ai/minimax/voice-clone\`| $1.50 per clone request; $0.30 per 1000 preview-text characters if preview used | 10s minimum sample. 7-day voice retention unless re-used. |
 
 ## Last verified
-2026-04-24 against artificer-mcp v0.9.0 — schema from \`src/catalog/fal-specs/minimax-voice-clone/llms.md\`.
+2026-04-24 against artificer-mcp v0.9.0 — schema from fal's published spec for \`minimax-voice-clone\`.
 
 ## Official references
 - Model page: https://fal.ai/models/fal-ai/minimax/voice-clone

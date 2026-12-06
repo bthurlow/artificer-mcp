@@ -106,7 +106,7 @@ Because variance dominates, **length is a selection problem.** Batch 6–8 gener
 
 ## Seed — undocumented on fal, and only a partial lock
 
-\`seed\` is **not in fal's published schema** for \`fal-ai/minimax-music/v2.6\` (see \`src/catalog/fal-specs/minimax-music-2.6/openapi.json\`). MiniMax's own API documents an integer seed in the range **0–1,000,000**, and passing it through \`extra_params\` does affect generation.
+\`seed\` is **not in fal's published schema** for \`fal-ai/minimax-music/v2.6\` (check with \`fal_model_info\`). MiniMax's own API documents an integer seed in the range **0–1,000,000**, and passing it through \`extra_params\` does affect generation.
 
 **The lock is partial.** Same seed + a meaningfully changed lyric block effectively re-seeds the generation — one A/B at a fixed seed produced entirely different melody, character, and duration once the lyric structure changed. Hold the lyric block constant if you want a clean A/B on a prompt change.
 
@@ -154,7 +154,7 @@ High model variance applies to all of the above — treat them as defaults, not 
 - **audio_setting** (optional) — \`{sample_rate, bitrate, format}\`. Via \`extra_params\`. **See the output-format warning below.**
 - **seed** (optional, integer) — not in fal's schema; see the Seed section. Via \`extra_params\`.
 
-Source: \`src/catalog/fal-specs/minimax-music-2.6/llms.md\` + \`openapi.json\`.
+Source: fal's published spec for \`minimax-music-2.6\`.
 
 ## ⚠️ WAV output is \`audio_setting.format\`, not \`audio_format\`
 
@@ -266,7 +266,7 @@ Earlier versions (2.5, V2, V1) are also on fal under the minimax-music family wi
 MiniMax's direct API additionally exposes a \`music-cover\` model (re-sings an existing **vocal** recording in a prompted style) that fal does not host on this route. It requires a vocal source — instrumental references are rejected.
 
 ## Last verified
-2026-08-15 against artificer-mcp — schema from \`src/catalog/fal-specs/minimax-music-2.6/\`. Behavioral findings (paren-singing, vocal routing, duration distribution, key/BPM prefix, tag specifiers) derived from a production run of 30+ scored bake-off takes across two albums, 2026-05-24 through 2026-06-11. Several contradict MiniMax's published documentation — see the callouts above.
+2026-08-15 against artificer-mcp — schema from fal's published spec for \`minimax-music-2.6\`. Behavioral findings (paren-singing, vocal routing, duration distribution, key/BPM prefix, tag specifiers) derived from a production run of 30+ scored bake-off takes across two albums, 2026-05-24 through 2026-06-11. Several contradict MiniMax's published documentation — see the callouts above.
 
 ## Official references
 - Model page: https://fal.ai/models/fal-ai/minimax-music/v2.6
