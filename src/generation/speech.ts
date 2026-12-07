@@ -203,8 +203,8 @@ async function writeSpeech(
 
 /**
  * Gemini 3.8 TTS (gemini-3.8-flash-tts, -flash-lite-tts) is served through
- * the Interactions API, not generateContent. The preview models it replaces
- * (gemini-2.5-flash-preview-tts shuts down 2026-11-17) stay on generateContent.
+ * the Interactions API, not generateContent. Other models stay on
+ * generateContent; the preview TTS models that used it shut down 2026-12-18.
  */
 export function usesInteractions(model: string): boolean {
   return /^(models\/)?gemini-3\.8-/.test(model);

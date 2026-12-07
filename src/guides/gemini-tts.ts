@@ -11,10 +11,7 @@ Generate natural-sounding speech from text via \`gemini_generate_speech\`. Based
 |---|---|
 | \`gemini-3.8-flash-tts\` | **Default.** 130+ languages, voice design and replication. Served through the Interactions API (the tool handles it). |
 | \`gemini-3.8-flash-lite-tts\` | Cheaper 3.8 tier, 100+ languages (some, e.g. Thai, Swedish, Finnish, are Flash-only). |
-| \`gemini-3.1-flash-tts-preview\` | Preview, generateContent. |
-| \`gemini-2.5-pro-preview-tts\` | Preview, generateContent. Long-form narration. |
-
-\`gemini-2.5-flash-preview-tts\`, the old default, **shuts down 2026-11-17**; Google's replacement is \`gemini-3.8-flash-tts\`. Override the default via the \`ARTIFICER_TTS_MODEL\` env var.
+Don't use the preview TTS models (\`gemini-3.1-flash-tts-preview\`, \`gemini-2.5-flash-preview-tts\`, \`gemini-2.5-pro-preview-tts\`): Google **shuts them all down on 2026-12-18**, after which calls fail. Google's replacements are the two 3.8 models above. Override the default via the \`ARTIFICER_TTS_MODEL\` env var.
 
 ## Voices (30 prebuilt)
 
@@ -107,7 +104,7 @@ Baker: I just use twice the ingredients...
 
 | Provider | Tool                        | Model ID                              | Cost                   | Notes |
 |----------|-----------------------------|---------------------------------------|------------------------|-------|
-| google   | \`gemini_generate_speech\`  | \`gemini-3.8-flash-tts\` (default) / 3.8 Flash-Lite / previews | See Google Cloud pricing | Exposes \`voice\`, \`language_code\`, \`style\`. 30 prebuilt voices. Emits WAV natively (24 kHz mono 16-bit); other formats transcoded via ffmpeg. |
+| google   | \`gemini_generate_speech\`  | \`gemini-3.8-flash-tts\` (default) / 3.8 Flash-Lite | See Google Cloud pricing | Exposes \`voice\`, \`language_code\`, \`style\`. 30 prebuilt voices. Emits WAV natively (24 kHz mono 16-bit); other formats transcoded via ffmpeg. |
 | fal      | \`fal_generate_speech\`     | \`fal-ai/gemini-3.1-flash-tts\` (slug \`gemini-3.1-flash-tts\`) | $0.05 per 1000 characters | Gemini 3.1 Flash TTS hosted on fal; uses FAL_KEY instead of GOOGLE_API_KEY. The fal spec takes the text as \`prompt\` (pass it via extra_params), plus \`voice\`, \`language_code\`, \`style_instructions\`, \`speakers\` (multi-speaker), \`temperature\`, \`output_format\`. Added 2026-09-24. |
 
 Fal hosts alternative TTS providers (ElevenLabs, OpenAI-compatible voices) — those are their own logical models with their own guides when Phase 5 lands.
