@@ -22,11 +22,17 @@ import {
  * Vertex-only. So convert locally when the bytes and the extension
  * disagree. Bytes that already match are written untouched.
  */
+/**
+ * Time allowed for converting one generated image. An 8K JPEG (10880×6120)
+ * took 35 s to become an 85 MB PNG (TODO #39), past magick's 30 s default.
+ */
+const CONVERT_TIMEOUT = 300_000;
+
 export async function matchRequestedFormat(
   bytes: Buffer,
   outputPath: string,
   apiMime: string | undefined,
-): Promise<{ bytes: Buffer; mime: string; note?: string }> {
+): Promise<{ bytes: Buffer; mime: string; note?: string; path?: string }> {
   const actual = sniffImageFormat(bytes);
   const ext = extname(outputPath).slice(1).toLowerCase();
   const wanted = formatFromExtension(ext);
@@ -41,11 +47,21 @@ export async function matchRequestedFormat(
   const dst = tempPath(`.${wanted.ext}`);
   try {
     await writeFile(src, bytes);
-    await magick([src, `${wanted.magick}:${dst}`]);
+    await magick([src, `${wanted.magick}:${dst}`], { timeout: CONVERT_TIMEOUT });
     return {
       bytes: await readFile(dst),
       mime: wanted.mime,
       note: `converted from ${actual.magick} to ${wanted.magick}`,
+    };
+  } catch (error) {
+    // The image is already paid for: never lose it to a failed conversion.
+    // Keep the model's bytes, under their real extension, next to the output.
+    const reason = (error instanceof Error ? error.message : String(error)).split('\n')[0];
+    return {
+      bytes,
+      mime: actual.mime,
+      path: `${outputPath.slice(0, outputPath.length - extname(outputPath).length)}.${actual.ext}`,
+      note: `WARNING: converting ${actual.magick} to ${wanted.magick} failed (${reason}); saved the original ${actual.magick} instead`,
     };
   } finally {
     await Promise.all([rm(src, { force: true }), rm(dst, { force: true })]);
@@ -209,9 +225,11 @@ export function registerNanobananaTools(server: McpServer): void {
           const text = (part as { text?: string }).text;
           if (inline?.data) {
             imageIndex++;
-            const path = imageIndex === 1 ? output : `${base}_${imageIndex}${ext}`;
+            const requested = imageIndex === 1 ? output : `${base}_${imageIndex}${ext}`;
             const raw = Buffer.from(inline.data, 'base64');
-            const out = await matchRequestedFormat(raw, path, inline.mimeType);
+            const out = await matchRequestedFormat(raw, requested, inline.mimeType);
+            // A failed conversion saves the original bytes under their own extension.
+            const path = out.path ?? requested;
             await getProvider(path).write(path, out.bytes, out.mime);
             written++;
             const dims = imageDimensions(raw);

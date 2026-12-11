@@ -1058,7 +1058,17 @@ Filed by btmusic as a second "#36" (that number was already the EDL transitions 
 - **Catalog:** Google routes for `gemini-nano-banana-3` and `gemini-nano-banana-2.1` (new slugs), and Google routes on `nano-banana-pro-t2i` (`gemini-3-pro-image`) and `nano-banana-2-lite-t2i` (`gemini-3.1-flash-lite-image`), closing the #10 loose end. Prices from Google's pricing page and the NB3 model page, read 2026-12-11.
 - **Guide:** NB3 as default, siblings and prices, the NB3 options, the flagship-positioning conflict, `gemini-2.5-flash-image` shutting down 2027-03-15.
 
-**Left as loose ends:** SVG_LAYERING, mask editing, custom sizes; live checks of the new options (see TODOS).
+**Left as loose ends:** SVG_LAYERING, mask editing, custom sizes (see TODOS).
+
+**Live checks (btmusic t09, 2026-12-11, all `gemini-nano-banana-3`):** all four options work. The 8K `.png` failure they found became #39.
+
+- `thinking_level`: `minimal` and `high` both accepted (the schema enum is lowercase; `MINIMAL` fails validation
+  client-side). No API error, so `thinkingConfig.thinkingLevel` passes on generateContent. Effect not measured.
+- `background: "transparent"` → `.png`: real alpha (`srgba`, not opaque), clean edge on a feather at 1K.
+- `task: "upscale"` (no prompt, one reference) + `8K`: works (see the timeout above for `.png`). Faithful: same
+  face and band, finer texture, no repaint.
+- Note: the MCP client's cached tool schema still showed the pre-#38 options after `/mcp` reconnect; the calls
+  went through anyway (client-side caching, not an Artificer bug; the source descriptions are current).
 
 ### Original filing (kept for history)
 
@@ -1083,3 +1093,19 @@ only). Per aistudio.google.com/docs (pricing, models/gemini-nano-banana-3, depre
   ratios incl. 16:9, 21:9, 1:8, 8:1.
 - **Positioning conflict to note in the guide:** Vertex/blog call NB3 the flagship; the AI Studio image page still
   calls Pro "the premium choice for complex visual tasks" and NB3 "high-efficiency".
+
+## 39. Nano Banana 8K: format conversion times out and the paid image is lost — DONE 2026-12-11
+
+**Fixed:** `matchRequestedFormat` now gives the conversion 300 s (magick's default is 30 s; the 8K JPEG → PNG took 34.7 s). If the conversion fails anyway, the tool keeps the model's bytes: it saves them next to the requested output under their real extension (`up.png` → `up.jpg`) and reports a `WARNING` in the result instead of an error.
+
+### Original filing (kept for history)
+
+- **Symptom (btmusic t09, 2026-12-11):** `task: "upscale"`, `image_size: "8K"`, one 2720×1530 reference, output
+  `.png` → `ImageMagick failed: Command failed: magick <tmp>.jpg PNG:<tmp>.png`. The API call succeeded (billed,
+  ~$0.34) but the temp JPEG was deleted, so the result is gone. The same call to `.jpg` (no conversion) saved
+  10880×6120, 33.8 MB, q100.
+- **Cause:** the conversion uses `magick()` with the default `EXEC_TIMEOUT` of 30 s (`src/utils/exec.ts`). Converting
+  that 8K JPEG to PNG locally took 34.7 s (85 MB PNG). Not a resource limit (`magick -list resource` is ample).
+- **Fix shape:** (1) use `magickBatch` / a longer timeout for the generation-output conversion (4K/8K); (2) on any
+  conversion failure, keep the raw bytes: write them next to the requested output with their real extension and
+  return a warning rather than an error. A paid result should never be discarded.

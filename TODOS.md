@@ -201,7 +201,7 @@ From btmusic's 2026-11-06 video-model cost review. Checked against fal's own pag
 
 These are small follow-ups left by items in [the history](docs/history/completed-todos.md). None of them is worth its own number until a trigger fires.
 
-- **#38:** not exposed yet: Nano Banana 3 `task: "SVG_LAYERING"` (layered `image/svg+xml` plus a PNG preview; the tool writes raster only), mask editing (PNG mask tagged `MASK` beside a `BASE_IMAGE`; the generateContent shape is unconfirmed), custom WIDTHxHEIGHT (Vertex docs only). Not yet run live: `thinking_level` (sent as `thinkingConfig.thinkingLevel`; Google documents only the Interactions form), `background: "transparent"`, `task: "upscale"`, 8K.
+- **#38:** not exposed yet: Nano Banana 3 `task: "SVG_LAYERING"` (layered `image/svg+xml` plus a PNG preview; the tool writes raster only), mask editing (PNG mask tagged `MASK` beside a `BASE_IMAGE`; the generateContent shape is unconfirmed), custom WIDTHxHEIGHT (Vertex docs only). The other NB3 options passed live 2026-12-11 (see the history).
 - **#15:** the MiniMax paren-singing divergence was never reported upstream.
 - **#18b:** the `safety` capability is empty. Re-seed `safety.text` if a fal-hosted classifier reappears. Until then, `fal_classify_text` needs an explicit model.
 - **#19:** on `@google/genai` 2.17, only the Interactions path (Omni) and nano-banana (#25, 2026-09-24) have run live. Veo `generateVideos`, TTS and Lyria have not.

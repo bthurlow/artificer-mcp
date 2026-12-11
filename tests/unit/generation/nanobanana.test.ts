@@ -276,6 +276,30 @@ describe('gemini_nanobanana_generate_image', () => {
     expect(text).toContain('saved to /tmp/bust.png (896×1200, converted from JPEG to PNG)');
   });
 
+  it('gives the conversion a long timeout (8K PNG took 35 s, TODO #39)', async () => {
+    respondWith(JPEG_896x1200, 'image/jpeg');
+    await client.callTool({
+      name: 'gemini_nanobanana_generate_image',
+      arguments: { prompt: 'a bust', output: '/tmp/bust.png' },
+    });
+    expect(mockMagick.mock.calls[0][1]).toEqual({ timeout: 300_000 });
+  });
+
+  it('keeps the paid image when the conversion fails: original bytes, real extension, a warning', async () => {
+    respondWith(JPEG_896x1200, 'image/jpeg');
+    mockMagick.mockRejectedValueOnce(new Error('ImageMagick failed: Command failed: magick a.jpg PNG:b.png'));
+    const result = await client.callTool({
+      name: 'gemini_nanobanana_generate_image',
+      arguments: { task: 'upscale', image_size: '8K', reference_images: ['/tmp/a.jpg'], output: '/tmp/up.png' },
+    });
+
+    expect(result.isError).toBeFalsy();
+    const text = (result.content as Array<{ text: string }>)[0].text;
+    expect(text).toContain('saved to /tmp/up.jpg');
+    expect(text).toContain('WARNING: converting JPEG to PNG failed (ImageMagick failed');
+    expect(text).toContain('saved the original JPEG instead');
+  });
+
   it('leaves bytes alone when they already match the extension', async () => {
     respondWith(JPEG_896x1200, 'image/jpeg');
     const result = await client.callTool({
