@@ -1045,3 +1045,41 @@ the moving clip keeps playing), audio fade-out (−20 → −58 dB).
 **Fix shape:** confirm the fal endpoint IDs, inputs (especially the middle-frame field name) and prices from fal's model pages and OpenAPI specs before seeding. Don't take IDs from the third-party pages. Add routes, and extend `kling_video_prompt_guide` with a Kling 4.0 section (multi-keyframe usage, 30s cap, price vs O3).
 
 **Trigger:** low. btmusic's 2026-11-06 review kept Kling O3 as the chaining tier, since 4.0 is about 2× O3 Pro per second. It becomes worth wiring when a music video needs a long single take where middle-frame control could replace a multi-clip chain.
+
+## 38. Nano Banana 3 (`gemini-nano-banana-3`) support — DONE 2026-12-11
+
+Filed by btmusic as a second "#36" (that number was already the EDL transitions item above); renumbered to #38.
+
+**Done:**
+
+- **Default model** is now `gemini-nano-banana-3` (UPGRADING 0.17.0). `ARTIFICER_NANOBANANA_MODEL=gemini-3.1-flash-image` keeps Nano Banana 2.
+- **`@google/genai` 3.7.0 → 3.9.0.** 3.7's `imageConfigToMldev` copied only `aspectRatio` and `imageSize`, so `background` and `task` would have been dropped without an error. 3.8.0 (2026-12-08) added them.
+- **Tool options:** `image_size` gains `"8K"` and `"512"`; `thinking_level` (→ `thinkingConfig.thinkingLevel`), `background` (→ `imageConfig.background`), `task: "upscale"` (→ `imageConfig.task`; no prompt, no aspect ratio, 1–14 reference images, one output per input). `prompt` is optional in the schema and enforced in the handler. Combinations the API answers with a 400 are refused before the call (upscale with a prompt or aspect ratio or no images; transparent to `.jpg`). Interim `thought` parts are skipped. Up to 14 reference images.
+- **Catalog:** Google routes for `gemini-nano-banana-3` and `gemini-nano-banana-2.1` (new slugs), and Google routes on `nano-banana-pro-t2i` (`gemini-3-pro-image`) and `nano-banana-2-lite-t2i` (`gemini-3.1-flash-lite-image`), closing the #10 loose end. Prices from Google's pricing page and the NB3 model page, read 2026-12-11.
+- **Guide:** NB3 as default, siblings and prices, the NB3 options, the flagship-positioning conflict, `gemini-2.5-flash-image` shutting down 2027-03-15.
+
+**Left as loose ends:** SVG_LAYERING, mask editing, custom sizes; live checks of the new options (see TODOS).
+
+### Original filing (kept for history)
+
+Released 2026-12-08, stable/GA, no preview ID. Same ID on the Gemini API (API key) and Vertex (`locations/global`
+only). Per aistudio.google.com/docs (pricing, models/gemini-nano-banana-3, deprecations), read 2026-12-11:
+
+- **Pricing (paid tier only, no free tier):** $0.0336 (1K) / $0.0504 (2K) / $0.113 (4K) / $0.3402 (8K) per image;
+  input $1.50/1M. Batch is half. 2K is about half NB2's $0.101 and well under Pro.
+- **Deprecations page:** recommended replacement for `gemini-3.1-flash-image` and for retired Imagen 4. No shutdown
+  date for `gemini-3.1-flash-image` or `gemini-3-pro-image` yet. Also new and not seeded:
+  `gemini-nano-banana-2.1` (2026-10-06, same price as NB3, no 8K).
+- **Probably works today unchanged:** the model page says generateContent with `imageConfig` is supported, and
+  `gemini_nanobanana_generate_image` sends only `responseModalities` + `imageConfig.{aspectRatio,imageSize}`
+  (none of the params NB3 rejects: temperature/topP/topK/seed → 400). Pass `model: "gemini-nano-banana-3"`.
+  **Verified live 2026-12-11** (btmusic t08: 2 images, 3 refs each, `image_size` 2K, 16:9 → 2720×1530 JPEG,
+  converted to PNG). Note all Gemini API samples use the Interactions API.
+- **To do:** seed catalog routes + pricing (NB3, NB2.1; also the old #10 loose end); update the guide and maybe the
+  default model; schema for `8K` image_size; new knobs: `thinkingLevel` (MINIMAL/MEDIUM default/HIGH),
+  `imageConfig.background` (transparent RGBA), `imageConfig.task` UPSCALE (no prompt, no aspect ratio, 400
+  otherwise, so the tool's required `prompt` blocks it) and SVG_LAYERING, binary mask editing (PNG, ≤2K, white =
+  editable), custom WIDTHxHEIGHT (Vertex docs; unconfirmed on Gemini API). Up to 14 reference images. 14 aspect
+  ratios incl. 16:9, 21:9, 1:8, 8:1.
+- **Positioning conflict to note in the guide:** Vertex/blog call NB3 the flagship; the AI Studio image page still
+  calls Pro "the premium choice for complex visual tasks" and NB3 "high-efficiency".

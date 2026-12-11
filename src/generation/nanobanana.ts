@@ -78,7 +78,39 @@ function mimeFromPath(path: string): string {
 }
 
 /**
- * Register the nano-banana (gemini-2.5-flash-image) generation tool with the MCP server.
+ * Catch argument combinations the API answers with a 400, before the call
+ * (and before any reference image is fetched). Returns the problem, or
+ * undefined when the request is fine to send.
+ */
+export function nanobananaRequestProblem(p: {
+  prompt?: string;
+  output: string;
+  reference_images?: string[];
+  aspect_ratio?: string;
+  background?: string;
+  task?: string;
+}): string | undefined {
+  if (p.task === 'upscale') {
+    if (!p.reference_images?.length) {
+      return 'task "upscale" needs 1–14 reference_images (the images to upscale).';
+    }
+    if (p.prompt?.trim()) {
+      return 'task "upscale" takes no prompt: the API rejects one. Drop prompt.';
+    }
+    if (p.aspect_ratio) {
+      return 'task "upscale" keeps each input\'s aspect ratio: the API rejects aspect_ratio. Drop it.';
+    }
+  } else if (!p.prompt?.trim()) {
+    return 'prompt is required (only task "upscale" runs without one).';
+  }
+  if (p.background === 'transparent' && /\.jpe?g$/i.test(p.output)) {
+    return 'background "transparent" needs an output format with alpha: use .png (or .webp), not .jpg.';
+  }
+  return undefined;
+}
+
+/**
+ * Register the nano-banana (Gemini image models) generation tool with the MCP server.
  *
  * Unlike Imagen (`generateImages` endpoint), nano-banana uses `generateContent`
  * with IMAGE response modality and accepts both text prompts and reference
@@ -89,9 +121,29 @@ export function registerNanobananaTools(server: McpServer): void {
   registerTool<NanobananaGenerateImageParams>(
     server,
     'gemini_nanobanana_generate_image',
-    'Generate or edit an image via Gemini nano-banana (default gemini-3.1-flash-image). Pass reference_images for edit/composite/style-transfer, and image_size ("2K"/"4K") for more than the ~1K default. The file format follows the output extension (png/jpg/webp/gif), converting when the model returns a different encoding. Uses GOOGLE_API_KEY.',
+    'Generate, edit or upscale an image via Gemini nano-banana (default gemini-nano-banana-3). Pass reference_images for edit/composite/style-transfer, image_size ("2K"/"4K"/"8K") for more than the ~1K default, background "transparent" for an alpha PNG, or task "upscale" (no prompt) to upscale the reference images. The file format follows the output extension (png/jpg/webp/gif), converting when the model returns a different encoding. Uses GOOGLE_API_KEY.',
     nanobananaGenerateImageSchema.shape,
-    async ({ model, prompt, output, reference_images, aspect_ratio, image_size, include_text }) => {
+    async ({
+      model,
+      prompt,
+      output,
+      reference_images,
+      aspect_ratio,
+      image_size,
+      thinking_level,
+      background,
+      task,
+      include_text,
+    }) => {
+      const problem = nanobananaRequestProblem({
+        prompt,
+        output,
+        reference_images,
+        aspect_ratio,
+        background,
+        task,
+      });
+      if (problem) throw new Error(problem);
       const client = getGenAIClient();
 
       // Resolve reference images through the storage abstraction so remote URIs work.
@@ -102,10 +154,9 @@ export function registerNanobananaTools(server: McpServer): void {
         }
       }
       try {
-        // Build the multimodal parts array: prompt text + any reference images.
-        const parts: Array<{ text?: string; inlineData?: { mimeType: string; data: string } }> = [
-          { text: prompt },
-        ];
+        // Build the multimodal parts array: prompt text (none for upscale) + any reference images.
+        const parts: Array<{ text?: string; inlineData?: { mimeType: string; data: string } }> =
+          prompt?.trim() ? [{ text: prompt }] : [];
         if (reference_images) {
           for (let i = 0; i < reference_images.length; i++) {
             const bytes = await readFile(resolvedRefs[i].localPath);
@@ -128,7 +179,11 @@ export function registerNanobananaTools(server: McpServer): void {
         if (aspect_ratio) imageConfig.aspectRatio = aspect_ratio;
         // Only sent when asked for, so existing calls keep the API's 1K default.
         if (image_size) imageConfig.imageSize = image_size;
+        // The SDK's Background / ImageTask enums are the upper-case names.
+        if (background) imageConfig.background = background.toUpperCase();
+        if (task) imageConfig.task = task.toUpperCase();
         if (Object.keys(imageConfig).length > 0) config.imageConfig = imageConfig;
+        if (thinking_level) config.thinkingConfig = { thinkingLevel: thinking_level.toUpperCase() };
 
         // The @google/genai SDK typings for generateContent are strict on unions;
         // cast through unknown for the multimodal parts + imageConfig fields.
@@ -148,6 +203,8 @@ export function registerNanobananaTools(server: McpServer): void {
         const base = output.slice(0, -ext.length);
 
         for (const part of responseParts) {
+          // Interim "thought" images and text from the thinking image models are not the result.
+          if ((part as { thought?: boolean }).thought) continue;
           const inline = (part as { inlineData?: { data?: string; mimeType?: string } }).inlineData;
           const text = (part as { text?: string }).text;
           if (inline?.data) {

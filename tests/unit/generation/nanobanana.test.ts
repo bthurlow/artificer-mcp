@@ -69,7 +69,12 @@ describe('gemini_nanobanana_generate_image', () => {
         {
           content: {
             parts: [
-              { inlineData: { mimeType: 'image/png', data: Buffer.from('png-bytes').toString('base64') } },
+              {
+                inlineData: {
+                  mimeType: 'image/png',
+                  data: Buffer.from('png-bytes').toString('base64'),
+                },
+              },
             ],
           },
         },
@@ -86,7 +91,7 @@ describe('gemini_nanobanana_generate_image', () => {
 
     expect(mockGenerateContent).toHaveBeenCalledOnce();
     const call = mockGenerateContent.mock.calls[0][0];
-    expect(call.model).toBe('gemini-3.1-flash-image');
+    expect(call.model).toBe('gemini-nano-banana-3');
     expect(call.contents[0].parts[0]).toEqual({ text: 'a loaf of bread' });
     expect(call.config.responseModalities).toEqual(['IMAGE']);
 
@@ -100,7 +105,12 @@ describe('gemini_nanobanana_generate_image', () => {
         {
           content: {
             parts: [
-              { inlineData: { mimeType: 'image/png', data: Buffer.from('edited').toString('base64') } },
+              {
+                inlineData: {
+                  mimeType: 'image/png',
+                  data: Buffer.from('edited').toString('base64'),
+                },
+              },
             ],
           },
         },
@@ -130,7 +140,9 @@ describe('gemini_nanobanana_generate_image', () => {
           content: {
             parts: [
               { text: 'Here is your sourdough loaf.' },
-              { inlineData: { mimeType: 'image/png', data: Buffer.from('png').toString('base64') } },
+              {
+                inlineData: { mimeType: 'image/png', data: Buffer.from('png').toString('base64') },
+              },
             ],
           },
         },
@@ -160,7 +172,9 @@ describe('gemini_nanobanana_generate_image', () => {
         {
           content: {
             parts: [
-              { inlineData: { mimeType: 'image/png', data: Buffer.from('png').toString('base64') } },
+              {
+                inlineData: { mimeType: 'image/png', data: Buffer.from('png').toString('base64') },
+              },
             ],
           },
         },
@@ -235,12 +249,15 @@ describe('gemini_nanobanana_generate_image', () => {
 
   /** Real magic bytes: JPEG SOI + SOF0 (896×1200), as the model actually returns. */
   const JPEG_896x1200 = Buffer.from([
-    0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x04, 0xb0, 0x03, 0x80, 0x03, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x04, 0xb0, 0x03, 0x80, 0x03, 0, 0, 0, 0, 0, 0, 0, 0,
+    0,
   ]);
 
   function respondWith(bytes: Buffer, mimeType: string): void {
     mockGenerateContent.mockResolvedValue({
-      candidates: [{ content: { parts: [{ inlineData: { mimeType, data: bytes.toString('base64') } }] } }],
+      candidates: [
+        { content: { parts: [{ inlineData: { mimeType, data: bytes.toString('base64') } }] } },
+      ],
     });
   }
 
@@ -289,7 +306,12 @@ describe('gemini_nanobanana_generate_image', () => {
     respondWith(Buffer.from('png'), 'image/png');
     await client.callTool({
       name: 'gemini_nanobanana_generate_image',
-      arguments: { prompt: 'a bust', output: '/tmp/bust.png', image_size: '2K', aspect_ratio: '3:4' },
+      arguments: {
+        prompt: 'a bust',
+        output: '/tmp/bust.png',
+        image_size: '2K',
+        aspect_ratio: '3:4',
+      },
     });
 
     expect(mockGenerateContent.mock.calls[0][0].config.imageConfig).toEqual({
@@ -311,7 +333,7 @@ describe('gemini_nanobanana_generate_image', () => {
   it('rejects an unknown image_size', async () => {
     const result = await client.callTool({
       name: 'gemini_nanobanana_generate_image',
-      arguments: { prompt: 'a bust', output: '/tmp/bust.png', image_size: '8K' },
+      arguments: { prompt: 'a bust', output: '/tmp/bust.png', image_size: '16K' },
     });
     expect(result.isError).toBe(true);
     expect(mockGenerateContent).not.toHaveBeenCalled();
@@ -323,11 +345,135 @@ describe('gemini_nanobanana_generate_image', () => {
     vi.mocked(readFile).mockResolvedValueOnce(JPEG_896x1200 as never);
     await client.callTool({
       name: 'gemini_nanobanana_generate_image',
-      arguments: { prompt: 'same singer', output: '/tmp/next.png', reference_images: ['/tmp/bust.png'] },
+      arguments: {
+        prompt: 'same singer',
+        output: '/tmp/next.png',
+        reference_images: ['/tmp/bust.png'],
+      },
     });
 
     expect(mockGenerateContent.mock.calls[0][0].contents[0].parts[1].inlineData.mimeType).toBe(
       'image/jpeg',
     );
+  });
+
+  // ── TODO #38: Nano Banana 3 knobs ──────────────────────────────────────
+
+  it('sends 8K, background and thinking_level in the SDK enum spelling', async () => {
+    respondWith(Buffer.from('png'), 'image/png');
+    await client.callTool({
+      name: 'gemini_nanobanana_generate_image',
+      arguments: {
+        prompt: 'a sticker',
+        output: '/tmp/sticker.png',
+        image_size: '8K',
+        background: 'transparent',
+        thinking_level: 'high',
+      },
+    });
+
+    const { config } = mockGenerateContent.mock.calls[0][0];
+    expect(config.imageConfig).toEqual({ imageSize: '8K', background: 'TRANSPARENT' });
+    expect(config.thinkingConfig).toEqual({ thinkingLevel: 'HIGH' });
+  });
+
+  it('upscale: sends only the images, task UPSCALE, and numbers one output per input', async () => {
+    mockGenerateContent.mockResolvedValue({
+      candidates: [
+        {
+          content: {
+            parts: [
+              { inlineData: { mimeType: 'image/png', data: Buffer.from('1').toString('base64') } },
+              { inlineData: { mimeType: 'image/png', data: Buffer.from('2').toString('base64') } },
+            ],
+          },
+        },
+      ],
+    });
+    const result = await client.callTool({
+      name: 'gemini_nanobanana_generate_image',
+      arguments: {
+        output: '/tmp/up.png',
+        task: 'upscale',
+        image_size: '4K',
+        reference_images: ['/tmp/a.png', '/tmp/b.png'],
+      },
+    });
+
+    const call = mockGenerateContent.mock.calls[0][0];
+    expect(call.contents[0].parts).toHaveLength(2);
+    expect(call.contents[0].parts.every((p: { inlineData?: unknown }) => p.inlineData)).toBe(true);
+    expect(call.config.imageConfig).toEqual({ imageSize: '4K', task: 'UPSCALE' });
+    const text = (result.content as Array<{ text: string }>)[0].text;
+    expect(text).toContain('saved to /tmp/up.png');
+    expect(text).toContain('saved to /tmp/up_2.png');
+  });
+
+  it.each([
+    [{ output: '/tmp/x.png', task: 'upscale' }, 'needs 1–14 reference_images'],
+    [
+      {
+        output: '/tmp/x.png',
+        task: 'upscale',
+        prompt: 'sharper',
+        reference_images: ['/tmp/a.png'],
+      },
+      'takes no prompt',
+    ],
+    [
+      {
+        output: '/tmp/x.png',
+        task: 'upscale',
+        aspect_ratio: '1:1',
+        reference_images: ['/tmp/a.png'],
+      },
+      'rejects aspect_ratio',
+    ],
+    [{ output: '/tmp/x.png' }, 'prompt is required'],
+    [{ prompt: 'a sticker', output: '/tmp/x.jpg', background: 'transparent' }, 'use .png'],
+  ])('rejects %j before calling the API', async (args, message) => {
+    const result = await client.callTool({
+      name: 'gemini_nanobanana_generate_image',
+      arguments: args,
+    });
+    expect(result.isError).toBe(true);
+    expect((result.content as Array<{ text: string }>)[0].text).toContain(message);
+    expect(mockGenerateContent).not.toHaveBeenCalled();
+  });
+
+  it('skips interim thought parts and saves only the final image', async () => {
+    mockGenerateContent.mockResolvedValue({
+      candidates: [
+        {
+          content: {
+            parts: [
+              { thought: true, text: 'Planning the layout' },
+              {
+                thought: true,
+                inlineData: {
+                  mimeType: 'image/png',
+                  data: Buffer.from('draft').toString('base64'),
+                },
+              },
+              {
+                inlineData: {
+                  mimeType: 'image/png',
+                  data: Buffer.from('final').toString('base64'),
+                },
+              },
+            ],
+          },
+        },
+      ],
+    });
+    const result = await client.callTool({
+      name: 'gemini_nanobanana_generate_image',
+      arguments: { prompt: 'a poster', output: '/tmp/poster.png' },
+    });
+
+    const text = (result.content as Array<{ text: string }>)[0].text;
+    expect(text).toContain('Image 1: saved to /tmp/poster.png');
+    expect(text).not.toContain('poster_2');
+    expect(text).not.toContain('Planning');
   });
 });
