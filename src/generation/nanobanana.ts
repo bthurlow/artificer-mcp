@@ -105,7 +105,14 @@ export function nanobananaRequestProblem(p: {
   aspect_ratio?: string;
   background?: string;
   task?: string;
+  mask?: string;
 }): string | undefined {
+  if (p.mask) {
+    if (p.task === 'upscale') return 'mask and task "upscale" do not combine: pick one.';
+    if (!p.reference_images?.length) {
+      return 'mask needs the image to edit as reference_images[0] (the base image the mask covers).';
+    }
+  }
   if (p.task === 'upscale') {
     if (!p.reference_images?.length) {
       return 'task "upscale" needs 1–14 reference_images (the images to upscale).';
@@ -126,6 +133,24 @@ export function nanobananaRequestProblem(p: {
 }
 
 /**
+ * Check a mask against its base image before a masked edit: the API wants a
+ * PNG mask of exactly the base image's size (TODO #40). Returns the problem,
+ * or undefined. A size it cannot read is left for the API to judge.
+ */
+export function maskProblem(mask: Buffer, base: Buffer): string | undefined {
+  const format = sniffImageFormat(mask);
+  if (format?.mime !== 'image/png') {
+    return `mask must be a PNG (the API rejects ${format?.magick ?? 'other formats'}). Save the mask as .png.`;
+  }
+  const m = imageDimensions(mask);
+  const b = imageDimensions(base);
+  if (m && b && (m.width !== b.width || m.height !== b.height)) {
+    return `mask is ${m.width}×${m.height} but the base image (reference_images[0]) is ${b.width}×${b.height}; they must match.`;
+  }
+  return undefined;
+}
+
+/**
  * Register the nano-banana (Gemini image models) generation tool with the MCP server.
  *
  * Unlike Imagen (`generateImages` endpoint), nano-banana uses `generateContent`
@@ -137,7 +162,7 @@ export function registerNanobananaTools(server: McpServer): void {
   registerTool<NanobananaGenerateImageParams>(
     server,
     'gemini_nanobanana_generate_image',
-    'Generate, edit or upscale an image via Gemini nano-banana (default gemini-nano-banana-3). Pass reference_images for edit/composite/style-transfer, image_size ("2K"/"4K"/"8K") for more than the ~1K default, background "transparent" for an alpha PNG, or task "upscale" (no prompt) to upscale the reference images. The file format follows the output extension (png/jpg/webp/gif), converting when the model returns a different encoding. Uses GOOGLE_API_KEY.',
+    'Generate, edit or upscale an image via Gemini nano-banana (default gemini-nano-banana-3). Pass reference_images for edit/composite/style-transfer, image_size ("2K"/"4K"/"8K") for more than the ~1K default, background "transparent" for an alpha PNG, mask (a PNG, white = change) to edit only part of reference_images[0], or task "upscale" (no prompt) to upscale the reference images. The file format follows the output extension (png/jpg/webp/gif), converting when the model returns a different encoding. Uses GOOGLE_API_KEY.',
     nanobananaGenerateImageSchema.shape,
     async ({
       model,
@@ -149,6 +174,7 @@ export function registerNanobananaTools(server: McpServer): void {
       thinking_level,
       background,
       task,
+      mask,
       include_text,
     }) => {
       const problem = nanobananaRequestProblem({
@@ -158,24 +184,34 @@ export function registerNanobananaTools(server: McpServer): void {
         aspect_ratio,
         background,
         task,
+        mask,
       });
       if (problem) throw new Error(problem);
       const client = getGenAIClient();
 
-      // Resolve reference images through the storage abstraction so remote URIs work.
+      // Resolve reference images (and the mask) through the storage abstraction so remote URIs work.
       const resolvedRefs: ResolvedInput[] = [];
-      if (reference_images) {
-        for (const refPath of reference_images) {
-          resolvedRefs.push(await resolveInput(refPath));
-        }
-      }
+      let resolvedMask: ResolvedInput | undefined;
       try {
+        if (reference_images) {
+          for (const refPath of reference_images) {
+            resolvedRefs.push(await resolveInput(refPath));
+          }
+        }
+        if (mask) resolvedMask = await resolveInput(mask);
+
         // Build the multimodal parts array: prompt text (none for upscale) + any reference images.
-        const parts: Array<{ text?: string; inlineData?: { mimeType: string; data: string } }> =
-          prompt?.trim() ? [{ text: prompt }] : [];
+        // A masked edit tags reference_images[0] BASE_IMAGE and the mask MASK (Part.imageMetadata).
+        const parts: Array<{
+          text?: string;
+          inlineData?: { mimeType: string; data: string };
+          imageMetadata?: { referenceType: 'BASE_IMAGE' | 'MASK' };
+        }> = prompt?.trim() ? [{ text: prompt }] : [];
+        let baseBytes: Buffer | undefined;
         if (reference_images) {
           for (let i = 0; i < reference_images.length; i++) {
             const bytes = await readFile(resolvedRefs[i].localPath);
+            if (i === 0) baseBytes = bytes;
             parts.push({
               inlineData: {
                 // Trust the bytes over the name: a reused output may carry the
@@ -183,8 +219,21 @@ export function registerNanobananaTools(server: McpServer): void {
                 mimeType: sniffImageMime(bytes) ?? mimeFromPath(reference_images[i]),
                 data: bytes.toString('base64'),
               },
+              ...(resolvedMask && i === 0
+                ? { imageMetadata: { referenceType: 'BASE_IMAGE' as const } }
+                : {}),
             });
           }
+        }
+        if (resolvedMask && baseBytes) {
+          const maskBytes = await readFile(resolvedMask.localPath);
+          const bad = maskProblem(maskBytes, baseBytes);
+          if (bad) throw new Error(bad);
+          // Right after the base image, so the pair reads together.
+          parts.splice(parts.findIndex((p) => p.imageMetadata) + 1, 0, {
+            inlineData: { mimeType: 'image/png', data: maskBytes.toString('base64') },
+            imageMetadata: { referenceType: 'MASK' },
+          });
         }
 
         const responseModalities = include_text ? ['IMAGE', 'TEXT'] : ['IMAGE'];
@@ -263,7 +312,7 @@ export function registerNanobananaTools(server: McpServer): void {
           content: [{ type: 'text', text: lines.join('\n') }],
         };
       } finally {
-        await Promise.all(resolvedRefs.map((r) => r.cleanup?.()));
+        await Promise.all([...resolvedRefs, resolvedMask].map((r) => r?.cleanup?.()));
       }
     },
   );

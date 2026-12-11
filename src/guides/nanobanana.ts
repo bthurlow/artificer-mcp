@@ -101,19 +101,27 @@ The \`aspect_ratio\` you pass must match the aspect ratio of the downstream dest
 
 ## Nano Banana 3 options
 
-All three are NB3-only; other models may reject them.
+All are NB3-only; other models may reject them.
 
 - **thinking_level** — \`"minimal"\` / \`"medium"\` (API default) / \`"high"\`. Raise it for dense typography, infographics and multi-panel layouts; drop it for quick drafts. Sent as \`thinkingConfig.thinkingLevel\`; Google documents it only in Interactions form; confirmed accepted live (2026-12-11).
 - **background** — \`"auto"\` (default) / \`"opaque"\` / \`"transparent"\`. \`"transparent"\` returns an RGBA PNG: stickers, logos, product cut-outs and overlays without a separate background-removal pass. Write it to \`.png\` (or \`.webp\`); the tool refuses \`.jpg\` because JPEG has no alpha. Say "isolated on a transparent background" in the prompt as well.
 - **task: "upscale"** — upscales each image in \`reference_images\` (1–14) to \`image_size\` (default \`"2K"\`) without changing its content. Pass **no prompt and no aspect_ratio** (the API answers either with a 400, so the tool refuses them first). Returns one image per input, in input order: \`output\`, \`output_2\`, …. \`"8K"\` needs a 2K-tier input; 4K and 8K upscales can take minutes. **Write 8K to \`.jpg\`:** the model returns JPEG, and converting an 8K image to \`.png\` locally takes ~35 s and makes an ~85 MB file. (If a conversion ever fails, the tool saves the original JPEG next to your output with a warning, so the paid image is kept.) Priced like a generation at the output tier.
 
-**Not exposed yet** (TODO #38 follow-ups): \`task: "SVG_LAYERING"\` (returns a layered \`image/svg+xml\` plus a PNG preview; the tool only writes raster images), mask editing (a PNG mask tagged \`MASK\` next to a \`BASE_IMAGE\`, white = editable), and custom WIDTHxHEIGHT sizes (documented for Vertex only).
+- **mask** (masked edit) — change only part of an image and keep the rest pixel-faithful: the tool for fixing one region of a keyframe (a hand, a face, a sign, a stray object) without re-rolling the frame.
+  - \`reference_images[0]\` is the **base image** (tagged \`BASE_IMAGE\`); \`mask\` is a **PNG of exactly the same size** (tagged \`MASK\`). **White (>127) = change, black = keep**; at least one white pixel.
+  - The **prompt describes what goes in the white area** ("a relaxed open hand, five fingers, matching the lighting"), not the whole image.
+  - Further \`reference_images\` are context, e.g. the object or face to put there; name them in the prompt ("the hat from image 2").
+  - Base image between 512×512 and about 2K. Feather or dilate the mask a few pixels past the region so the seam blends.
+  - The tool refuses a non-PNG mask, a size mismatch, a mask without a base image, and mask with \`task: "upscale"\`, before any charge.
+  - **Making a mask:** a fal segmentation route in \`image.background_removal\` (see \`fal_background_removal_prompt_guide\`) for an object, or a drawn shape with ImageMagick: \`magick -size 1280x720 xc:black -fill white -draw "rectangle 400,200 700,520" mask.png\`.
+
+**Not exposed yet** (TODO #38 follow-ups): \`task: "SVG_LAYERING"\` (returns a layered \`image/svg+xml\` plus a PNG preview; the tool only writes raster images) and custom WIDTHxHEIGHT sizes (documented for Vertex only).
 
 ## Access routes
 
 | Provider | Tool                                  | Model ID                    | Cost                   | Notes |
 |----------|---------------------------------------|-----------------------------|------------------------|-------|
-| google   | \`gemini_nanobanana_generate_image\`  | \`gemini-nano-banana-3\` (default) | $0.0336 (1K) / $0.0504 (2K) / $0.113 (4K) / $0.3402 (8K) per image | Multimodal (text + up to 14 reference images). Exposes \`aspect_ratio\`, \`image_size\`, \`thinking_level\`, \`background\`, \`task\`, \`reference_images[]\`, \`include_text\`. No \`seed\` / \`number_of_images\` / \`negative_prompt\` / safety knobs. |
+| google   | \`gemini_nanobanana_generate_image\`  | \`gemini-nano-banana-3\` (default) | $0.0336 (1K) / $0.0504 (2K) / $0.113 (4K) / $0.3402 (8K) per image | Multimodal (text + up to 14 reference images). Exposes \`aspect_ratio\`, \`image_size\`, \`thinking_level\`, \`background\`, \`task\`, \`mask\`, \`reference_images[]\`, \`include_text\`. No \`seed\` / \`number_of_images\` / \`negative_prompt\` / safety knobs. |
 | google   | same tool, \`model\` set | \`gemini-nano-banana-2.1\` | $0.0336 (1K) / $0.0504 (2K) / $0.113 (4K) | No 8K. |
 | google   | same tool, \`model\` set | \`gemini-3.1-flash-image\` | $0.045 (0.5K) / $0.067 (1K) / $0.101 (2K) / $0.151 (4K) | Nano Banana 2, the previous default. |
 | google   | same tool, \`model\` set | \`gemini-3.1-flash-lite-image\` | $0.0336 (1K only) | Nano Banana 2 Lite. |
@@ -135,6 +143,7 @@ Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; i
 | \`nano-banana-lite-edit\` | Nano banana lite is the efficiency-focused model in the image generation family. Sub-2 second latency with cost-effective generation and editing, fast multi-… | **\`prompt\`**, \`image_urls\`, \`aspect_ratio\`, \`sync_mode\`, \`num_images\`, \`output_format\` (+5 more) |
 
 ## Last verified
+2026-12-11: \`mask\` added (TODO #40). The request shape (\`Part.imageMetadata.referenceType\` \`BASE_IMAGE\` / \`MASK\`) comes from the \`@google/genai\` 3.9 types, whose generateContent converter carries it through; Google's docs show only the Interactions form (\`image_metadata\` annotations). Not yet run live.
 2026-12-11: Nano Banana 3 made the default (TODO #38). \`image_size\` gains \`"8K"\` and \`"512"\`; \`thinking_level\`, \`background\` and \`task: "upscale"\` added (they need \`@google/genai\` 3.8+, which carries \`background\` and \`task\` to the API; 3.7 dropped them silently). Google catalog routes seeded for NB3, NB2.1, Pro and Lite. Prices and options from Google's AI Studio docs (pricing, the NB3 model page, image generation, deprecations). One live NB3 call confirmed (btmusic: 2K, 16:9, 3 references → 2720×1530); the new options have not run live yet. Same day, btmusic t09: \`thinking_level\` (minimal, high), \`background: "transparent"\` (real alpha) and \`task: "upscale"\` to 8K all passed live; 8K to \`.png\` exposed the conversion timeout fixed in TODO #39.
 2026-09-24: \`image_size\` added, and output is converted to match the requested extension (TODO #25, from btmusic: every \`.png\` request had written JPEG bytes at ~1K). The \`imageSize\` values come from the pinned \`@google/genai\` ImageConfig type; not yet confirmed with a live 2K/4K call.
 2026-08-15 against artificer-mcp — prompt structure, aspect interop rule, and reference-image limits validated through shipping use. Model ID promoted from \`gemini-2.5-flash-image\` to \`gemini-3.1-flash-image\` and pricing added, verified against ai.google.dev model + pricing docs 2026-08-15.
@@ -149,7 +158,7 @@ export function registerNanobananaPromptGuide(server: McpServer): void {
   registerPromptGuide(
     server,
     'gemini_nanobanana_prompt_guide',
-    "Get structured prompt guidance for Gemini nano-banana (default gemini-nano-banana-3) — artificer's only Google image route now that Imagen is retired. Covers templates for generation/edit/composite/style transfer, reference-image tips, the aspect-ratio interop rule for image-to-video, model siblings and per-resolution pricing, Nano Banana 3's thinking/transparent-background/upscale options, and how to express exclusions without negative_prompt. Ends with live model status, prices and options from fal; no generation, no cost.",
+    "Get structured prompt guidance for Gemini nano-banana (default gemini-nano-banana-3) — artificer's only Google image route now that Imagen is retired. Covers templates for generation/edit/composite/style transfer, reference-image tips, the aspect-ratio interop rule for image-to-video, model siblings and per-resolution pricing, Nano Banana 3's thinking/transparent-background/masked-edit/upscale options, and how to express exclusions without negative_prompt. Ends with live model status, prices and options from fal; no generation, no cost.",
     NANOBANANA_GUIDE,
     {
       families: ['nano-banana'],

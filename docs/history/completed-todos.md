@@ -1109,3 +1109,16 @@ only). Per aistudio.google.com/docs (pricing, models/gemini-nano-banana-3, depre
 - **Fix shape:** (1) use `magickBatch` / a longer timeout for the generation-output conversion (4K/8K); (2) on any
   conversion failure, keep the raw bytes: write them next to the requested output with their real extension and
   return a warning rather than an error. A paid result should never be discarded.
+
+## 40. Nano Banana 3 masked edits (`mask`) — DONE 2026-12-11
+
+Asked for by btmusic after the #38 live checks: the feature it ranked most useful, for fixing one region of a keyframe (a hand, a face, a stray object) without re-rolling the frame. #38 had deferred it because Google's docs show the mask request only in Interactions form.
+
+**Request shape:** `@google/genai` 3.9 types it for generateContent as `Part.imageMetadata.referenceType` (`BASE_IMAGE` / `MASK`), and its generateContent converter (`partToMldev`) copies `imageMetadata` through. Google's Interactions form is the same idea (`image_metadata` annotations, `base_image` / `mask`).
+
+**Done:**
+- New `mask` option (path or URI to a PNG). `reference_images[0]` is sent tagged `BASE_IMAGE`, the mask right after it tagged `MASK`; further references stay untagged as context.
+- Refused before the call: a mask without `reference_images`, mask with `task: "upscale"`, a non-PNG mask, and a mask whose size differs from the base image (read from the PNG/JPEG headers).
+- Guide: a "mask" entry under the Nano Banana 3 options, with how to write the prompt (describe the white area), feathering, and how to make a mask (a fal segmentation route, or `magick -draw`).
+
+**Not yet run live** (loose end in TODOS).
