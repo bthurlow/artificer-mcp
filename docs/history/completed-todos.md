@@ -1121,4 +1121,4 @@ Asked for by btmusic after the #38 live checks: the feature it ranked most usefu
 - Refused before the call: a mask without `reference_images`, mask with `task: "upscale"`, a non-PNG mask, and a mask whose size differs from the base image (read from the PNG/JPEG headers).
 - Guide: a "mask" entry under the Nano Banana 3 options, with how to write the prompt (describe the white area), feathering, and how to make a mask (a fal segmentation route, or `magick -draw`).
 
-**Not yet run live** (loose end in TODOS).
+**Verified live 2026-12-11 (btmusic t10):** generateContent accepted the `imageMetadata` tags; a 1024×1024 base + mouth mask + an identity reference gave a clean edit (lips parted, teeth visible, same face). Outside the mask the output differed from the base by 1.4/255 mean (JPEG re-encode level; 0.1% of pixels > 8/255): kept, not pixel-identical. An exact-outside-pixels option is a loose end in TODOS.
