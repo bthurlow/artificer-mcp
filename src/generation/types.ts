@@ -20,6 +20,7 @@ export interface NanobananaGenerateImageParams {
   background?: 'auto' | 'opaque' | 'transparent';
   task?: 'upscale';
   mask?: string;
+  mask_composite: boolean;
   include_text: boolean;
 }
 
@@ -79,6 +80,12 @@ export const nanobananaGenerateImageSchema = z.object({
     .optional()
     .describe(
       'Nano Banana 3 only: masked edit. Path to a PNG mask the same size as the base image, which is reference_images[0]. White pixels (>127) mark the area to change; black is kept. The prompt describes the change in that area. Further reference_images are context (e.g. the object to put there). Base image between 512×512 and ~2K. Not with task "upscale".',
+    ),
+  mask_composite: z
+    .boolean()
+    .default(true)
+    .describe(
+      "With mask: composite the result back over the base image through the mask, so pixels outside the mask are exactly the base's (grey mask edges blend). The result is scaled to the base image's size first, so image_size cannot enlarge a masked edit. Use a .png output to keep it exact. false saves the model's image as returned (outside pixels drift slightly, ~1/255).",
     ),
   include_text: z
     .boolean()

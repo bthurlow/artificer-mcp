@@ -151,6 +151,74 @@ export function maskProblem(mask: Buffer, base: Buffer): string | undefined {
 }
 
 /**
+ * Lay a masked edit's result back over its base image through the mask, so
+ * pixels outside the mask are exactly the base's (TODO #40: the model keeps
+ * them only to ~1/255). The result is scaled to the base's size, the mask
+ * becomes its alpha, and it goes Over the base: black keeps the base, white
+ * takes the result, grey blends. Returns PNG bytes. Throws on failure.
+ */
+export async function compositeThroughMask(
+  generated: Buffer,
+  basePath: string,
+  maskPath: string,
+): Promise<{ bytes: Buffer; note: string }> {
+  const genFormat = sniffImageFormat(generated);
+  const src = tempPath(`.${genFormat?.ext ?? 'png'}`);
+  const dst = tempPath('.png');
+  try {
+    await writeFile(src, generated);
+    // Header read for PNG/JPEG; ImageMagick for anything else (WebP, HEIC).
+    let baseDims = imageDimensions(await readFile(basePath));
+    if (!baseDims) {
+      const [width, height] = (await magick(['identify', '-format', '%w %h', basePath]))
+        .trim()
+        .split(/\s+/)
+        .map(Number);
+      baseDims = { width, height };
+    }
+    const genDims = imageDimensions(generated);
+    const size = `${baseDims.width}x${baseDims.height}`;
+    await magick(
+      [
+        basePath,
+        '(',
+        src,
+        '-resize',
+        `${size}!`,
+        '(',
+        maskPath,
+        '-alpha',
+        'off',
+        '-colorspace',
+        'gray',
+        ')',
+        '-alpha',
+        'off',
+        '-compose',
+        'CopyOpacity',
+        '-composite',
+        ')',
+        '-compose',
+        'Over',
+        '-composite',
+        `PNG:${dst}`,
+      ],
+      { timeout: CONVERT_TIMEOUT },
+    );
+    const resized =
+      genDims && (genDims.width !== baseDims.width || genDims.height !== baseDims.height)
+        ? `, scaled from ${genDims.width}×${genDims.height}`
+        : '';
+    return {
+      bytes: await readFile(dst),
+      note: `composited over the base through the mask${resized}`,
+    };
+  } finally {
+    await Promise.all([rm(src, { force: true }), rm(dst, { force: true })]);
+  }
+}
+
+/**
  * Register the nano-banana (Gemini image models) generation tool with the MCP server.
  *
  * Unlike Imagen (`generateImages` endpoint), nano-banana uses `generateContent`
@@ -175,6 +243,7 @@ export function registerNanobananaTools(server: McpServer): void {
       background,
       task,
       mask,
+      mask_composite,
       include_text,
     }) => {
       const problem = nanobananaRequestProblem({
@@ -275,16 +344,37 @@ export function registerNanobananaTools(server: McpServer): void {
           if (inline?.data) {
             imageIndex++;
             const requested = imageIndex === 1 ? output : `${base}_${imageIndex}${ext}`;
-            const raw = Buffer.from(inline.data, 'base64');
-            const out = await matchRequestedFormat(raw, requested, inline.mimeType);
+            let image: Buffer = Buffer.from(inline.data, 'base64');
+            let compositeNote: string | undefined;
+            if (resolvedMask && mask_composite !== false) {
+              try {
+                const c = await compositeThroughMask(
+                  image,
+                  resolvedRefs[0].localPath,
+                  resolvedMask.localPath,
+                );
+                image = c.bytes;
+                compositeNote = c.note;
+              } catch (error) {
+                // Keep the paid result as the model returned it.
+                const reason = (error instanceof Error ? error.message : String(error)).split(
+                  '\n',
+                )[0];
+                compositeNote = `WARNING: compositing over the base failed (${reason}); saved the model's image as returned`;
+              }
+            }
+            // Sniffs the bytes, so a composited PNG is recognized as such.
+            const out = await matchRequestedFormat(image, requested, inline.mimeType);
             // A failed conversion saves the original bytes under their own extension.
             const path = out.path ?? requested;
             await getProvider(path).write(path, out.bytes, out.mime);
             written++;
-            const dims = imageDimensions(raw);
-            const details = [dims ? `${dims.width}×${dims.height}` : undefined, out.note].filter(
-              Boolean,
-            );
+            const dims = imageDimensions(image);
+            const details = [
+              dims ? `${dims.width}×${dims.height}` : undefined,
+              compositeNote,
+              out.note,
+            ].filter(Boolean);
             lines.push(
               `Image ${imageIndex}: saved to ${path}${details.length ? ` (${details.join(', ')})` : ''}`,
             );
