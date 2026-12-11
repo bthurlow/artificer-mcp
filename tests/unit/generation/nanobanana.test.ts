@@ -585,4 +585,61 @@ describe('gemini_nanobanana_generate_image', () => {
     );
     expect(mockGenerateContent).not.toHaveBeenCalled();
   });
+
+  // ── TODO #40 follow-up: composite back through the mask ────────────────
+
+  function maskedCall(extra: Record<string, unknown> = {}) {
+    respondWith(JPEG_896x1200, 'image/jpeg');
+    vi.mocked(readFile)
+      .mockResolvedValueOnce(pngHeader(896, 1200) as never) // base
+      .mockResolvedValueOnce(pngHeader(896, 1200) as never); // mask
+    return client.callTool({
+      name: 'gemini_nanobanana_generate_image',
+      arguments: {
+        prompt: 'fix the hand',
+        output: '/tmp/fixed.png',
+        reference_images: ['/tmp/frame.png'],
+        mask: '/tmp/hand-mask.png',
+        ...extra,
+      },
+    });
+  }
+
+  it('mask: composites the result over the base through the mask by default', async () => {
+    const result = await maskedCall();
+    const composite = mockMagick.mock.calls.find((c) => (c[0] as string[]).includes('CopyOpacity'));
+    expect(composite).toBeDefined();
+    const args = composite![0] as string[];
+    expect(args).toContain('-resize');
+    expect(args.at(-1)).toMatch(/^PNG:/);
+    expect((result.content as Array<{ text: string }>)[0].text).toContain(
+      'composited over the base through the mask',
+    );
+  });
+
+  it('mask_composite: false saves the model image as returned', async () => {
+    const result = await maskedCall({ mask_composite: false });
+    expect(
+      mockMagick.mock.calls.some((c) => (c[0] as string[]).includes('CopyOpacity')),
+    ).toBe(false);
+    expect((result.content as Array<{ text: string }>)[0].text).not.toContain('composited');
+  });
+
+  it('mask: a failed composite keeps the model image, with a warning', async () => {
+    mockMagick.mockImplementation(async (args: string[]) => {
+      if (args.includes('CopyOpacity')) throw new Error('ImageMagick failed: no such file');
+      return '';
+    });
+    try {
+      const result = await maskedCall();
+      expect(result.isError).toBeFalsy();
+      const text = (result.content as Array<{ text: string }>)[0].text;
+      expect(text).toContain('saved to /tmp/fixed.png');
+      expect(text).toContain(
+        "WARNING: compositing over the base failed (ImageMagick failed: no such file); saved the model's image as returned",
+      );
+    } finally {
+      mockMagick.mockImplementation(async () => '');
+    }
+  });
 });

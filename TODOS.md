@@ -202,7 +202,6 @@ From btmusic's 2026-11-06 video-model cost review. Checked against fal's own pag
 These are small follow-ups left by items in [the history](docs/history/completed-todos.md). None of them is worth its own number until a trigger fires.
 
 - **#38:** not exposed yet: Nano Banana 3 `task: "SVG_LAYERING"` (layered `image/svg+xml` plus a PNG preview; the tool writes raster only), custom WIDTHxHEIGHT (Vertex docs only). Mask editing shipped as #40. The other NB3 options passed live 2026-12-11 (see the history).
-- **#40:** masked edits keep pixels outside the mask close to, not identical to, the base (1.4/255 mean, live 2026-12-11). Possible nicety: an option to composite the result back over the base through the mask so outside pixels are exact (needs a resize when `image_size` differs from the base).
 - **#15:** the MiniMax paren-singing divergence was never reported upstream.
 - **#18b:** the `safety` capability is empty. Re-seed `safety.text` if a fal-hosted classifier reappears. Until then, `fal_classify_text` needs an explicit model.
 - **#19:** on `@google/genai` 2.17, only the Interactions path (Omni) and nano-banana (#25, 2026-09-24) have run live. Veo `generateVideos`, TTS and Lyria have not.
