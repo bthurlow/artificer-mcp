@@ -19,6 +19,7 @@ export interface NanobananaGenerateImageParams {
   thinking_level?: 'minimal' | 'medium' | 'high';
   background?: 'auto' | 'opaque' | 'transparent';
   task?: 'upscale';
+  mask?: string;
   include_text: boolean;
 }
 
@@ -72,6 +73,12 @@ export const nanobananaGenerateImageSchema = z.object({
     .optional()
     .describe(
       'Nano Banana 3 only. "upscale" upscales each reference image to image_size (default 2K) without changing its content: pass 1–14 reference_images and no prompt or aspect_ratio. Returns one image per input, in order (output, output_2, ...). 8K needs a 2K-tier input.',
+    ),
+  mask: z
+    .string()
+    .optional()
+    .describe(
+      'Nano Banana 3 only: masked edit. Path to a PNG mask the same size as the base image, which is reference_images[0]. White pixels (>127) mark the area to change; black is kept. The prompt describes the change in that area. Further reference_images are context (e.g. the object to put there). Base image between 512×512 and ~2K. Not with task "upscale".',
     ),
   include_text: z
     .boolean()

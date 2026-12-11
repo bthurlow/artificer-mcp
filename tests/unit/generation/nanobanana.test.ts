@@ -500,4 +500,89 @@ describe('gemini_nanobanana_generate_image', () => {
     expect(text).not.toContain('poster_2');
     expect(text).not.toContain('Planning');
   });
+
+  // ── TODO #40: masked edits ─────────────────────────────────────────────
+
+  /** A PNG signature + IHDR header of the given size: enough for the sniffers. */
+  function pngHeader(width: number, height: number): Buffer {
+    const b = Buffer.alloc(24);
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b, 0);
+    b.writeUInt32BE(13, 8);
+    b.write('IHDR', 12, 'ascii');
+    b.writeUInt32BE(width, 16);
+    b.writeUInt32BE(height, 20);
+    return b;
+  }
+
+  it('mask: tags the base image BASE_IMAGE and sends the mask right after it as MASK', async () => {
+    respondWith(Buffer.from('png'), 'image/png');
+    vi.mocked(readFile)
+      .mockResolvedValueOnce(pngHeader(1280, 720) as never) // base
+      .mockResolvedValueOnce(Buffer.from('context') as never) // context reference
+      .mockResolvedValueOnce(pngHeader(1280, 720) as never); // mask
+    await client.callTool({
+      name: 'gemini_nanobanana_generate_image',
+      arguments: {
+        prompt: 'replace the sky with a dusk gradient',
+        output: '/tmp/fixed.png',
+        reference_images: ['/tmp/frame.png', '/tmp/sky.jpg'],
+        mask: '/tmp/frame-mask.png',
+      },
+    });
+
+    const parts = mockGenerateContent.mock.calls[0][0].contents[0].parts;
+    expect(parts).toHaveLength(4);
+    expect(parts[0]).toEqual({ text: 'replace the sky with a dusk gradient' });
+    expect(parts[1].imageMetadata).toEqual({ referenceType: 'BASE_IMAGE' });
+    expect(parts[2]).toMatchObject({
+      inlineData: { mimeType: 'image/png' },
+      imageMetadata: { referenceType: 'MASK' },
+    });
+    expect(parts[3].imageMetadata).toBeUndefined();
+  });
+
+  it('without a mask, no part is tagged', async () => {
+    respondWith(Buffer.from('png'), 'image/png');
+    await client.callTool({
+      name: 'gemini_nanobanana_generate_image',
+      arguments: { prompt: 'x', output: '/tmp/x.png', reference_images: ['/tmp/a.png'] },
+    });
+    expect(mockGenerateContent.mock.calls[0][0].contents[0].parts[1].imageMetadata).toBeUndefined();
+  });
+
+  it.each([
+    [{ prompt: 'x', output: '/tmp/x.png', mask: '/tmp/m.png' }, 'mask needs the image to edit'],
+    [
+      { output: '/tmp/x.png', mask: '/tmp/m.png', task: 'upscale', reference_images: ['/tmp/a.png'] },
+      'do not combine',
+    ],
+  ])('mask: rejects %j before calling the API', async (args, message) => {
+    const result = await client.callTool({ name: 'gemini_nanobanana_generate_image', arguments: args });
+    expect(result.isError).toBe(true);
+    expect((result.content as Array<{ text: string }>)[0].text).toContain(message);
+    expect(mockGenerateContent).not.toHaveBeenCalled();
+  });
+
+  it('mask: rejects a JPEG mask and a size mismatch before calling the API', async () => {
+    vi.mocked(readFile)
+      .mockResolvedValueOnce(pngHeader(1280, 720) as never)
+      .mockResolvedValueOnce(JPEG_896x1200 as never);
+    const jpeg = await client.callTool({
+      name: 'gemini_nanobanana_generate_image',
+      arguments: { prompt: 'x', output: '/tmp/x.png', reference_images: ['/tmp/a.png'], mask: '/tmp/m.jpg' },
+    });
+    expect((jpeg.content as Array<{ text: string }>)[0].text).toContain('mask must be a PNG');
+
+    vi.mocked(readFile)
+      .mockResolvedValueOnce(pngHeader(1280, 720) as never)
+      .mockResolvedValueOnce(pngHeader(640, 360) as never);
+    const size = await client.callTool({
+      name: 'gemini_nanobanana_generate_image',
+      arguments: { prompt: 'x', output: '/tmp/x.png', reference_images: ['/tmp/a.png'], mask: '/tmp/m.png' },
+    });
+    expect((size.content as Array<{ text: string }>)[0].text).toContain(
+      'mask is 640×360 but the base image (reference_images[0]) is 1280×720',
+    );
+    expect(mockGenerateContent).not.toHaveBeenCalled();
+  });
 });
