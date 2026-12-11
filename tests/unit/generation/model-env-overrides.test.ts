@@ -45,9 +45,9 @@ describe('model env overrides', () => {
     );
   });
 
-  it('nanobananaGenerateImageSchema defaults to the current Nano Banana 2 model', async () => {
+  it('nanobananaGenerateImageSchema defaults to Nano Banana 3', async () => {
     const { nanobananaGenerateImageSchema } = await import('../../../src/generation/types.js');
     const parsed = nanobananaGenerateImageSchema.parse({ prompt: 'x', output: 'y.png' });
-    expect(parsed.model).toBe('gemini-3.1-flash-image');
+    expect(parsed.model).toBe('gemini-nano-banana-3');
   });
 });

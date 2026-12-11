@@ -1,12 +1,12 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { registerPromptGuide } from './register-guide.js';
 
-const NANOBANANA_GUIDE = `# Gemini Nano-Banana (gemini-3.1-flash-image) — Prompt Guide
+const NANOBANANA_GUIDE = `# Gemini Nano-Banana (gemini-nano-banana-3) — Prompt Guide
 
 ## Overview
 Nano-banana is a multimodal image model accessed via \`generateContent\` with IMAGE response modality. It accepts **text + reference images** as multimodal parts — enabling generation, edits, composites, style transfer, and reference-guided work from a single tool.
 
-**This is artificer's only Google image route.** Google shut Imagen down (the last models on 2026-08-17) and artificer removed its tools, so nano-banana covers both the from-scratch and the work-with-existing-imagery lanes: text-to-image without \`reference_images\`; edits, inpainting, composites and style transfer with them; N variations by looping calls. For upscaling, use an \`image.upscale\` route from \`model_catalog\` (e.g. Topaz or SeedVR2 via \`fal_generate_image\`).
+**This is artificer's only Google image route.** Google shut Imagen down (the last models on 2026-08-17) and artificer removed its tools, so nano-banana covers both the from-scratch and the work-with-existing-imagery lanes: text-to-image without \`reference_images\`; edits, inpainting, composites and style transfer with them; N variations by looping calls. Nano Banana 3 also upscales (\`task: "upscale"\`, below); for other upscalers, use an \`image.upscale\` route from \`model_catalog\` (e.g. Topaz or SeedVR2 via \`fal_generate_image\`).
 
 **Strengths:**
 - Photoreal generation from text alone
@@ -59,7 +59,7 @@ Nano-banana is a multimodal image model accessed via \`generateContent\` with IM
 
 ## Reference-Image Tips
 - The text prompt is the first \`part\`; reference images follow as \`inlineData\` parts.
-- 1–3 references is the sweet spot. More than 3 and the model starts blending them unpredictably.
+- Up to 14 references are accepted (Nano Banana 3: up to 10 object images and 4 character images). For a single composite, 1–3 is still the sweet spot; past that the model starts blending them unpredictably.
 - When referencing multiple images, name them in the prompt ("image 1", "image 2") so the model disambiguates.
 - Higher-resolution references preserve more detail.
 
@@ -84,20 +84,42 @@ The \`aspect_ratio\` you pass must match the aspect ratio of the downstream dest
 **Pre-generation workflow for campaign assets:** if one reference asset will be used across multiple destinations (e.g., a character, a product shot), generate it once per target aspect up front. Don't generate at 1:1 and try to reuse for 9:16 video or 2:3 Pinterest — quality degrades from cropping, and image-to-video breaks.
 
 ## Model-Specific Notes
-- **gemini-3.1-flash-image** (Nano Banana 2) — Production default. Fast (seconds, not minutes). Override via \`ARTIFICER_NANOBANANA_MODEL\` env var.
-- **Siblings** you can pass explicitly via \`model\` or the env override: \`gemini-3.1-flash-lite-image\` (Nano Banana 2 Lite — cheaper/faster) and \`gemini-3-pro-image\` (Nano Banana Pro — highest fidelity). \`gemini-2.5-flash-image\` is the previous generation and still active.
-- **Resolution drives cost** — roughly $0.045 per 0.5K image, $0.067 per 1K, $0.101 per 2K, $0.151 per 4K.
-- **image_size**: \`"1K"\` (the API default when omitted, e.g. 896×1200 at 3:4), \`"2K"\` or \`"4K"\`. Omitting it always gets you ~1K, so pass \`"2K"\` or more for brand masters and print. Older models (\`gemini-2.5-flash-image\`) may reject it.
+- **gemini-nano-banana-3** (Nano Banana 3, GA 2026-12-08) — **Production default** since TODO #38. Google's named replacement for \`gemini-3.1-flash-image\`, and about half its price per image. Override via \`ARTIFICER_NANOBANANA_MODEL\` env var.
+- **Siblings** you can pass explicitly via \`model\` or the env override:
+  - \`gemini-nano-banana-2.1\` — same price as NB3, no 8K.
+  - \`gemini-3.1-flash-image\` (Nano Banana 2) — the previous default; the only model with a 512 (0.5K) tier. No shutdown date yet.
+  - \`gemini-3.1-flash-lite-image\` (Nano Banana 2 Lite) — 1K only.
+  - \`gemini-3-pro-image\` (Nano Banana Pro) — the most expensive tier.
+  - \`gemini-2.5-flash-image\` — previous generation, **shuts down 2027-03-15**. Don't build on it.
+- **Which is the flagship is contested.** Google's Vertex docs and launch blog call Nano Banana 3 the flagship; the AI Studio image page still calls Pro "the premium choice for complex visual tasks" and NB3 "high-efficiency". Start on NB3 and A/B against Pro for hero assets with dense text or complex layouts.
+- **Resolution drives cost.** Per-image prices are on each route's \`cost\` in \`model_catalog\` and in the table below.
+- **image_size**: \`"1K"\` (the API default when omitted, e.g. 896×1200 at 3:4), \`"2K"\`, \`"4K"\`, or \`"8K"\` (NB3 only). \`"512"\` is Nano Banana 2 only. Omitting it always gets you ~1K, so pass \`"2K"\` or more for brand masters and print. Older models (\`gemini-2.5-flash-image\`) may reject it.
 - **Output format follows your extension.** The model picks its own encoding (in practice JPEG, even for a \`.png\` request), and the Gemini API has no option to request a format. The tool converts locally when the bytes and the extension disagree (\`.png\`, \`.jpg\`, \`.webp\`, \`.gif\`), and the result reports the size and any conversion. PNG output matters for PNG-only features such as tEXt metadata chunks; a JPEG in a \`.png\` file silently loses them.
-- **aspect_ratio**: Optional hint but strongly recommended when composition matters. Common values: 1:1, 3:4, 4:3, 9:16, 16:9, 4:5, 2:3, 1.91:1. See "Aspect ratio" section above for the interop rule with Veo image-to-video.
-- **include_text**: If true, the model can emit a text commentary alongside the image — useful when you want the model to _explain_ what it changed.
+- **aspect_ratio**: Optional hint but strongly recommended when composition matters. Common values: 1:1, 3:4, 4:3, 9:16, 16:9, 4:5, 2:3, 21:9. NB3 adds the extreme strips 1:4, 4:1, 1:8 and 8:1 (banners, vertical scrollers). See "Aspect ratio" section above for the interop rule with Veo image-to-video.
+- **include_text**: If true, the model can emit a text commentary alongside the image — useful when you want the model to _explain_ what it changed. Interim "thought" parts from the thinking models are never saved or returned.
 - **No negative prompts / seed / enhance_prompt / safety knobs.** These were Imagen-only and Imagen is retired — there is no route that offers them. **Express exclusions as positive prompt language**: instead of \`negative_prompt: "blurry, text, watermark"\`, write "…sharp focus throughout, clean composition with no text, lettering, or watermarks." Use explicit preservation language on edits ("keep the lighting", "do not change the pose").
+
+## Nano Banana 3 options
+
+All three are NB3-only; other models may reject them.
+
+- **thinking_level** — \`"minimal"\` / \`"medium"\` (API default) / \`"high"\`. Raise it for dense typography, infographics and multi-panel layouts; drop it for quick drafts. Sent as \`thinkingConfig.thinkingLevel\`; Google documents it only in Interactions form, so treat the first live call as the check.
+- **background** — \`"auto"\` (default) / \`"opaque"\` / \`"transparent"\`. \`"transparent"\` returns an RGBA PNG: stickers, logos, product cut-outs and overlays without a separate background-removal pass. Write it to \`.png\` (or \`.webp\`); the tool refuses \`.jpg\` because JPEG has no alpha. Say "isolated on a transparent background" in the prompt as well.
+- **task: "upscale"** — upscales each image in \`reference_images\` (1–14) to \`image_size\` (default \`"2K"\`) without changing its content. Pass **no prompt and no aspect_ratio** (the API answers either with a 400, so the tool refuses them first). Returns one image per input, in input order: \`output\`, \`output_2\`, …. \`"8K"\` needs a 2K-tier input; 4K and 8K upscales can take minutes. Priced like a generation at the output tier.
+
+**Not exposed yet** (TODO #38 follow-ups): \`task: "SVG_LAYERING"\` (returns a layered \`image/svg+xml\` plus a PNG preview; the tool only writes raster images), mask editing (a PNG mask tagged \`MASK\` next to a \`BASE_IMAGE\`, white = editable), and custom WIDTHxHEIGHT sizes (documented for Vertex only).
 
 ## Access routes
 
 | Provider | Tool                                  | Model ID                    | Cost                   | Notes |
 |----------|---------------------------------------|-----------------------------|------------------------|-------|
-| google   | \`gemini_nanobanana_generate_image\`  | \`gemini-3.1-flash-image\`  | $0.045 (0.5K) / $0.067 (1K) / $0.101 (2K) / $0.151 (4K) per image | Multimodal (text + reference images). Exposes \`aspect_ratio\`, \`image_size\`, \`reference_images[]\`, \`include_text\`. No \`seed\` / \`number_of_images\` / \`negative_prompt\` / safety knobs. |
+| google   | \`gemini_nanobanana_generate_image\`  | \`gemini-nano-banana-3\` (default) | $0.0336 (1K) / $0.0504 (2K) / $0.113 (4K) / $0.3402 (8K) per image | Multimodal (text + up to 14 reference images). Exposes \`aspect_ratio\`, \`image_size\`, \`thinking_level\`, \`background\`, \`task\`, \`reference_images[]\`, \`include_text\`. No \`seed\` / \`number_of_images\` / \`negative_prompt\` / safety knobs. |
+| google   | same tool, \`model\` set | \`gemini-nano-banana-2.1\` | $0.0336 (1K) / $0.0504 (2K) / $0.113 (4K) | No 8K. |
+| google   | same tool, \`model\` set | \`gemini-3.1-flash-image\` | $0.045 (0.5K) / $0.067 (1K) / $0.101 (2K) / $0.151 (4K) | Nano Banana 2, the previous default. |
+| google   | same tool, \`model\` set | \`gemini-3.1-flash-lite-image\` | $0.0336 (1K only) | Nano Banana 2 Lite. |
+| google   | same tool, \`model\` set | \`gemini-3-pro-image\` | $0.134 (1K/2K) / $0.24 (4K) | Nano Banana Pro. |
+
+Google prices are the Standard paid tier (no free tier for image output), from Google's pricing page on 2026-12-11; the Batch API is half. Each route's \`cost\` in \`model_catalog\` carries the same figures.
 
 **fal routes (added 2026-09-24).** fal hosts the same models, callable through \`fal_generate_image\` with FAL_KEY. The \`gemini-nano-banana\` entry now has a second route: \`fal-ai/nano-banana-2\` (the same Nano Banana 2 model). Nano Banana Pro, the Lite models and the fal edit endpoints have their own slugs, listed under "Newer routes" below. The fal versions differ from the Google tool in two useful ways: they take \`output_format\` (\`"png"\` / \`"jpeg"\` / \`"webp"\`, via extra_params), so fal returns the format you ask for, and \`resolution\` (\`"0.5K"\`–\`"4K"\` on Nano Banana 2; \`"1K"\`–\`"4K"\` on Pro). fal's price per image is somewhat higher than Google direct; compare the routes' \`cost\` in \`model_catalog\`. Edits on fal pass reference images as \`images\` (→ \`image_urls\`), not \`reference_images\`. Other fal image models have their own guides: \`fal_image_generation_prompt_guide\`, \`fal_image_edit_prompt_guide\`.
 
@@ -113,6 +135,7 @@ Added in the 2026-09-24 fal catalog refresh. Model descriptions are fal's own; i
 | \`nano-banana-lite-edit\` | Nano banana lite is the efficiency-focused model in the image generation family. Sub-2 second latency with cost-effective generation and editing, fast multi-… | **\`prompt\`**, \`image_urls\`, \`aspect_ratio\`, \`sync_mode\`, \`num_images\`, \`output_format\` (+5 more) |
 
 ## Last verified
+2026-12-11: Nano Banana 3 made the default (TODO #38). \`image_size\` gains \`"8K"\` and \`"512"\`; \`thinking_level\`, \`background\` and \`task: "upscale"\` added (they need \`@google/genai\` 3.8+, which carries \`background\` and \`task\` to the API; 3.7 dropped them silently). Google catalog routes seeded for NB3, NB2.1, Pro and Lite. Prices and options from Google's AI Studio docs (pricing, the NB3 model page, image generation, deprecations). One live NB3 call confirmed (btmusic: 2K, 16:9, 3 references → 2720×1530); the new options have not run live yet.
 2026-09-24: \`image_size\` added, and output is converted to match the requested extension (TODO #25, from btmusic: every \`.png\` request had written JPEG bytes at ~1K). The \`imageSize\` values come from the pinned \`@google/genai\` ImageConfig type; not yet confirmed with a live 2K/4K call.
 2026-08-15 against artificer-mcp — prompt structure, aspect interop rule, and reference-image limits validated through shipping use. Model ID promoted from \`gemini-2.5-flash-image\` to \`gemini-3.1-flash-image\` and pricing added, verified against ai.google.dev model + pricing docs 2026-08-15.
 
@@ -126,7 +149,7 @@ export function registerNanobananaPromptGuide(server: McpServer): void {
   registerPromptGuide(
     server,
     'gemini_nanobanana_prompt_guide',
-    "Get structured prompt guidance for Gemini nano-banana (gemini-3.1-flash-image) — artificer's only Google image route now that Imagen is retired. Covers templates for generation/edit/composite/style transfer, reference-image tips, the aspect-ratio interop rule for image-to-video, model siblings and per-resolution pricing, and how to express exclusions without negative_prompt. Ends with live model status, prices and options from fal; no generation, no cost.",
+    "Get structured prompt guidance for Gemini nano-banana (default gemini-nano-banana-3) — artificer's only Google image route now that Imagen is retired. Covers templates for generation/edit/composite/style transfer, reference-image tips, the aspect-ratio interop rule for image-to-video, model siblings and per-resolution pricing, Nano Banana 3's thinking/transparent-background/upscale options, and how to express exclusions without negative_prompt. Ends with live model status, prices and options from fal; no generation, no cost.",
     NANOBANANA_GUIDE,
     {
       families: ['nano-banana'],

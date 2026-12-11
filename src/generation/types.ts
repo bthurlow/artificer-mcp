@@ -11,40 +11,67 @@ export const envDefault = (envVar: string, fallback: string): string =>
 
 export interface NanobananaGenerateImageParams {
   model: string;
-  prompt: string;
+  prompt?: string;
   output: string;
   reference_images?: string[];
   aspect_ratio?: string;
-  image_size?: '1K' | '2K' | '4K';
+  image_size?: '512' | '1K' | '2K' | '4K' | '8K';
+  thinking_level?: 'minimal' | 'medium' | 'high';
+  background?: 'auto' | 'opaque' | 'transparent';
+  task?: 'upscale';
   include_text: boolean;
 }
 
 export const nanobananaGenerateImageSchema = z.object({
   model: z
     .string()
-    .default(envDefault('ARTIFICER_NANOBANANA_MODEL', 'gemini-3.1-flash-image'))
+    .default(envDefault('ARTIFICER_NANOBANANA_MODEL', 'gemini-nano-banana-3'))
     .describe(
-      'Gemini image model ID (nano-banana family). Default: gemini-3.1-flash-image (Nano Banana 2). Siblings: gemini-3.1-flash-lite-image (cheaper), gemini-3-pro-image (highest fidelity), gemini-2.5-flash-image (previous generation). Override the default via ARTIFICER_NANOBANANA_MODEL env var.',
+      'Gemini image model ID (nano-banana family). Default: gemini-nano-banana-3 (Nano Banana 3). Siblings: gemini-nano-banana-2.1 (same price, no 8K), gemini-3.1-flash-image (Nano Banana 2, the only one with 512), gemini-3.1-flash-lite-image (1K only), gemini-3-pro-image (Nano Banana Pro). gemini-2.5-flash-image shuts down 2027-03-15. Override the default via ARTIFICER_NANOBANANA_MODEL env var.',
     ),
   prompt: z
     .string()
-    .describe('Text prompt. If reference_images are provided, describe the edit or composition.'),
+    .optional()
+    .describe(
+      'Text prompt. If reference_images are provided, describe the edit or composition. Required, except with task "upscale", which rejects a prompt.',
+    ),
   output: z.string().describe('Output path for the generated image (e.g., "./output.png").'),
   reference_images: z
     .array(z.string())
+    .max(14)
     .optional()
     .describe(
-      'Optional local paths to reference images. When provided, nano-banana uses them as visual context — enabling edits, composites, style transfer, and reference-guided generation.',
+      'Optional local paths to reference images (up to 14). When provided, nano-banana uses them as visual context — enabling edits, composites, style transfer, and reference-guided generation. With task "upscale", these are the images to upscale.',
     ),
   aspect_ratio: z
     .string()
     .optional()
-    .describe('Optional aspect ratio hint — "1:1", "3:4", "4:3", "9:16", "16:9".'),
+    .describe(
+      'Optional aspect ratio hint, e.g. "1:1", "3:4", "4:3", "9:16", "16:9", "21:9". Nano Banana 3 adds "1:4", "4:1", "1:8" and "8:1". Not allowed with task "upscale".',
+    ),
   image_size: z
-    .enum(['1K', '2K', '4K'])
+    .enum(['512', '1K', '2K', '4K', '8K'])
     .optional()
     .describe(
-      'Output resolution tier. Omit for the API default, 1K (e.g. 896×1200 at 3:4). "2K" and "4K" cost more per image; see gemini_nanobanana_prompt_guide for per-tier pricing. Supported by the Gemini 3 image models; older models may reject it.',
+      'Output resolution tier. Omit for the API default, 1K (e.g. 896×1200 at 3:4), or 2K with task "upscale". Larger tiers cost more per image; see gemini_nanobanana_prompt_guide for per-tier pricing. "8K" is Nano Banana 3 only; "512" is Nano Banana 2 (gemini-3.1-flash-image) only. Older models may reject it.',
+    ),
+  thinking_level: z
+    .enum(['minimal', 'medium', 'high'])
+    .optional()
+    .describe(
+      'Nano Banana 3 only: how much the model reasons before drawing. Omit for the API default, "medium". "high" helps complex layouts and text; "minimal" is fastest. No effect with task "upscale".',
+    ),
+  background: z
+    .enum(['auto', 'opaque', 'transparent'])
+    .optional()
+    .describe(
+      'Nano Banana 3 only. "transparent" returns a PNG with an alpha channel, so the output must be .png (or .webp/.gif, converted locally); .jpg is rejected. Omit for the API default, "auto".',
+    ),
+  task: z
+    .enum(['upscale'])
+    .optional()
+    .describe(
+      'Nano Banana 3 only. "upscale" upscales each reference image to image_size (default 2K) without changing its content: pass 1–14 reference_images and no prompt or aspect_ratio. Returns one image per input, in order (output, output_2, ...). 8K needs a 2K-tier input.',
     ),
   include_text: z
     .boolean()

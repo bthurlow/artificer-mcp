@@ -9,6 +9,31 @@ because they landed under a commit type it hides.
 
 ---
 
+## 0.16.x → 0.17.0
+
+### Nano Banana's default model is now `gemini-nano-banana-3`
+
+`gemini_nanobanana_generate_image` now defaults to **Nano Banana 3**
+(`gemini-nano-banana-3`, GA 2026-12-08). Google names it the replacement for
+`gemini-3.1-flash-image`, the previous default, and it costs about half as much
+per image ($0.0336 at 1K, $0.0504 at 2K).
+
+- **Output changes for calls that don't name a model.** Same prompts, a
+  different model: re-check any look you tuned on Nano Banana 2. To keep the
+  old model, set `ARTIFICER_NANOBANANA_MODEL=gemini-3.1-flash-image` or pass
+  `model` per call. Google has announced no shutdown date for it.
+- **NB3 rejects sampling parameters** (temperature, topP, topK, seed). The tool
+  never sent them, so nothing to change unless you call the API elsewhere.
+- **`prompt` is no longer required by the schema**, because the new
+  `task: "upscale"` takes none. The tool still refuses a call with no prompt
+  unless `task` is `"upscale"`.
+- **New options:** `image_size` `"8K"` (NB3) and `"512"` (NB2), `thinking_level`,
+  `background` (`"transparent"` for an RGBA PNG) and `task: "upscale"`. See
+  `gemini_nanobanana_prompt_guide`.
+- **`gemini-2.5-flash-image` shuts down 2027-03-15.** Move any pin on it.
+
+---
+
 ## 0.15.x → 0.16.0
 
 ### 70 fal routes removed (2 replaced by their successors); 8 prompt guides removed

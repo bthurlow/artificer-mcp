@@ -6,9 +6,9 @@ artificer-mcp ships AI-powered image generation via Google's Gemini stack (nano-
 
 | Tool | Backed by | Purpose |
 |------|-----------|---------|
-| `gemini_nanobanana_generate_image` | Nano Banana 2 (`gemini-3.1-flash-image`) by default | Generation, edits and composites from reference images. `image_size` picks 1K/2K/4K, and the file format follows the output extension |
+| `gemini_nanobanana_generate_image` | Nano Banana 3 (`gemini-nano-banana-3`) by default | Generation, edits and composites from up to 14 reference images. `image_size` picks 512 (NB2 only) / 1K / 2K / 4K / 8K (NB3 only), and the file format follows the output extension. NB3 adds `thinking_level`, `background: "transparent"` (RGBA PNG) and `task: "upscale"` |
 
-Per-call `model` overrides the default; `ARTIFICER_NANOBANANA_MODEL` sets it (see [README](../README.md#environment-variables)). For upscaling, use an `image.upscale` route below.
+Per-call `model` overrides the default; `ARTIFICER_NANOBANANA_MODEL` sets it (see [README](../README.md#environment-variables)). For upscaling, use `task: "upscale"` on Nano Banana 3 or an `image.upscale` route below.
 
 ### fal image models (`fal_generate_image`)
 
