@@ -70,7 +70,7 @@ export const generateSpeechSchema = z.object({
     .string()
     .default(envDefault('ARTIFICER_TTS_MODEL', 'gemini-3.8-flash-tts'))
     .describe(
-      'Gemini TTS model ID. Default: gemini-3.8-flash-tts (override via ARTIFICER_TTS_MODEL env var). Also valid: gemini-3.8-flash-lite-tts (cheaper, 100+ languages), and until Google retires them the preview models gemini-3.1-flash-tts-preview and gemini-2.5-pro-preview-tts. gemini-2.5-flash-preview-tts shuts down 2026-11-17.',
+      'Gemini TTS model ID. Default: gemini-3.8-flash-tts (override via ARTIFICER_TTS_MODEL env var). Also valid: gemini-3.8-flash-lite-tts (cheaper, 100+ languages). The preview TTS models (gemini-3.1-flash-tts-preview, gemini-2.5-flash-preview-tts, gemini-2.5-pro-preview-tts) shut down 2026-12-18; do not use them.',
     ),
   text: z
     .string()
