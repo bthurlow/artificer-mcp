@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.17.0](https://github.com/bthurlow/artificer-mcp/compare/v0.16.0...v0.17.0) (2026-12-11)
+
+
+### Features
+
+* **image:** masked edits keep everything outside the mask exactly (mask_composite, on by default) ([#131](https://github.com/bthurlow/artificer-mcp/issues/131)) ([8977a46](https://github.com/bthurlow/artificer-mcp/commit/8977a464d1f3f055d520275a5924f4879fa245a8))
+* **image:** masked edits on Nano Banana 3 (mask tags reference_images[0] as the base image) ([#129](https://github.com/bthurlow/artificer-mcp/issues/129)) ([ab5c895](https://github.com/bthurlow/artificer-mcp/commit/ab5c8950d6fedb247662de61c95fdf4f83c3a513))
+* **image:** Nano Banana 3 is the default; thinking_level, transparent background, upscale and 8K ([#126](https://github.com/bthurlow/artificer-mcp/issues/126)) ([fa0c217](https://github.com/bthurlow/artificer-mcp/commit/fa0c217550e62743e09467b4dc6e9b30e8df6bd1))
+
+
+### Bug Fixes
+
+* **image:** keep a paid Nano Banana image when the format conversion fails; 300 s for 8K conversions ([#128](https://github.com/bthurlow/artificer-mcp/issues/128)) ([223ce3e](https://github.com/bthurlow/artificer-mcp/commit/223ce3efecbc3ec48630f6bf469b8fdd6c11c902))
+
 ## [0.16.0](https://github.com/bthurlow/artificer-mcp/compare/v0.15.0...v0.16.0) (2026-12-06)
 
 
