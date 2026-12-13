@@ -32,7 +32,7 @@ Built for the [Model Context Protocol](https://modelcontextprotocol.io/). Works 
 
 Current creative-media MCP servers are fragmented — one for ImageMagick, one for FFmpeg, one for Veo, one for Nano Banana, each with its own quirks (local-path-only inputs, hardcoded model enums, safety-filter crashes, hanging processes). artificer-mcp consolidates them into one coherent server with URI-first I/O, dynamic model IDs, pluggable providers, and first-class prompt guidance.
 
-Looking for just ImageMagick without AI generation dependencies? Use the focused [imagemagick-mcp](https://github.com/bthurlow/imagemagick-mcp) instead.
+Only need ImageMagick? The image-processing tools work without any API keys. artificer-mcp replaces the earlier standalone [imagemagick-mcp](https://github.com/bthurlow/imagemagick-mcp), which is now archived.
 
 ## Prerequisites
 
